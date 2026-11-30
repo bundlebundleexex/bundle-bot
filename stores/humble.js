@@ -254,6 +254,21 @@ function extractGameBundles(html) {
   return [...bundles.values()];
 }
 
+function extractGameBundleSitemapEntries(xml) {
+  const entries = new Map();
+  const pattern = /<url>\s*<loc>([^<]+)<\/loc>\s*<lastmod>([^<]+)<\/lastmod>\s*<\/url>/g;
+  for (const match of String(xml || "").matchAll(pattern)) {
+    const link = getGameBundleLink({ product_url: match[1].trim() });
+    const lastmod = new Date(match[2].trim());
+    if (!link || Number.isNaN(lastmod.getTime())) continue;
+    entries.set(normalizeBundleLink(link), {
+      url: link,
+      lastmod: lastmod.toISOString()
+    });
+  }
+  return [...entries.values()];
+}
+
 function findNestedValue(payloads, predicate) {
   const seen = new Set();
   const visit = (value, depth = 0) => {
@@ -522,6 +537,19 @@ module.exports.check = async (client, savedData, saveData) => {
 
     if (!savedData.humbleBundles) savedData.humbleBundles = [];
     if (!Array.isArray(savedData.humbleBundleHistory)) savedData.humbleBundleHistory = [];
+    if (
+      !savedData.humbleBundleSitemapLastmod ||
+      typeof savedData.humbleBundleSitemapLastmod !== "object" ||
+      Array.isArray(savedData.humbleBundleSitemapLastmod)
+    ) savedData.humbleBundleSitemapLastmod = {};
+    const pendingSitemapLastmods = new Map();
+    const saveSitemapLastmod = key => {
+      const lastmod = pendingSitemapLastmods.get(key);
+      if (!lastmod) return;
+      savedData.humbleBundleSitemapLastmod[key] = lastmod;
+      pendingSitemapLastmods.delete(key);
+      saveData();
+    };
     const recentAnnouncements = await getRecentHumbleAnnouncements(channel);
 
     const { data: bundlesHtml } = await axios.get(
@@ -536,6 +564,77 @@ module.exports.check = async (client, savedData, saveData) => {
         .filter(([link]) => Boolean(link))
         .map(([link, bundle]) => [normalizeBundleLink(link), bundle])
     );
+
+    // Some active game bundles are missing from /bundles while their detail
+    // pages and sitemap are live. Use recent/new sitemap entries as a fallback.
+    // Only inspect /games/ pages, and only announce pages confirmed as active
+    // Humble game bundles by their own detail payload.
+    let sitemapChanged = false;
+    try {
+      const { data: sitemapXml } = await axios.get(
+        "https://www.humblebundle.com/sitemap.xml",
+        { headers: { "User-Agent": "Mozilla/5.0" }, timeout: 15000 }
+      );
+      const sitemapEntries = extractGameBundleSitemapEntries(sitemapXml);
+      const recentCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const sitemapCandidates = [];
+
+      for (const entry of sitemapEntries) {
+        const key = normalizeBundleLink(entry.url);
+        const previousLastmod = savedData.humbleBundleSitemapLastmod[key];
+        if (discoveredBundles.has(key)) {
+          if (previousLastmod !== entry.lastmod) {
+            savedData.humbleBundleSitemapLastmod[key] = entry.lastmod;
+            sitemapChanged = true;
+          }
+          continue;
+        }
+
+        const changedSinceLastScan = Boolean(previousLastmod && previousLastmod !== entry.lastmod);
+        const recentlyAdded = !previousLastmod && Date.parse(entry.lastmod) >= recentCutoff;
+        if (changedSinceLastScan || recentlyAdded) {
+          sitemapCandidates.push(entry);
+        } else if (!previousLastmod) {
+          // Establish a baseline for old sitemap entries without backfilling
+          // years of already-ended bundles on the first scan.
+          savedData.humbleBundleSitemapLastmod[key] = entry.lastmod;
+          sitemapChanged = true;
+        }
+      }
+
+      for (let index = 0; index < sitemapCandidates.length; index += 4) {
+        const batch = sitemapCandidates.slice(index, index + 4);
+        const results = await Promise.all(batch.map(async entry => ({
+          entry,
+          details: await getBundleDetailsFromPage(entry.url)
+        })));
+
+        for (const { entry, details } of results) {
+          if (!details) continue;
+          const key = normalizeBundleLink(entry.url);
+          const endDate = getBundleEndDate(details);
+          if (String(details.bundleType || "").toLowerCase() !== "games") {
+            savedData.humbleBundleSitemapLastmod[key] = entry.lastmod;
+            sitemapChanged = true;
+            continue;
+          }
+          if (!endDate || Date.parse(endDate) <= Date.now()) {
+            savedData.humbleBundleSitemapLastmod[key] = entry.lastmod;
+            sitemapChanged = true;
+            continue;
+          }
+
+          discoveredBundles.set(key, details);
+          pendingSitemapLastmods.set(key, entry.lastmod);
+          console.log("Humble: znaleziono aktywny pakiet z mapy strony:", getProductTitle(details));
+        }
+      }
+      console.log(`Humble: mapa strony=${sitemapEntries.length} pakietów /games, sprawdzono nowych lub zmienionych=${sitemapCandidates.length}`);
+    } catch (error) {
+      console.log("Humble: mapa strony niedostępna:", error.message);
+    }
+
+    if (sitemapChanged) saveData();
 
     // /bundles is the actual bundle catalog. /games is the game storefront,
     // so it mostly contains individual store products rather than bundles.
@@ -588,7 +687,10 @@ module.exports.check = async (client, savedData, saveData) => {
             endDate = getBundleEndDate(pageDetails);
           }
           const extension = isBundleExtension(renewalRecord?.expiresAt, endDate);
-          if ((wasActive || previousRecord) && !extension) continue;
+          if ((wasActive || previousRecord) && !extension) {
+            saveSitemapLastmod(normalizedLink);
+            continue;
+          }
 
           const description =
             pageDetails?.short_marketing_blurb ||
@@ -661,6 +763,7 @@ module.exports.check = async (client, savedData, saveData) => {
           }
           savedData.humbleBundleHistory = savedData.humbleBundleHistory.slice(-500);
           saveData();
+          saveSitemapLastmod(normalizedLink);
 
           console.log("🚀 Humble GAME wysłany:", title);
       }

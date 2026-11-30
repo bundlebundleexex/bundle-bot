@@ -528,6 +528,7 @@ function ensureDataShape() {
   const defaults = {
     humbleBundles: [],
     humbleBundleHistory: [],
+    humbleBundleSitemapLastmod: {},
     humbleChoice: null,
     fanaticalBundles: [],
     gmgBundles: [],
