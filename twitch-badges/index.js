@@ -859,6 +859,71 @@ async function editExpiredReward(channel, state, platform = "TWITCH") {
   }
 }
 
+function parsePolishDateTime(value) {
+  const match = String(value || "").match(/^(\d{1,2})\s+([a-ząćęłńóśźż]+)\s+(\d{4}),\s*(\d{1,2}):(\d{2})$/i);
+  if (!match) return NaN;
+  const months = { sty: 0, lut: 1, mar: 2, kwi: 3, maj: 4, cze: 5, lip: 6, sie: 7, wrz: 8, paź: 9, paz: 9, lis: 10, gru: 11 };
+  const [, dayText, monthText, yearText, hourText, minuteText] = match;
+  const month = months[monthText.toLowerCase()];
+  if (month === undefined) return NaN;
+  const day = Number(dayText), year = Number(yearText), hour = Number(hourText), minute = Number(minuteText);
+  const lastSunday = monthIndex => {
+    const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    return lastDay - new Date(Date.UTC(year, monthIndex, lastDay)).getUTCDay();
+  };
+  const localDay = Date.UTC(year, month, day);
+  const offsetHours = localDay >= Date.UTC(year, 2, lastSunday(2)) && localDay < Date.UTC(year, 9, lastSunday(9)) ? 2 : 1;
+  return Date.UTC(year, month, day, hour, minute) - offsetHours * 60 * 60 * 1000;
+}
+
+async function sweepExpiredRewardMessages(channel, platform = "TWITCH", botUserId = null, options = {}) {
+  const cutoff = Date.now() - (options.lookbackMs || 45 * 24 * 60 * 60 * 1000);
+  const maxPages = options.maxPages || 25;
+  let before;
+  let scanned = 0;
+  let edited = 0;
+  if (!channel?.messages?.fetch || !botUserId) return { scanned, edited };
+  for (let page = 0; page < maxPages; page++) {
+    let batch;
+    try {
+      batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+    } catch (err) {
+      console.log(`${platform} Drops: nie udało się przejrzeć historii wiadomości: ${err.message}`);
+      break;
+    }
+    const messages = [...batch.values()];
+    if (!messages.length) break;
+    for (const message of messages) {
+      if (message.author?.id !== botUserId || message.createdTimestamp < cutoff) continue;
+      const embed = message.embeds?.[0];
+      const footer = embed?.footer?.text || "";
+      const isTarget = platform === "TWITCH"
+        ? /Twitch Badge/i.test(footer)
+        : /Kick (?:Badge|Emotka)/i.test(footer);
+      if (!isTarget) continue;
+      scanned++;
+      if (/ZAKOŃCZONE/i.test(message.content || "")) continue;
+      const endText = embed?.description?.match(/^\*\*Koniec:\*\*\s*(.+)$/mi)?.[1]?.trim();
+      const endAt = parsePolishDateTime(endText);
+      if (!Number.isFinite(endAt) || endAt > Date.now()) continue;
+      const type = /Emotka/i.test(footer) || /^😀|^🎭/u.test(embed?.title || "") ? "EMOTE" : "BADGE";
+      try {
+        await message.edit({
+          content: `🏁 **${type === "EMOTE" ? "EMOTKA" : "BADGE"} ${platform} - ZAKOŃCZONE**`,
+          allowedMentions: { parse: [] }
+        });
+        edited++;
+      } catch (err) {
+        console.log(`${platform} Drops: nie udało się oznaczyć ${embed?.title || message.id} jako zakończone: ${err.message}`);
+      }
+    }
+    const oldest = messages[messages.length - 1];
+    if (!oldest?.id || oldest.createdTimestamp < cutoff || messages.length < 100) break;
+    before = oldest.id;
+  }
+  return { scanned, edited };
+}
+
 async function mapWithConcurrency(items, concurrency, mapper) {
   const results = new Array(items.length);
   let nextIndex = 0;
@@ -1130,27 +1195,13 @@ module.exports.check = async (client, savedData, saveData) => {
         }
 
         if (startsLater) {
-          if (!existing) {
-            const message = await sendReward(channel, reward, "scheduled");
-            rewardStates[reward.key] = {
-              status: "scheduled",
-              startAt: reward.campaignStart,
-              endAt: reward.campaignEnd,
-              reward,
-              messageId: message?.id || null,
-              messageIds: message?.id ? [message.id] : [],
-              messageFormatVersion: REWARD_MESSAGE_FORMAT_VERSION
-            };
-            saveData();
-            sentCount++;
-          } else if (existing.status === "scheduled") {
-            if (existing.messageFormatVersion !== REWARD_MESSAGE_FORMAT_VERSION ||
-                JSON.stringify(existing.reward || {}) !== JSON.stringify(reward)) {
-              await refreshRewardMessage(channel, existing, reward);
-            }
+          // Upcoming campaigns are not announced. Keep any earlier scheduled
+          // state so the active announcement can be sent when the campaign starts.
+          if (existing?.status === "scheduled") {
             existing.startAt = reward.campaignStart;
             existing.endAt = reward.campaignEnd;
             existing.reward = reward;
+            saveData();
           }
           continue;
         }
@@ -1235,9 +1286,19 @@ module.exports.check = async (client, savedData, saveData) => {
         );
         if (found) state.messageId = found.id;
       }
-      await editExpiredReward(channel, state);
-      state.status = "expired";
+      const edited = await editExpiredReward(channel, state);
+      if (edited) {
+        state.status = "expired";
+        saveData();
+      }
+    }
+
+    const lastExpirySweep = Date.parse(savedData.twitchDropExpirySweepAt || "");
+    if (!Number.isFinite(lastExpirySweep) || Date.now() - lastExpirySweep >= 6 * 60 * 60 * 1000) {
+      const expirySweep = await sweepExpiredRewardMessages(channel, "TWITCH", client.user?.id);
+      savedData.twitchDropExpirySweepAt = new Date().toISOString();
       saveData();
+      if (expirySweep.edited) console.log(`Twitch Drops: historia: oznaczono jako zakończone ${expirySweep.edited} wiadomości`);
     }
 
     const currentIds = new Set(summaries.map(campaign => campaign.twitch_id));
@@ -1269,3 +1330,4 @@ module.exports.mapWithConcurrency = mapWithConcurrency;
 module.exports.sendReward = sendReward;
 module.exports.refreshRewardMessage = refreshRewardMessage;
 module.exports.editExpiredReward = editExpiredReward;
+module.exports.sweepExpiredRewardMessages = sweepExpiredRewardMessages;

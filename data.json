@@ -1,26 +1,18 @@
 {
   "humbleBundles": [
-    "https://www.humblebundle.com/games/15th-anniversary-scifi-exposure",
-    "https://www.humblebundle.com/games/marmalade-games-ultimate-digital-game-night",
-    "https://www.humblebundle.com/games/tactical-mindset-bundle",
-    "https://www.humblebundle.com/games/horror-trifectas",
-    "https://www.humblebundle.com/games/crimes-and-curiosity-bundle-s2-games",
     "https://www.humblebundle.com/games/resident-evil-biohazard-unleashed-2026",
     "https://www.humblebundle.com/games/1111-singles-day-celebration-chinese-gaming",
-    "https://www.humblebundle.com/games/hambles-farming-games-collection",
-    "https://www.humblebundle.com/games/unhinged-unsettling-visual-novels",
     "https://www.humblebundle.com/games/generation-zero-complete-bundle-2026",
-    "https://www.humblebundle.com/games/non-non-nonograms",
     "https://www.humblebundle.com/games/beholder-10th-anniversary-alawar-collection",
     "https://www.humblebundle.com/games/seriously-unserious-collection",
     "https://www.humblebundle.com/games/survival-fittest",
     "https://www.humblebundle.com/games/better-with-friends-co-op-buddy-packs",
-    "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026",
+    "https://www.humblebundle.com/games/arc-system-works-evo-collection-holiday-encore",
+    "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026-holiday-encore",
     "https://www.humblebundle.com/games/builders-blueprint-bundle",
     "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders",
     "https://www.humblebundle.com/games/covert-operations-stealth-bundle",
-    "https://www.humblebundle.com/games/arc-system-works-evo-collection-holiday-encore",
-    "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026-holiday-encore"
+    "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026"
   ],
   "humbleBundleHistory": [
     {
@@ -241,34 +233,6 @@
       "expiresAt": "2026-12-10T05:00:00.000Z"
     },
     {
-      "title": "Holiday Encore 2026: Yuri in Luck: Waifus for Laifus",
-      "url": "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026",
-      "firstSeenAt": "2026-11-30T00:40:54.064Z",
-      "lastSeenAt": "2026-11-30T00:43:45.800Z",
-      "expiresAt": "2026-12-02T17:00:00.000Z"
-    },
-    {
-      "title": "Builders Blueprint Bundle",
-      "url": "https://www.humblebundle.com/games/builders-blueprint-bundle",
-      "firstSeenAt": "2026-11-30T00:43:45.800Z",
-      "lastSeenAt": "2026-11-30T00:43:45.800Z",
-      "expiresAt": "2026-12-17T05:00:00.000Z"
-    },
-    {
-      "title": "Deck the Halls with Deckbuilders",
-      "url": "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders",
-      "firstSeenAt": "2026-11-30T00:43:45.800Z",
-      "lastSeenAt": "2026-11-30T00:43:45.800Z",
-      "expiresAt": "2026-12-12T05:00:00.000Z"
-    },
-    {
-      "title": "Covert Operations: Stealth Bundle",
-      "url": "https://www.humblebundle.com/games/covert-operations-stealth-bundle",
-      "firstSeenAt": "2026-11-30T00:43:45.800Z",
-      "lastSeenAt": "2026-11-30T00:43:45.800Z",
-      "expiresAt": "2026-12-10T05:00:00.000Z"
-    },
-    {
       "title": "Holiday Encore 2026: Arc System Works: Evo Collection",
       "url": "https://www.humblebundle.com/games/arc-system-works-evo-collection-holiday-encore",
       "firstSeenAt": "2026-11-30T00:43:45.800Z",
@@ -281,6 +245,34 @@
       "firstSeenAt": "2026-11-30T00:43:45.800Z",
       "lastSeenAt": "2026-11-30T00:43:45.800Z",
       "expiresAt": "2026-12-01T17:00:00.000Z"
+    },
+    {
+      "title": "Builders Blueprint Bundle",
+      "url": "https://www.humblebundle.com/games/builders-blueprint-bundle",
+      "firstSeenAt": "2026-11-25T19:06:13.183Z",
+      "lastSeenAt": "2026-11-25T19:06:13.183Z",
+      "expiresAt": "2026-12-17T05:00:00.000Z"
+    },
+    {
+      "title": "Deck the Halls with Deckbuilders",
+      "url": "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders",
+      "firstSeenAt": "2026-11-30T13:34:40.721Z",
+      "lastSeenAt": "2026-11-30T13:34:40.721Z",
+      "expiresAt": "2026-12-12T05:00:00.000Z"
+    },
+    {
+      "title": "Covert Operations: Stealth Bundle",
+      "url": "https://www.humblebundle.com/games/covert-operations-stealth-bundle",
+      "firstSeenAt": "2026-11-18T22:10:37.526Z",
+      "lastSeenAt": "2026-11-18T22:10:37.526Z",
+      "expiresAt": "2026-12-10T05:00:00.000Z"
+    },
+    {
+      "title": "Holiday Encore 2026: Yuri in Luck: Waifus for Laifus",
+      "url": "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026",
+      "firstSeenAt": "2026-11-30T13:34:45.040Z",
+      "lastSeenAt": "2026-11-30T13:34:45.040Z",
+      "expiresAt": "2026-12-02T17:00:00.000Z"
     }
   ],
   "humbleChoice": "november_2026_choice",
@@ -319,7 +311,12 @@
     "platinum-collection-build-your-own-bundle:2026-11-05T14:00:00Z:2026-12-03T13:59:00Z",
     "build-your-own-idler-bundle:2026-11-12T14:00:00Z:2026-12-17T08:00:00Z",
     "build-your-own-play-on-the-go-elite-collection:2026-11-13T14:00:00Z:2026-12-18T08:00:00Z",
-    "movember-charity-bundle-2026:2026-11-16T11:00:00Z:2026-12-31T08:00:00Z"
+    "movember-charity-bundle-2026:2026-11-16T11:00:00Z:2026-12-31T08:00:00Z",
+    "capcom-collection-build-your-own-bundle:2026-11-19T14:00:00Z:2026-12-03T23:59:00Z",
+    "build-your-own-boomer-shooter-bundle:2026-11-26T14:00:00Z:2026-12-31T08:00:00Z",
+    "build-your-own-casual-bundle:2026-11-24T14:00:00Z:2026-12-29T08:00:00Z",
+    "frightfest-ripper-bundle:2026-10-29T14:00:00Z:3001-01-01T00:00:00Z",
+    "build-your-own-killer-bundle:2026-11-30T14:00:00Z:2027-01-09T08:00:00Z"
   ],
   "gmgBundles": [
     "https://www.greenmangamingbundles.com/bundles/lego-dc-vs-marvel-collection-bundle",
@@ -386,7 +383,9 @@
     "epic:gamerpower:3852:2026-12-02T23:59:00.000Z"
   ],
   "epicDeals": [],
-  "freeDeals": [],
+  "freeDeals": [
+    "3860"
+  ],
   "gogGames": [],
   "steamGames": [],
   "amazon": [],
@@ -3920,6 +3919,411 @@
       ],
       "messagePhase": "started",
       "messageFormatVersion": 2
+    },
+    "01M8DQ2V1VDCGP0TQ7HFG6STC6:01M8D13SBKC6ERTX37FWNWVDJC": {
+      "status": "started",
+      "startAt": "2026-11-27T05:45:00.000Z",
+      "endAt": "2026-12-13T17:30:00.000Z",
+      "renewalBaselineEndAt": "2026-12-13T17:30:00.000Z",
+      "reward": {
+        "key": "01M8DQ2V1VDCGP0TQ7HFG6STC6:01M8D13SBKC6ERTX37FWNWVDJC",
+        "campaignId": "01M8DQ2V1VDCGP0TQ7HFG6STC6",
+        "campaignName": "CS2 MAJOR 2026",
+        "campaignChannels": [],
+        "name": "FLASHED Emote",
+        "type": "EMOTE",
+        "imageUrl": "https://ext.cdn.kick.com/drops/reward-image/01m8d13sbkc6ertx37fwnwvdjc-01m8d13sc3kwnpp9952z0k800a.png",
+        "minutes": 60,
+        "campaignStart": "2026-11-27T05:45:00.000Z",
+        "campaignEnd": "2026-12-13T17:30:00.000Z",
+        "gameName": "Counter-Strike 2",
+        "campaignUrl": "https://kick.com/category/counter-strike-2",
+        "categoryUrl": "https://kick.com/category/counter-strike-2"
+      },
+      "messageId": "1575768301118820395",
+      "messageIds": [
+        "1575768301118820395"
+      ],
+      "messagePhase": "started",
+      "messageFormatVersion": 2
+    },
+    "01M8DQ2V1VDCGP0TQ7HFG6STC6:01M8DPKGVJH7ESRB16FYGWJAJW": {
+      "status": "started",
+      "startAt": "2026-11-27T05:45:00.000Z",
+      "endAt": "2026-12-13T17:30:00.000Z",
+      "renewalBaselineEndAt": null,
+      "reward": {
+        "key": "01M8DQ2V1VDCGP0TQ7HFG6STC6:01M8DPKGVJH7ESRB16FYGWJAJW",
+        "campaignId": "01M8DQ2V1VDCGP0TQ7HFG6STC6",
+        "campaignName": "CS2 MAJOR 2026",
+        "campaignChannels": [],
+        "name": "BIGT",
+        "type": "EMOTE",
+        "imageUrl": "https://ext.cdn.kick.com/drops/reward-image/01m8dpkgvjh7esrb16fygwjajw-01m8dpkgvxwatgvrh905hv443s.png",
+        "minutes": 240,
+        "campaignStart": "2026-11-27T05:45:00.000Z",
+        "campaignEnd": "2026-12-13T17:30:00.000Z",
+        "gameName": "Counter-Strike 2",
+        "campaignUrl": "https://kick.com/category/counter-strike-2",
+        "categoryUrl": "https://kick.com/category/counter-strike-2"
+      },
+      "messageId": "1576958283845992529",
+      "messageIds": [
+        "1576958283845992529"
+      ],
+      "messagePhase": "started",
+      "messageFormatVersion": 2
+    },
+    "01M8DQ2V1VDCGP0TQ7HFG6STC6:01M8DPTMR5NJE1VCM0DF0ZQHFG": {
+      "status": "started",
+      "startAt": "2026-11-27T05:45:00.000Z",
+      "endAt": "2026-12-13T17:30:00.000Z",
+      "renewalBaselineEndAt": null,
+      "reward": {
+        "key": "01M8DQ2V1VDCGP0TQ7HFG6STC6:01M8DPTMR5NJE1VCM0DF0ZQHFG",
+        "campaignId": "01M8DQ2V1VDCGP0TQ7HFG6STC6",
+        "campaignName": "CS2 MAJOR 2026",
+        "campaignChannels": [],
+        "name": "No Kit No Clue",
+        "type": "EMOTE",
+        "imageUrl": "https://ext.cdn.kick.com/drops/reward-image/01m8dptmr5nje1vcm0df0zqhfg-01m8dptmrjegkn516mzpn0pc6c.png",
+        "minutes": 120,
+        "campaignStart": "2026-11-27T05:45:00.000Z",
+        "campaignEnd": "2026-12-13T17:30:00.000Z",
+        "gameName": "Counter-Strike 2",
+        "campaignUrl": "https://kick.com/category/counter-strike-2",
+        "categoryUrl": "https://kick.com/category/counter-strike-2"
+      },
+      "messageId": "1576958286031360111",
+      "messageIds": [
+        "1576958286031360111"
+      ],
+      "messagePhase": "started",
+      "messageFormatVersion": 2
+    },
+    "01M8NBP76SVCVB10MNRHRFZFGT:01M8NAJJV5JTPV382PYV8JZC55": {
+      "status": "started",
+      "startAt": "2026-11-30T04:45:00.000Z",
+      "endAt": "2026-12-19T23:45:00.000Z",
+      "renewalBaselineEndAt": null,
+      "reward": {
+        "key": "01M8NBP76SVCVB10MNRHRFZFGT:01M8NAJJV5JTPV382PYV8JZC55",
+        "campaignId": "01M8NBP76SVCVB10MNRHRFZFGT",
+        "campaignName": "KICK Fortnite Tournament Drop",
+        "campaignChannels": [
+          {
+            "name": "Cuvey",
+            "url": "https://kick.com/cuvey"
+          },
+          {
+            "name": "OGL",
+            "url": "https://kick.com/ogl"
+          },
+          {
+            "name": "SAPPYP",
+            "url": "https://kick.com/sappyp"
+          },
+          {
+            "name": "ayydylan",
+            "url": "https://kick.com/ayydylan"
+          },
+          {
+            "name": "Hzya",
+            "url": "https://kick.com/hzya"
+          },
+          {
+            "name": "KICK_Nimal007",
+            "url": "https://kick.com/kick-nimal007"
+          },
+          {
+            "name": "Shadoxfn",
+            "url": "https://kick.com/shadoxfn"
+          },
+          {
+            "name": "GriffSavage",
+            "url": "https://kick.com/griffsavage"
+          },
+          {
+            "name": "BakdTatr",
+            "url": "https://kick.com/bakdtatr"
+          },
+          {
+            "name": "Kmomma5",
+            "url": "https://kick.com/kmomma5"
+          },
+          {
+            "name": "Matrek",
+            "url": "https://kick.com/matrek"
+          },
+          {
+            "name": "AyunknoWWn",
+            "url": "https://kick.com/ayunknowwn"
+          },
+          {
+            "name": "Nejiifn",
+            "url": "https://kick.com/nejiifn"
+          },
+          {
+            "name": "Hakkioo",
+            "url": "https://kick.com/hakkioo"
+          },
+          {
+            "name": "Cawsmiic",
+            "url": "https://kick.com/cawsmiic"
+          },
+          {
+            "name": "Timyoshi",
+            "url": "https://kick.com/timyoshi"
+          },
+          {
+            "name": "AncheGameplayer",
+            "url": "https://kick.com/anchegameplayer"
+          },
+          {
+            "name": "brainiacvp",
+            "url": "https://kick.com/brainiacvp"
+          },
+          {
+            "name": "Nisalives",
+            "url": "https://kick.com/nisalives"
+          },
+          {
+            "name": "nerrd",
+            "url": "https://kick.com/nerrd"
+          }
+        ],
+        "name": "95-5",
+        "type": "EMOTE",
+        "imageUrl": "https://ext.cdn.kick.com/drops/reward-image/01m8najjv5jtpv382pyv8jzc55-01m8najjvj7714qbhh9a1yavj8.png",
+        "minutes": 360,
+        "campaignStart": "2026-11-30T04:45:00.000Z",
+        "campaignEnd": "2026-12-19T23:45:00.000Z",
+        "gameName": "Fortnite",
+        "campaignUrl": "https://kick.com/category/fortnite",
+        "categoryUrl": "https://kick.com/category/fortnite"
+      },
+      "messageId": "1576958287306432563",
+      "messageIds": [
+        "1576958287306432563"
+      ],
+      "messagePhase": "started",
+      "messageFormatVersion": 2
+    },
+    "01M8NBP76SVCVB10MNRHRFZFGT:01M8NAK7W0H6RSPK9XYCKN27D0": {
+      "status": "started",
+      "startAt": "2026-11-30T04:45:00.000Z",
+      "endAt": "2026-12-19T23:45:00.000Z",
+      "renewalBaselineEndAt": null,
+      "reward": {
+        "key": "01M8NBP76SVCVB10MNRHRFZFGT:01M8NAK7W0H6RSPK9XYCKN27D0",
+        "campaignId": "01M8NBP76SVCVB10MNRHRFZFGT",
+        "campaignName": "KICK Fortnite Tournament Drop",
+        "campaignChannels": [
+          {
+            "name": "Cuvey",
+            "url": "https://kick.com/cuvey"
+          },
+          {
+            "name": "OGL",
+            "url": "https://kick.com/ogl"
+          },
+          {
+            "name": "SAPPYP",
+            "url": "https://kick.com/sappyp"
+          },
+          {
+            "name": "ayydylan",
+            "url": "https://kick.com/ayydylan"
+          },
+          {
+            "name": "Hzya",
+            "url": "https://kick.com/hzya"
+          },
+          {
+            "name": "KICK_Nimal007",
+            "url": "https://kick.com/kick-nimal007"
+          },
+          {
+            "name": "Shadoxfn",
+            "url": "https://kick.com/shadoxfn"
+          },
+          {
+            "name": "GriffSavage",
+            "url": "https://kick.com/griffsavage"
+          },
+          {
+            "name": "BakdTatr",
+            "url": "https://kick.com/bakdtatr"
+          },
+          {
+            "name": "Kmomma5",
+            "url": "https://kick.com/kmomma5"
+          },
+          {
+            "name": "Matrek",
+            "url": "https://kick.com/matrek"
+          },
+          {
+            "name": "AyunknoWWn",
+            "url": "https://kick.com/ayunknowwn"
+          },
+          {
+            "name": "Nejiifn",
+            "url": "https://kick.com/nejiifn"
+          },
+          {
+            "name": "Hakkioo",
+            "url": "https://kick.com/hakkioo"
+          },
+          {
+            "name": "Cawsmiic",
+            "url": "https://kick.com/cawsmiic"
+          },
+          {
+            "name": "Timyoshi",
+            "url": "https://kick.com/timyoshi"
+          },
+          {
+            "name": "AncheGameplayer",
+            "url": "https://kick.com/anchegameplayer"
+          },
+          {
+            "name": "brainiacvp",
+            "url": "https://kick.com/brainiacvp"
+          },
+          {
+            "name": "Nisalives",
+            "url": "https://kick.com/nisalives"
+          },
+          {
+            "name": "nerrd",
+            "url": "https://kick.com/nerrd"
+          }
+        ],
+        "name": "Boxed Up",
+        "type": "EMOTE",
+        "imageUrl": "https://ext.cdn.kick.com/drops/reward-image/01m8nak7w0h6rspk9xyckn27d0-01m8nak7wb5f4z55eg1we4gjhb.png",
+        "minutes": 120,
+        "campaignStart": "2026-11-30T04:45:00.000Z",
+        "campaignEnd": "2026-12-19T23:45:00.000Z",
+        "gameName": "Fortnite",
+        "campaignUrl": "https://kick.com/category/fortnite",
+        "categoryUrl": "https://kick.com/category/fortnite"
+      },
+      "messageId": "1576958288757530725",
+      "messageIds": [
+        "1576958288757530725"
+      ],
+      "messagePhase": "started",
+      "messageFormatVersion": 2
+    },
+    "01M8NBP76SVCVB10MNRHRFZFGT:01M8NB1NXFQP6S407YKY5C9BN8": {
+      "status": "started",
+      "startAt": "2026-11-30T04:45:00.000Z",
+      "endAt": "2026-12-19T23:45:00.000Z",
+      "renewalBaselineEndAt": null,
+      "reward": {
+        "key": "01M8NBP76SVCVB10MNRHRFZFGT:01M8NB1NXFQP6S407YKY5C9BN8",
+        "campaignId": "01M8NBP76SVCVB10MNRHRFZFGT",
+        "campaignName": "KICK Fortnite Tournament Drop",
+        "campaignChannels": [
+          {
+            "name": "Cuvey",
+            "url": "https://kick.com/cuvey"
+          },
+          {
+            "name": "OGL",
+            "url": "https://kick.com/ogl"
+          },
+          {
+            "name": "SAPPYP",
+            "url": "https://kick.com/sappyp"
+          },
+          {
+            "name": "ayydylan",
+            "url": "https://kick.com/ayydylan"
+          },
+          {
+            "name": "Hzya",
+            "url": "https://kick.com/hzya"
+          },
+          {
+            "name": "KICK_Nimal007",
+            "url": "https://kick.com/kick-nimal007"
+          },
+          {
+            "name": "Shadoxfn",
+            "url": "https://kick.com/shadoxfn"
+          },
+          {
+            "name": "GriffSavage",
+            "url": "https://kick.com/griffsavage"
+          },
+          {
+            "name": "BakdTatr",
+            "url": "https://kick.com/bakdtatr"
+          },
+          {
+            "name": "Kmomma5",
+            "url": "https://kick.com/kmomma5"
+          },
+          {
+            "name": "Matrek",
+            "url": "https://kick.com/matrek"
+          },
+          {
+            "name": "AyunknoWWn",
+            "url": "https://kick.com/ayunknowwn"
+          },
+          {
+            "name": "Nejiifn",
+            "url": "https://kick.com/nejiifn"
+          },
+          {
+            "name": "Hakkioo",
+            "url": "https://kick.com/hakkioo"
+          },
+          {
+            "name": "Cawsmiic",
+            "url": "https://kick.com/cawsmiic"
+          },
+          {
+            "name": "Timyoshi",
+            "url": "https://kick.com/timyoshi"
+          },
+          {
+            "name": "AncheGameplayer",
+            "url": "https://kick.com/anchegameplayer"
+          },
+          {
+            "name": "brainiacvp",
+            "url": "https://kick.com/brainiacvp"
+          },
+          {
+            "name": "Nisalives",
+            "url": "https://kick.com/nisalives"
+          },
+          {
+            "name": "nerrd",
+            "url": "https://kick.com/nerrd"
+          }
+        ],
+        "name": "Stare",
+        "type": "EMOTE",
+        "imageUrl": "https://ext.cdn.kick.com/drops/reward-image/01m8nb1nxfqp6s407yky5c9bn8-01m8nb1nxt9hj1jpms6nhbt337.png",
+        "minutes": 240,
+        "campaignStart": "2026-11-30T04:45:00.000Z",
+        "campaignEnd": "2026-12-19T23:45:00.000Z",
+        "gameName": "Fortnite",
+        "campaignUrl": "https://kick.com/category/fortnite",
+        "categoryUrl": "https://kick.com/category/fortnite"
+      },
+      "messageId": "1576958293505736776",
+      "messageIds": [
+        "1576958293505736776"
+      ],
+      "messagePhase": "started",
+      "messageFormatVersion": 2
     }
   },
   "indiegalaBundleExpiries": {
@@ -5184,11 +5588,178 @@
     ]
   },
   "humbleBundleSitemapLastmod": {
-    "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026": "2026-11-29T03:15:24.884Z",
     "https://www.humblebundle.com/games/builders-blueprint-bundle": "2026-11-27T16:02:41.331Z",
     "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders": "2026-11-27T16:02:07.990Z",
     "https://www.humblebundle.com/games/covert-operations-stealth-bundle": "2026-11-27T16:02:22.226Z",
     "https://www.humblebundle.com/games/arc-system-works-evo-collection-holiday-encore": "2026-11-25T18:02:01.318Z",
-    "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026-holiday-encore": "2026-11-27T16:01:40.536Z"
+    "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026-holiday-encore": "2026-11-27T16:01:40.536Z",
+    "https://www.humblebundle.com/games/2k-tactics-tycoons": "2026-10-14T03:52:35.018Z",
+    "https://www.humblebundle.com/games/generation-zero-complete-bundle-2026": "2026-11-13T18:37:11.359Z",
+    "https://www.humblebundle.com/games/almighty-god-games-bundle": "2026-10-14T04:17:51.903Z",
+    "https://www.humblebundle.com/games/speak-to-manager": "2026-11-21T15:01:32.170Z",
+    "https://www.humblebundle.com/games/ign-live-bundle-2026": "2026-10-14T04:03:55.665Z",
+    "https://www.humblebundle.com/games/in-your-world-vr-bundle": "2026-10-14T04:26:49.976Z",
+    "https://www.humblebundle.com/games/garphill-game-expansions": "2026-10-15T21:31:16.996Z",
+    "https://www.humblebundle.com/games/going-rogue-lite-heavy-bundle": "2026-10-14T04:05:53.395Z",
+    "https://www.humblebundle.com/games/frictional-games-amnesia-soma-penumbra": "2026-10-14T03:44:57.138Z",
+    "https://www.humblebundle.com/games/hambles-summer-island-getaway-bundle": "2026-11-21T15:07:41.971Z",
+    "https://www.humblebundle.com/games/twin-sails-interactive-2026": "2026-11-21T15:07:02.540Z",
+    "https://www.humblebundle.com/games/overwhelming-positive-games-bundle": "2026-10-14T03:32:55.692Z",
+    "https://www.humblebundle.com/games/call-wild-9th-anniversary": "2026-10-14T03:27:26.479Z",
+    "https://www.humblebundle.com/games/resident-evil-biohazard-unleashed-2026": "2026-11-25T01:57:56.477Z",
+    "https://www.humblebundle.com/games/short-games-showcase-bundle": "2026-10-14T04:38:42.637Z",
+    "https://www.humblebundle.com/games/vr-kiwi-bundle": "2026-10-14T04:13:23.238Z",
+    "https://www.humblebundle.com/games/indie-fighters": "2026-11-21T15:08:56.744Z",
+    "https://www.humblebundle.com/games/yes-chef-cooking-bundle": "2026-11-21T15:09:56.931Z",
+    "https://www.humblebundle.com/games/d3-waifus-4u": "2026-10-14T03:30:13.837Z",
+    "https://www.humblebundle.com/games/tactical-mindset-bundle": "2026-11-18T17:47:00.891Z",
+    "https://www.humblebundle.com/games/humble-15-time-capsule": "2026-10-14T03:27:38.455Z",
+    "https://www.humblebundle.com/games/dungeons-dragons-classics-collection-2026": "2026-10-14T04:14:00.301Z",
+    "https://www.humblebundle.com/games/indies-support-for-venezuela-bundle": "2026-10-14T04:26:51.672Z",
+    "https://www.humblebundle.com/games/dying-earth-rpg-collection-book": "2026-10-14T04:15:51.232Z",
+    "https://www.humblebundle.com/games/seriously-unserious-collection": "2026-11-27T16:01:08.235Z",
+    "https://www.humblebundle.com/games/redline-racing-bundle": "2026-10-14T04:18:50.534Z",
+    "https://www.humblebundle.com/games/2d-rewind-collection-from-s2-games": "2026-10-22T18:40:54.145Z",
+    "https://www.humblebundle.com/games/sovereign-sandbox-bundle": "2026-11-21T15:04:31.486Z",
+    "https://www.humblebundle.com/games/multiplayer-madness-2026": "2026-10-14T03:45:59.096Z",
+    "https://www.humblebundle.com/games/crpg-pack-isometric-immersion": "2026-11-21T15:08:16.788Z",
+    "https://www.humblebundle.com/games/checkmate-chess-games-collection": "2026-10-14T03:48:47.971Z",
+    "https://www.humblebundle.com/games/complete-networking-bundle-packt": "2026-10-14T03:30:11.225Z",
+    "https://www.humblebundle.com/games/mega-man-charged-up-collection": "2026-10-14T03:30:49.789Z",
+    "https://www.humblebundle.com/games/mix-spring-showcase-games-around-world": "2026-10-14T03:27:51.996Z",
+    "https://www.humblebundle.com/games/playism-publisher-bundle-2026": "2026-10-14T04:05:41.888Z",
+    "https://www.humblebundle.com/games/hambles-farming-games-collection": "2026-11-21T15:03:29.362Z",
+    "https://www.humblebundle.com/games/monster-hunter-spring-hunting-collection-2026": "2026-11-21T15:02:55.182Z",
+    "https://www.humblebundle.com/games/creature-feature-bundle": "2026-10-14T03:44:36.184Z",
+    "https://www.humblebundle.com/games/15-golden-tales-bundle": "2026-10-14T03:45:06.502Z",
+    "https://www.humblebundle.com/games/iceberg-hidden-gems-bundle": "2026-11-21T15:04:41.376Z",
+    "https://www.humblebundle.com/games/humble-15-for-15-april-2026": "2026-10-14T03:45:45.717Z",
+    "https://www.humblebundle.com/games/indies-in-space": "2026-11-21T15:05:02.037Z",
+    "https://www.humblebundle.com/games/best-of-humble-bundle-sid-meier-collection": "2026-10-14T03:27:06.437Z",
+    "https://www.humblebundle.com/games/capcom-classics-bundle": "2026-10-31T16:09:34.419Z",
+    "https://www.humblebundle.com/games/tower-defense-2": "2026-10-14T04:05:51.721Z",
+    "https://www.humblebundle.com/games/strategic-minds-collection": "2026-10-14T04:05:36.433Z",
+    "https://www.humblebundle.com/games/metro-mania-planes-trains-and-automobiles": "2026-10-14T04:02:44.511Z",
+    "https://www.humblebundle.com/games/gear-glory-action-rpgs": "2026-11-21T15:07:33.093Z",
+    "https://www.humblebundle.com/games/dying-light-2-stay-human-complete-dlc-bundle": "2026-10-19T20:02:52.900Z",
+    "https://www.humblebundle.com/games/hunt-showdown-1896-choice-essential-dlc-bundle": "2026-10-14T03:27:57.558Z",
+    "https://www.humblebundle.com/games/phunkier-physics": "2026-11-21T15:11:47.237Z",
+    "https://www.humblebundle.com/games/playful-platformers-2026": "2026-10-14T03:28:10.937Z",
+    "https://www.humblebundle.com/games/even-steamier-sakura-special": "2026-10-14T04:14:05.487Z",
+    "https://www.humblebundle.com/games/1111-singles-day-celebration-chinese-gaming": "2026-11-21T15:05:09.887Z",
+    "https://www.humblebundle.com/games/hunt-showdown-1896-new-nightmares-bundle": "2026-09-23T21:19:09.145Z",
+    "https://www.humblebundle.com/games/4x-xplore-xpand-xploit-xterminate": "2026-10-14T04:13:45.640Z",
+    "https://www.humblebundle.com/games/triplei-initiative-showcase-bundle": "2026-10-30T13:09:55.851Z",
+    "https://www.humblebundle.com/games/doubleshift-simulation-bundle": "2026-11-21T15:10:11.384Z",
+    "https://www.humblebundle.com/games/critical-hits-arpg-bundle-game": "2026-10-14T04:03:35.450Z",
+    "https://www.humblebundle.com/games/roller-coaster-tycoon-collection-2026": "2026-10-14T03:31:07.188Z",
+    "https://www.humblebundle.com/games/better-with-friends-co-op-buddy-packs": "2026-11-27T16:02:29.248Z",
+    "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026": "2026-10-15T22:23:55.049Z",
+    "https://www.humblebundle.com/games/double-fine-publisher-bundle": "2026-11-07T17:10:38.045Z",
+    "https://www.humblebundle.com/games/12-for-10": "2026-10-14T04:06:04.577Z",
+    "https://www.humblebundle.com/games/nacon-racing-collection": "2026-10-14T03:43:57.411Z",
+    "https://www.humblebundle.com/games/run-it-back-roguelikes-bundle": "2026-10-14T04:38:37.276Z",
+    "https://www.humblebundle.com/games/complete-inkle-library": "2026-10-14T04:13:45.145Z",
+    "https://www.humblebundle.com/games/horror-trifectas": "2026-11-18T17:37:44.852Z",
+    "https://www.humblebundle.com/games/humble-heroines-echoes-voids-and-visions": "2026-10-14T03:52:59.917Z",
+    "https://www.humblebundle.com/games/summer-games-done-quick-2026": "2026-11-21T15:10:27.350Z",
+    "https://www.humblebundle.com/games/award-nominations-bundle-2025": "2026-10-14T03:27:08.238Z",
+    "https://www.humblebundle.com/games/outright-games-endless-fun-bundle": "2026-11-21T15:04:22.250Z",
+    "https://www.humblebundle.com/games/train-sim-world-6-first-class-ticket-bundle": "2026-10-14T04:13:06.630Z",
+    "https://www.humblebundle.com/games/factory-must-grow": "2026-11-11T03:20:19.525Z",
+    "https://www.humblebundle.com/games/awesome-automation": "2026-10-14T04:03:18.729Z",
+    "https://www.humblebundle.com/games/upload-vr-winter-2025-bundle": "2026-10-14T03:48:21.169Z",
+    "https://www.humblebundle.com/games/serenity-forge-emotional-impact-bundle": "2026-11-21T15:04:11.970Z",
+    "https://www.humblebundle.com/games/twisted-trilogies-and-terrors-dark-visual-novels": "2026-11-07T17:10:37.635Z",
+    "https://www.humblebundle.com/games/rage-inducing-difficult-games": "2026-11-21T15:06:00.411Z",
+    "https://www.humblebundle.com/games/dread-and-dark-fantasies-rpg-collection": "2026-10-14T04:30:12.408Z",
+    "https://www.humblebundle.com/games/no-more-robots-unhinged-indie-anthology": "2026-10-14T04:23:24.062Z",
+    "https://www.humblebundle.com/games/assemble-entertainment-cozy-games-collection": "2026-11-21T15:03:06.340Z",
+    "https://www.humblebundle.com/games/programming-puzzles-bundle": "2026-11-21T15:07:23.837Z",
+    "https://www.humblebundle.com/games/2k-megahits-2026-bundle": "2026-11-21T15:03:19.746Z",
+    "https://www.humblebundle.com/games/decked-out-deckbuilders": "2026-10-14T04:19:44.793Z",
+    "https://www.humblebundle.com/games/humble-15th-anniversary-ready-player-one-and-two": "2026-11-21T15:06:09.477Z",
+    "https://www.humblebundle.com/games/idlers-and-desktop-companions": "2026-10-14T04:06:06.238Z",
+    "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus": "2026-10-14T04:19:09.935Z",
+    "https://www.humblebundle.com/games/garphill-games-core-games": "2026-10-15T21:31:18.177Z",
+    "https://www.humblebundle.com/games/survival-fittest": "2026-11-27T16:02:34.511Z",
+    "https://www.humblebundle.com/games/garbage-dwellers": "2026-10-14T04:25:29.268Z",
+    "https://www.humblebundle.com/games/maximum-entertainment-indie-hits": "2026-11-11T03:20:23.896Z",
+    "https://www.humblebundle.com/games/beholder-10th-anniversary-alawar-collection": "2026-11-11T03:15:31.578Z",
+    "https://www.humblebundle.com/games/devil-may-cry-devil-trigger-reloaded-collection-2026": "2026-10-14T04:05:42.092Z",
+    "https://www.humblebundle.com/games/mecha-mania": "2026-11-21T15:06:19.284Z",
+    "https://www.humblebundle.com/games/dead-rising-shop-til-you-drop-bundle": "2026-10-14T03:44:49.811Z",
+    "https://www.humblebundle.com/games/perplexing-puzzles": "2026-10-14T04:29:07.428Z",
+    "https://www.humblebundle.com/games/decked-out-collection-great-on-handheld": "2026-11-21T15:09:13.361Z",
+    "https://www.humblebundle.com/games/2k-sports-champions-bundle": "2026-10-14T04:13:31.741Z",
+    "https://www.humblebundle.com/games/arc-system-works-evo-collection": "2026-10-14T04:03:13.994Z",
+    "https://www.humblebundle.com/games/games-under-5-hours-bundle": "2026-10-14T03:30:31.882Z",
+    "https://www.humblebundle.com/games/mexican-entertainment-system-bundle": "2026-10-14T04:02:42.742Z",
+    "https://www.humblebundle.com/games/built-differently-builder-games": "2026-11-21T15:08:28.510Z",
+    "https://www.humblebundle.com/games/build-shuffle-battle": "2026-11-21T15:09:05.522Z",
+    "https://www.humblebundle.com/games/puzzlers-to-puzzle-you": "2026-11-21T15:01:49.549Z",
+    "https://www.humblebundle.com/games/vibrant-visual-novels": "2026-11-21T15:10:44.031Z",
+    "https://www.humblebundle.com/games/best-bundle-indie-fears-bundle": "2026-11-02T14:11:06.047Z",
+    "https://www.humblebundle.com/games/awesome-indie-adventures": "2026-11-21T15:11:07.391Z",
+    "https://www.humblebundle.com/games/handsome-husbandos": "2026-10-14T04:38:21.132Z",
+    "https://www.humblebundle.com/games/mega-man-recharged-collection": "2026-10-14T04:27:06.119Z",
+    "https://www.humblebundle.com/games/trineverse-triple-coop-pack": "2026-11-21T15:08:47.427Z",
+    "https://www.humblebundle.com/games/just-cause-complete-collection-2026": "2026-10-14T03:32:38.969Z",
+    "https://www.humblebundle.com/games/boh-sniper-elite-classics-collection": "2026-10-14T04:15:23.054Z",
+    "https://www.humblebundle.com/games/point-click-package": "2026-10-14T04:29:07.030Z",
+    "https://www.humblebundle.com/games/best-of-humble-fight-4-your-friends": "2026-10-14T03:45:19.639Z",
+    "https://www.humblebundle.com/games/love-letter-to-lovecraft": "2026-10-14T04:26:50.730Z",
+    "https://www.humblebundle.com/games/heavenly-bullets": "2026-11-21T15:01:41.430Z",
+    "https://www.humblebundle.com/games/flat2vr-bundle": "2026-11-11T17:38:54.357Z",
+    "https://www.humblebundle.com/games/beyond-reality-scifi-survival-vr-collection": "2026-11-21T15:01:10.360Z",
+    "https://www.humblebundle.com/games/handhelds-bundle": "2026-10-14T04:06:03.356Z",
+    "https://www.humblebundle.com/games/dungeon-defenders-ii-complete-dlc-chest": "2026-10-15T22:23:51.479Z",
+    "https://www.humblebundle.com/games/unhinged-unsettling-visual-novels": "2026-11-11T03:18:11.708Z",
+    "https://www.humblebundle.com/games/shantae-heroic-heroines": "2026-11-21T15:04:00.834Z",
+    "https://www.humblebundle.com/games/scifi-shooters-bundle-2026": "2026-10-14T03:28:21.304Z",
+    "https://www.humblebundle.com/games/15th-anniversary-scifi-exposure": "2026-11-21T15:05:28.076Z",
+    "https://www.humblebundle.com/games/carnage-collection": "2026-11-21T15:07:50.070Z",
+    "https://www.humblebundle.com/games/gals-and-pals-pqube-japanese-games": "2026-11-21T15:08:38.004Z",
+    "https://www.humblebundle.com/games/best-boomer-shooters-5-penta-boom": "2026-10-14T03:31:57.882Z",
+    "https://www.humblebundle.com/games/humble-15-for-15-spring-2026": "2026-10-14T03:45:46.738Z",
+    "https://www.humblebundle.com/games/focus-entertainment-bundle-2026": "2026-10-15T21:31:14.081Z",
+    "https://www.humblebundle.com/games/ign-30th-anniversary-bundle": "2026-10-19T20:04:21.751Z",
+    "https://www.humblebundle.com/games/awesome-games-done-quick-2026": "2026-10-14T03:31:36.949Z",
+    "https://www.humblebundle.com/games/narrative-12-for-10-bundle": "2026-10-14T04:18:40.983Z",
+    "https://www.humblebundle.com/games/upload-vr-summer-2026": "2026-10-14T04:15:00.001Z",
+    "https://www.humblebundle.com/games/akupara-10th-anniversary-bundle": "2026-10-19T20:02:54.807Z",
+    "https://www.humblebundle.com/games/crawling-through-dungeons": "2026-10-14T04:29:59.350Z",
+    "https://www.humblebundle.com/games/june-2unes": "2026-10-14T04:18:41.968Z",
+    "https://www.humblebundle.com/games/lets-go-gamblingaw-dang-it": "2026-10-14T04:28:54.666Z",
+    "https://www.humblebundle.com/games/warhammer-skulls-2026-bundle": "2026-10-14T04:15:10.488Z",
+    "https://www.humblebundle.com/games/we-will-always-be-here-pride-month-2026": "2026-10-14T04:19:07.754Z",
+    "https://www.humblebundle.com/games/marmalade-games-ultimate-digital-game-night": "2026-11-21T15:10:55.464Z",
+    "https://www.humblebundle.com/games/games-done-quick-frost-fatales-2026": "2026-10-14T03:27:49.799Z",
+    "https://www.humblebundle.com/games/ticket-to-ride-all-aboard-collection": "2026-10-14T04:05:48.052Z",
+    "https://www.humblebundle.com/games/your-move-turn-based-games": "2026-11-21T15:10:35.653Z",
+    "https://www.humblebundle.com/games/squad-goals": "2026-10-14T04:14:48.348Z",
+    "https://www.humblebundle.com/games/humble-15th-anniversary-indie-icons-showcase": "2026-10-14T04:06:45.559Z",
+    "https://www.humblebundle.com/games/cozy-after-dark-showcase-bundle": "2026-11-21T15:02:44.379Z",
+    "https://www.humblebundle.com/games/pax-west-2026-bundle": "2026-10-14T04:23:27.493Z",
+    "https://www.humblebundle.com/games/frosty-games-fest-showcase-bundle-2026-made-in-anz": "2026-10-14T04:05:50.404Z",
+    "https://www.humblebundle.com/games/liminal-spaces": "2026-10-14T04:14:32.991Z",
+    "https://www.humblebundle.com/games/best-humble-bundle-avatar-legends-20th-anniversary-physical-rpg-bundle": "2026-10-14T03:52:32.945Z",
+    "https://www.humblebundle.com/games/narrative-masterpieces": "2026-10-14T04:27:07.371Z",
+    "https://www.humblebundle.com/games/beyond-metroidverse-bundle": "2026-10-14T04:17:54.664Z",
+    "https://www.humblebundle.com/games/kalypso-strategy-and-tactics-pack-2025": "2026-10-14T03:32:46.968Z",
+    "https://www.humblebundle.com/games/animal-style-bundle": "2026-11-21T15:03:36.976Z",
+    "https://www.humblebundle.com/games/cartridge-chaos": "2026-11-21T15:10:19.507Z",
+    "https://www.humblebundle.com/games/alister-alliance-bundle": "2026-11-21T15:07:58.173Z",
+    "https://www.humblebundle.com/games/sekai-project-2026": "2026-10-14T04:04:47.788Z",
+    "https://www.humblebundle.com/games/beamdog-owlcat-rpg-masters-2026": "2026-10-14T03:32:03.282Z",
+    "https://www.humblebundle.com/games/love-you-to-death-bundle": "2026-11-21T15:09:21.166Z",
+    "https://www.humblebundle.com/games/sharp-shooters-bundle": "2026-10-14T04:13:06.636Z",
+    "https://www.humblebundle.com/games/hambles-fright-or-fight-halloween-bundle": "2026-11-21T15:03:53.038Z",
+    "https://www.humblebundle.com/games/cyberpunk-red-readytorun-essentials-bundle": "2026-10-14T04:06:31.140Z",
+    "https://www.humblebundle.com/games/non-non-nonograms": "2026-11-21T15:08:07.057Z",
+    "https://www.humblebundle.com/games/metroidvania-mayhem-bundle": "2026-10-14T04:04:47.676Z",
+    "https://www.humblebundle.com/games/fall-into-fall-fundle": "2026-11-23T15:32:12.187Z",
+    "https://www.humblebundle.com/games/crimes-and-curiosity-bundle-s2-games": "2026-11-27T16:02:39.646Z",
+    "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026": "2026-11-29T03:15:24.884Z"
   }
 }

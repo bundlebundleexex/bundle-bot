@@ -192,8 +192,21 @@ function hasSeenBundle(known, slug) {
   return [...known].some(key => key === slug || key.startsWith(`${slug}:`));
 }
 
-function hasLegacyBundleKey(known, slug) {
-  return [...known].some(key => key === slug || new RegExp(`^${slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}:\\d{4}-\\d{2}-\\d{2}$`).test(key));
+function hasLegacyBundleKey(known, slug, currentStartKey = "unknown-start") {
+  if ([...known].some(key => key === slug)) return true;
+  const escapedSlug = slug.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const legacyKey = new RegExp(`^${escapedSlug}:(\\d{4}-\\d{2}-\\d{2})$`);
+  return [...known].some(key => {
+    const match = String(key).match(legacyKey);
+    if (!match) return false;
+    return currentStartKey === "unknown-start" || currentStartKey.slice(0, 10) === match[1];
+  });
+}
+
+function isReissuedBundle(known, slug, bundle) {
+  const currentStart = parseFanaticalDate(getDateValue(bundle));
+  const previousEnd = findPreviousEndDate(known, slug);
+  return Boolean(currentStart && previousEnd && currentStart.getTime() > Date.parse(previousEnd));
 }
 
 function findPreviousEndDate(known, slug) {
@@ -313,7 +326,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         continue;
       }
 
-      if (!repairAnnouncement && hasLegacyBundleKey(known, bundle.slug)) {
+      if (!repairAnnouncement && hasLegacyBundleKey(known, bundle.slug, getDateKey(bundle))) {
         // Migrate previous slug/day keys without announcing them as renewals.
         known.add(bundleKey);
         saveKnown(savedData, known, saveData);
@@ -331,8 +344,10 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
       const previousEndDate = findPreviousEndDate(known, bundle.slug);
       const currentEndDate = getEndDateKey(bundle);
+      const reissued = isReissuedBundle(known, bundle.slug, bundle);
       if (
         !repairAnnouncement &&
+        !reissued &&
         previousEndDate &&
         !isSignificantExtension(previousEndDate, currentEndDate)
       ) {
@@ -343,7 +358,8 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
       fresh.push({
         ...item,
-        isRenewal: repairAnnouncement ? false : hasSeenBundle(known, bundle.slug),
+        isRenewal: repairAnnouncement || reissued ? false : hasSeenBundle(known, bundle.slug),
+        reissued,
         repairAnnouncement
       });
       queuedKeys.add(bundleKey);
@@ -369,6 +385,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
       const previousEndDate = findPreviousEndDate(known, slug);
       const isRenewal = Boolean(
         item.isRenewal &&
+        !item.reissued &&
         previousEndDate &&
         endDate !== "unknown-end" &&
         isSignificantExtension(previousEndDate, endDate)

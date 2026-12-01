@@ -1,13 +1,12 @@
 const axios = require("axios");
 const crypto = require("node:crypto");
 const { EmbedBuilder } = require("discord.js");
-const { editExpiredReward } = require("../twitch-badges");
+const { editExpiredReward, sweepExpiredRewardMessages } = require("../twitch-badges");
 
 const API_URL = "https://web.kick.com/api/v1/drops/campaigns";
 const IMAGE_ORIGIN = "https://ext.cdn.kick.com/";
 const CHANNEL_ID = process.env.KICK_BADGE_CHANNEL_ID?.trim() || "1545521319284838602";
 const RENEWAL_MIN_EXTENSION_MS = 20 * 60 * 60 * 1000;
-const SCHEDULED_ANNOUNCEMENT_LEAD_MS = 12 * 60 * 60 * 1000;
 const HISTORY_MAX_PAGES = 15;
 const HISTORY_LOOKBACK_MS = 45 * 24 * 60 * 60 * 1000;
 
@@ -39,7 +38,7 @@ function getRewardPhase(startAt, now = Date.now()) {
   const start = Date.parse(startAt || "");
   if (!Number.isFinite(start)) return null;
   if (start <= now) return "started";
-  return start - now >= SCHEDULED_ANNOUNCEMENT_LEAD_MS ? "scheduled" : null;
+  return null;
 }
 
 function getRewardMinutes(reward, campaign) {
@@ -68,7 +67,7 @@ function getRewardType(reward, name, typeOverride, campaign) {
   const visit = (value, depth = 0) => {
     if (!value || typeof value !== "object" || depth > 4) return;
     for (const [key, child] of Object.entries(value)) {
-      if (/^(?:type|kind|reward_?type|distribution_?type|benefit_?type|reward_?kind|asset_?type)$/i.test(key)) {
+      if (/^(?:type|kind|reward_?type|in_?app_?reward_?type|distribution_?type|benefit_?type|reward_?kind|asset_?type)$/i.test(key)) {
         if (typeof child === "string") typeValues.push(child);
       }
       // extractRewardEntries attaches the parent drop for its watch rule;
@@ -79,6 +78,7 @@ function getRewardType(reward, name, typeOverride, campaign) {
   };
   visit(reward);
   const rawType = typeValues.join(" ").toLowerCase();
+  if (/\bbadge\b/.test(rawType)) return "BADGE";
   const text = `${name || ""} ${reward.description || ""} ${reward.rule_name || ""} ${reward.drop?.description || ""} ${reward.drop?.rule_name || ""} ${reward.display_type || ""} ${rawType}`.toLowerCase();
   const isExplicitChatEmote = /chat\s*(?:emote|emoji|emoticon)/.test(text);
   const hasEmoteLabel = /emote|emoticon/.test(text);
@@ -556,17 +556,8 @@ module.exports.check = async (client, savedData, saveData) => {
         }
         const phase = getRewardPhase(reward.campaignStart, now);
         if (!phase) {
-          // Don't publish an "upcoming" post less than 12 hours before start.
-          // If we already announced it earlier, keep that post and refresh its
-          // dates while preserving its scheduled heading.
-          if (existing?.status === "scheduled" &&
-              (existing.messagePhase !== "scheduled" ||
-               JSON.stringify(existing.reward || {}) !== JSON.stringify(reward))) {
-            if (await refreshRewardMessage(channel, existing, reward, "scheduled")) {
-              existing.messagePhase = "scheduled";
-              saveData();
-            }
-          }
+          // Upcoming campaigns are not announced. Retain prior scheduled state
+          // only so the active post can be sent when the campaign starts.
           continue;
         }
         if (existing?.status === phase) {
@@ -681,9 +672,11 @@ module.exports.check = async (client, savedData, saveData) => {
       const start = Date.parse(state.startAt || state.reward?.campaignStart || "");
       const end = Date.parse(state.endAt || state.reward?.campaignEnd || "");
       if (!Number.isFinite(end) || end <= Date.now()) {
-        await editExpiredReward(channel, state, "KICK");
-        state.status = "expired";
-        saveData();
+        const edited = await editExpiredReward(channel, state, "KICK");
+        if (edited) {
+          state.status = "expired";
+          saveData();
+        }
       } else if (state.status === "scheduled" && Number.isFinite(start) && start <= Date.now()) {
         const message = await sendReward(channel, state.reward, "started");
         state.status = "started";
@@ -694,6 +687,13 @@ module.exports.check = async (client, savedData, saveData) => {
         saveData();
         sent++;
       }
+    }
+    const lastExpirySweep = Date.parse(savedData.kickDropExpirySweepAt || "");
+    if (!Number.isFinite(lastExpirySweep) || Date.now() - lastExpirySweep >= 6 * 60 * 60 * 1000) {
+      const expirySweep = await sweepExpiredRewardMessages(channel, "KICK", client.user?.id);
+      savedData.kickDropExpirySweepAt = new Date().toISOString();
+      saveData();
+      if (expirySweep.edited) console.log(`Kick Drops: historia: oznaczono jako zakończone ${expirySweep.edited} wiadomości`);
     }
     console.log(
       `Kick Drops: kampanii=${summaries.length}, nagrody=${rawRewards}, badge/emotki=${eligibleRewards}, bez typu=${unclassifiedRewards.length}, zapisane=${alreadyKnown}, wygasłe=${expiredRewards}, wysłano=${sent}`
