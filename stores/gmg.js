@@ -23,6 +23,91 @@ const LISTING_URLS = [
   `${BUNDLE_BASE_URL}/bundles/`
 ];
 
+const SITEMAP_FALLBACK_URLS = [
+  `${BUNDLE_BASE_URL}/sitemap.xml`,
+  `${BUNDLE_BASE_URL}/sitemap_index.xml`,
+  `${BUNDLE_BASE_URL}/sitemap-index.xml`,
+  "https://www.greenmangaming.com/sitemap.xml"
+];
+
+function normalizeBundleDetailUrl(rawUrl, baseUrl = BUNDLE_BASE_URL) {
+  try {
+    const parsed = new URL(rawUrl, baseUrl);
+    const host = parsed.hostname.toLowerCase();
+    const validHost = host === "greenmangaming.com" || host.endsWith(".greenmangaming.com") ||
+      host === "greenmangamingbundles.com" || host.endsWith(".greenmangamingbundles.com");
+    const pathSegments = parsed.pathname.split("/").filter(Boolean);
+    const bundleIndex = pathSegments.findIndex(segment => segment.toLowerCase() === "bundles");
+    const allowedPrefix = bundleIndex === 0 ||
+      (bundleIndex === 1 && /^(?:[a-z]{2}|[a-z]{2}-[a-z]{2})$/i.test(pathSegments[0]));
+    const segments = pathSegments.slice(bundleIndex);
+    if (!validHost || !allowedPrefix || segments.length < 2 ||
+        segments[1]?.toLowerCase() === "expired") return null;
+    parsed.protocol = "https:";
+    parsed.hostname = "www.greenmangamingbundles.com";
+    parsed.port = "";
+    parsed.pathname = `/${segments.join("/")}`;
+    parsed.search = "";
+    parsed.hash = "";
+    return normalizeBundleUrl(parsed.toString());
+  } catch {
+    return null;
+  }
+}
+
+function extractSitemapLocs(xml) {
+  return [...String(xml || "").matchAll(/<loc\b[^>]*>([\s\S]*?)<\/loc>/gi)]
+    .map(match => match[1].trim().replace(/&amp;/gi, "&"))
+    .filter(Boolean);
+}
+
+async function discoverBundleUrlsFromSitemaps() {
+  const headers = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0.0.0 Safari/537.36",
+    Accept: "text/plain,application/xml,text/xml,*/*"
+  };
+  const sitemapQueue = [...SITEMAP_FALLBACK_URLS];
+  try {
+    const { data } = await axios.get(`${BUNDLE_BASE_URL}/robots.txt`, { headers, timeout: 12000 });
+    const robotsSitemaps = [...String(data || "").matchAll(/^\s*Sitemap:\s*(\S+)/gim)]
+      .map(match => match[1])
+      .filter(url => /^https?:\/\/(?:[^/]+\.)?greenmangaming(?:bundles)?\.com\//i.test(url))
+      .sort((a, b) => Number(/bundle/i.test(b)) - Number(/bundle/i.test(a)));
+    sitemapQueue.unshift(...robotsSitemaps);
+  } catch {
+    // The known sitemap paths below remain as fallbacks when robots.txt is blocked.
+  }
+
+  const visited = new Set();
+  const bundleUrls = new Set();
+  while (sitemapQueue.length && visited.size < 30) {
+    const sitemapUrl = sitemapQueue.shift();
+    if (!sitemapUrl || visited.has(sitemapUrl)) continue;
+    visited.add(sitemapUrl);
+    try {
+      const { data } = await axios.get(sitemapUrl, { headers, timeout: 15000, responseType: "text" });
+      for (const loc of extractSitemapLocs(data)) {
+        const bundleUrl = normalizeBundleDetailUrl(loc, sitemapUrl);
+        if (bundleUrl) {
+          bundleUrls.add(bundleUrl);
+        } else if (/\.xml(?:[?#]|$)/i.test(loc) && !visited.has(loc) && sitemapQueue.length < 50) {
+          try {
+            const childHost = new URL(loc).hostname.toLowerCase();
+            const isGMGHost = childHost === "greenmangaming.com" || childHost.endsWith(".greenmangaming.com") ||
+              childHost === "greenmangamingbundles.com" || childHost.endsWith(".greenmangamingbundles.com");
+            if (isGMGHost) sitemapQueue.push(loc);
+          } catch {
+            // Ignore malformed sitemap references.
+          }
+        }
+      }
+    } catch (error) {
+      console.log(`⚠️ GMG sitemap niedostępny (${sitemapUrl}): ${error.message}`);
+    }
+  }
+  return [...bundleUrls];
+}
+
 function normalizeBundleUrl(rawUrl) {
   try {
     const url =
@@ -76,32 +161,8 @@ function extractBundleUrls($, baseUrl) {
 
     try {
       const parsed = new URL(raw, baseUrl);
-      const host = parsed.hostname.toLowerCase();
-      const isGMGHost =
-        host === "greenmangaming.com" ||
-        host.endsWith(".greenmangaming.com") ||
-        host === "greenmangamingbundles.com" ||
-        host.endsWith(".greenmangamingbundles.com");
-      const segments = parsed.pathname.split("/").filter(Boolean);
-
-      if (
-        !isGMGHost ||
-        segments[0]?.toLowerCase() !== "bundles" ||
-        segments.length < 2 ||
-        segments[1]?.toLowerCase() === "expired"
-      ) {
-        return;
-      }
-
-      // Bundle detail pages can be hosted on either official GMG domain.
-      parsed.protocol = "https:";
-      parsed.hostname = "www.greenmangamingbundles.com";
-      parsed.port = "";
-      parsed.pathname = `/${segments.join("/")}`;
-      parsed.search = "";
-      parsed.hash = "";
-      const normalized = normalizeBundleUrl(parsed.toString());
-      if (normalized !== `${BUNDLE_BASE_URL}/bundles`) urls.add(normalized);
+      const normalized = normalizeBundleDetailUrl(parsed.toString(), baseUrl);
+      if (normalized && normalized !== `${BUNDLE_BASE_URL}/bundles`) urls.add(normalized);
     } catch {
       // Ignore malformed/unrelated links.
     }
@@ -632,7 +693,8 @@ module.exports.check =
       );
 
       const usableListings = listingPages.filter(page => !page.challenge && page.urls.length);
-      let links = [...new Set(usableListings.flatMap(page => page.urls))];
+      const sitemapUrls = await discoverBundleUrlsFromSitemaps();
+      let links = [...new Set([...usableListings.flatMap(page => page.urls), ...sitemapUrls])];
       const listingPrices = new Map();
       for (const page of usableListings) {
         for (const [url, price] of getListingPrices(page.$)) listingPrices.set(url, price);
@@ -640,7 +702,7 @@ module.exports.check =
 
       console.log(
         "🔗 GMG znalezione:",
-        links.length
+        `${links.length} (listy: ${usableListings.flatMap(page => page.urls).length}, sitemap: ${sitemapUrls.length})`
       );
 
       if (!links.length) {
@@ -1214,3 +1276,6 @@ module.exports.check =
   };
 module.exports.getOfferRemainingMs = getOfferRemainingMs;
 module.exports.formatGMGDate = formatGMGDate;
+module.exports.extractBundleUrls = extractBundleUrls;
+module.exports.normalizeBundleDetailUrl = normalizeBundleDetailUrl;
+module.exports.extractSitemapLocs = extractSitemapLocs;

@@ -319,11 +319,7 @@
     "build-your-own-killer-bundle:2026-11-30T14:00:00Z:2027-01-09T08:00:00Z"
   ],
   "gmgBundles": [
-    "https://www.greenmangamingbundles.com/bundles/lego-dc-vs-marvel-collection-bundle",
-    "https://www.greenmangamingbundles.com/bundles/hidden-gems-bundle",
-    "https://www.greenmangamingbundles.com/bundles/girls-just-wanna-have-guns-bundle",
-    "https://www.greenmangamingbundles.com/bundles/masterful-remasters-bundle-volume-ii",
-    "https://www.greenmangamingbundles.com/bundles/tripwire-interactive-mayhem-combat-bundle"
+    "https://www.greenmangamingbundles.com/bundles/mountains-of-mad-deals-bundle"
   ],
   "indiegalaBundles": [
     "https://www.indiegala.com/bundle/wicked-stardust-bundle",
@@ -4386,6 +4382,10 @@
     "https://www.greenmangamingbundles.com/bundles/masterful-remasters-bundle-volume-ii": {
       "endAt": "2026-12-04T18:00:00.000Z",
       "updatedAt": "2026-11-18T14:08:38.871Z"
+    },
+    "https://www.greenmangamingbundles.com/bundles/mountains-of-mad-deals-bundle": {
+      "endAt": "2026-12-22T18:00:00.000Z",
+      "updatedAt": "2026-12-01T14:10:23.575Z"
     }
   },
   "gmgBundleRenewalCursor": 0,
