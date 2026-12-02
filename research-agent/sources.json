@@ -60,6 +60,24 @@
     "enabled": true
   },
   {
+    "name": "Insider Gaming",
+    "url": "https://insider-gaming.com/feed/",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
+    "name": "Steamworks Development",
+    "url": "https://steamcommunity.com/groups/steamworks/rss/",
+    "type": "official-platform",
+    "enabled": true
+  },
+  {
+    "name": "TechPowerUp",
+    "url": "https://www.techpowerup.com/rss/news",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
     "name": "Pirat_Nation na X",
     "url": "https://x.com/Pirat_Nation",
     "type": "x-pending-access",

@@ -10,6 +10,7 @@ const cheerio = require("cheerio");
 const SOURCES_PATH = path.join(__dirname, "sources.json");
 const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state");
 const STATE_PATH = path.join(STATE_DIR, "state.json");
+const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-source-expansion";
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
   "leaks-i-plotki": process.env.DISCORD_CHANNEL_LEAKS,
@@ -107,12 +108,13 @@ async function readState() {
     return {
       lastScanAt: parsed.lastScanAt || null,
       bootstrapLookbackSince: parsed.bootstrapLookbackSince || null,
+      bootstrapLookbackVersion: parsed.bootstrapLookbackVersion || null,
       bootstrapLookbackCompletedAt: parsed.bootstrapLookbackCompletedAt || null,
       seen: parsed.seen && typeof parsed.seen === "object" ? parsed.seen : {}
     };
   } catch (error) {
     if (error.code !== "ENOENT") log(`Nie można odczytać stanu: ${error.message}`);
-    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackCompletedAt: null, seen: {} };
+    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackCompletedAt: null, seen: {} };
   }
 }
 
@@ -448,10 +450,10 @@ async function main() {
     .filter((source) => source.enabled && source.type !== "reddit-pending-approval");
   const state = await readState();
   const now = Date.now();
-  if (!state.bootstrapLookbackCompletedAt && !state.bootstrapLookbackSince) {
+  if (state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && !state.bootstrapLookbackSince) {
     state.bootstrapLookbackSince = new Date(now - CONFIG.firstRunHours * 60 * 60 * 1000).toISOString();
   }
-  const isBootstrapping = !state.bootstrapLookbackCompletedAt && Boolean(state.bootstrapLookbackSince);
+  const isBootstrapping = state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && Boolean(state.bootstrapLookbackSince);
   const since = isBootstrapping
     ? new Date(state.bootstrapLookbackSince)
     : new Date(state.lastScanAt
@@ -479,6 +481,7 @@ async function main() {
       state.lastScanAt = new Date(now).toISOString();
       if (isBootstrapping) {
         state.bootstrapLookbackCompletedAt = new Date(now).toISOString();
+        state.bootstrapLookbackVersion = BOOTSTRAP_LOOKBACK_VERSION;
         state.bootstrapLookbackSince = null;
       }
     }
@@ -538,6 +541,7 @@ async function main() {
     state.lastScanAt = new Date(now).toISOString();
     if (isBootstrapping) {
       state.bootstrapLookbackCompletedAt = new Date(now).toISOString();
+      state.bootstrapLookbackVersion = BOOTSTRAP_LOOKBACK_VERSION;
       state.bootstrapLookbackSince = null;
     }
   }
