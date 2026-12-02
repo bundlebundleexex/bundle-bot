@@ -10,7 +10,7 @@ const cheerio = require("cheerio");
 const SOURCES_PATH = path.join(__dirname, "sources.json");
 const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state");
 const STATE_PATH = path.join(STATE_DIR, "state.json");
-const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-start-of-month-backfill-v1";
+const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-v3";
 const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
@@ -99,6 +99,15 @@ function itemImage(item) {
       const raw = typeof value === "string" ? value : value?.url || value?.href || value?.$?.url || "";
       if (validHttpUrl(raw)) return raw;
     }
+  }
+  const encoded = item["content:encoded"] || item.content || item.summary || "";
+  if (encoded) {
+    const $ = cheerio.load(encoded);
+    const raw = $("img").first().attr("src") || $("img").first().attr("data-src") || $("img").first().attr("data-original") || "";
+    try {
+      const url = new URL(raw, item.link || item.guid);
+      if (validHttpUrl(url.toString())) return url.toString();
+    } catch {}
   }
   return "";
 }
@@ -204,6 +213,14 @@ async function readFallbackPages(source, since) {
       if (!Number.isFinite(publishedAt.getTime())) return;
       pageDates.push(publishedAt.getTime());
       if (publishedAt < since || publishedAt > new Date(Date.now() + 5 * 60 * 1000)) return;
+      const imageRaw = container.find("img").first().attr("src") ||
+        container.find("img").first().attr("data-src") ||
+        container.find("img").first().attr("data-original") || "";
+      let articleImage = "";
+      try {
+        const parsedImage = new URL(imageRaw, pageUrl);
+        if (validHttpUrl(parsedImage.toString())) articleImage = parsedImage.toString();
+      } catch {}
       candidates.push({
         id: `${source.name}:${canonicalUrl(link)}`,
         source: source.name,
@@ -213,6 +230,7 @@ async function readFallbackPages(source, since) {
         publishedAt: publishedAt.toISOString(),
         feedSummary: cardText.replace(title, "").trim().slice(0, 1400),
         articleText: "",
+        articleImage,
         fetchArticle: source.fetchArticles !== false
       });
     });
@@ -269,7 +287,11 @@ async function extractArticleText(url) {
 
     const rawImage = $("meta[property='og:image']").attr("content") ||
       $("meta[name='twitter:image']").attr("content") ||
-      $("meta[property='og:image:url']").attr("content") || "";
+      $("meta[property='og:image:url']").attr("content") ||
+      $("meta[itemprop='image']").attr("content") ||
+      $("article img").first().attr("src") ||
+      $("article img").first().attr("data-src") ||
+      $("article img").first().attr("data-original") || "";
     let image = "";
     try {
       const parsedImage = new URL(rawImage, url);
@@ -320,7 +342,9 @@ const SYSTEM_PROMPT = `Jesteś redaktorem researchowym dla polskiego twórcy sho
 Profil twórcy na podstawie jego przykładów:
 - Dobrze pasują: PlayStation, Xbox, Nintendo, Steam/Valve, Rockstar/GTA, CD Projekt/Wiedźmin, duże gry i rozpoznawalne serie.
 - Szczególnie interesują: decyzje firm wpływające na graczy, ceny i sprzęt, GPU/RAM/konsole, problemy z dostępem lub posiadaniem gier, opóźnienia, przejęcia i zwolnienia, AI w grach, kontrowersje, prawa konsumenta, emulacja/techniczne odkrycia oraz wiarygodne informacje o dużych nadchodzących grach.
-- Nie zaniżaj potencjału klikalności tylko dlatego, że twierdzenie wymaga sprawdzenia. Odwołanie dużego wydarzenia Steam, takiego jak Next Fest, jest tematem must-have. Doniesienie o nagłym wzroście awarii konsol wiązanych z GTA 6 również jest tematem must-have, ale w streszczeniu jasno zaznacz, że pojedynczy raport serwisu naprawczego nie dowodzi, iż GTA 6 powoduje awarie.
+- Oddziel potencjał na materiał od pewności faktów. Chwytliwy, ważny temat może trafić wysoko mimo że wymaga weryfikacji; oznacz go wtedy jako doniesienie/niejasne i opisz, czego nie potwierdzono. Przykładowo anulowanie dużego wydarzenia platformy albo wiarygodne doniesienie o nietypowych awariach konsol może być mocnym tematem, ale nie dopowiadaj związku przyczynowego.
+- Skala oceny: 8-10 = mocny, krzykliwy, ważny temat z dużym potencjałem kliknięć (must-have); 5-7 = dobry temat, ale słabszy lub wymagający sprawdzenia (do-sprawdzenia); 2-4 = niszowy albo słabszy, lecz nadal ciekawy dla części widzów (ciekawe-ale-odrzucone); 0-1 = brak potencjału (kompletnie-odrzucone-0-potencjalu).
+- Z automatu oceniaj jako 0-1 i pomijaj: zwykłe poradniki i walkthrough do gier, roadmapy i rutynowe plany aktualizacji, promocje i zestawienia zakupowe, budżetowe komputery „do X zł”, zwykłe oferty monitorów, akcesoriów i peryferiów. Wyjątkiem jest osobna, naprawdę istotna wiadomość, np. masowe wycofanie sprzętu, poważna awaria, wyjątkowa premiera technologiczna albo duży wpływ na ceny/dostępność dla graczy.
 - Mniejsze niszowe tematy też mogą przejść. Konkretne przykłady, które powinny trafić co najmniej do ciekawy-odrzucony: wyczekiwana gra osiąga status gold przed premierą (np. Metro 2039), znana gra dostaje nietypową funkcję lub istotny szczegół, twórca ujawnia konkretną informację zza kulis, duża marka wraca albo znane studio ma zostać zamknięte lub uratowane.
 - Zwykle pomijaj rutynowe patche, drobne poprawki balansu, standardowe zwiastuny i premiery małych aktualizacji, ogólne ciekawostki fanowskie oraz newsy o celebrytach bez bezpośredniego związku z grami.
 
@@ -328,10 +352,10 @@ Nie oceniaj wyłącznie po chwytliwym tytule. Czytaj dostępny tekst. Artykuły,
 
 Kanały:
 - Zwracaj nazwy kategorii dokładnie tak, jak podano poniżej; nie zmieniaj ich ani nie tłumacz.
-- must-have: duże lub bardzo klikalne tematy o wysokim potencjale dla widzów; zwykle score 8-10. Nie wymagaj pełnego potwierdzenia związku przyczynowego — oddziel atrakcyjność tematu od pewności i zaznacz niepewność w streszczeniu.
-- do-sprawdzenia: ciekawy temat lub trop z wyraźnym hakiem; zwykle score 5-7. Ważny kamień milowy wyczekiwanej gry, jak status gold przed premierą, należy wysłać co najmniej tutaj.
+- must-have: mocny, krzykliwy i ważny temat o dużym potencjale klikalności; zwykle score 8-10. Pewność oceniaj osobno i zaznacz niepotwierdzone szczegóły.
+- do-sprawdzenia: dobry temat z wyraźnym hakiem, ale mniej pilny lub wymagający dodatkowej weryfikacji; zwykle score 5-7.
 - leaks-i-plotki: wyłącznie przecieki, plotki i spekulacje; oznacz je jako niepotwierdzone, nawet gdy podaje je duży serwis. Jeśli trop dotyczy gier/technologii i może zainteresować choć część widzów, wysyłaj od score 2. Score nie może zamienić przecieku w fakt.
-- ciekawy-odrzucony: bardzo luźny kanał na mniejsze, niszowe lub mniej ważne tematy z wyraźnym związkiem z grami/technologią i choć jednym możliwym kątem na shorta; zwykle score 2-4. Nie wymagaj wielkiej kontrowersji ani dużego wpływu. Jeśli choć część widzów może się tym zainteresować, kieruj temat tutaj, nawet jeśli jest niepewny lub mało istotny. Pomijaj tylko powtórki, rzeczy bez związku z profilem twórcy oraz zupełnie rutynowe drobne patche bez żadnego zaskakującego faktu. W kanale publikujemy wyłącznie nagłówek z linkiem. Przecieki kieruj do leaks-i-plotki, nie tutaj.
+- ciekawy-odrzucony: słabszy lub niszowy temat, który nadal może zainteresować część widzów; zwykle score 2-4. Nie wrzucaj tu poradników, promocji, roadmap ani rutynowych rekomendacji zakupowych. W kanale publikujemy wyłącznie nagłówek z linkiem. Przecieki kieruj do leaks-i-plotki, nie tutaj.
 - skip: score 0-1, powtórki, tematy niezwiązane z gamingiem/technologią, zwykły codzienny szum i wpisy bez żadnego możliwego kąta dla widzów. Nie wybieraj skip dla tematu ocenionego na 2 lub więcej, jeśli ma gamingowy/technologiczny związek; taki temat kieruj do do-sprawdzenia albo ciekawy-odrzucony. Skip jest wysyłany zbiorczą listą do kanału kompletnie-odrzucone-0-potencjalu.
 
 Nie bądź przesadnie restrykcyjny: jeśli temat może mieć ciekawy kąt, wybierz do-sprawdzenia zamiast skip. Jednocześnie nie przepuszczaj artykułu tylko dlatego, że jest świeży. Oceń rzeczywisty wpływ, nowość, rozpoznawalność tematu, konflikt/reakcje, potencjał do wyjaśnienia i wiarygodność. Wskaż status: potwierdzone, doniesienie, opinia, przeciek albo niejasne. Zwróć wyłącznie JSON zgodny ze schematem.`;
@@ -426,22 +450,18 @@ function enforceRoute(item, group) {
   const score = Math.max(0, Math.min(10, Number(item.score) || 0));
   const confidence = Math.max(0, Math.min(10, Number(item.confidence) || 0));
   const status = String(item.status || "niejasne");
-  const storyText = [item.headline, item.summary, ...((group?.items || []).flatMap((source) => [source.title, source.feedSummary]))]
+  const storyText = [item.headline, ...((group?.items || []).map((source) => source.title))]
     .join(" ")
     .toLocaleLowerCase("pl-PL");
-  const steamNextFestCancellation = /steam/.test(storyText) && /next\s*fest/.test(storyText) && /(odwoł|anul|cancel|postpon)/.test(storyText);
-  const gtaConsoleFailures = /gta\s*(?:6|vi)/.test(storyText) && /(konsol|ps5|xbox|awari|serwis|napraw|uśmierc|uszkodz|repair|fail)/.test(storyText);
+  const routineGuide = /\b(poradnik|walkthrough|how to|guide|solucj|jak (?:ukraść|zdobyć|znaleźć|odblokować|pokonać|zrobić)|where to find)\b/.test(storyText);
+  const routineRoadmap = /\b(roadmap|mapa drogowa|plan rozwoju|harmonogram aktualizacji)\b/.test(storyText);
+  const routinePromotion = /\b(promocj|rabat|przecen|oferta dnia|deal|sale|discount|polecane? zestawy? komputerow(?:e|y)|zestawy? komputerow(?:e|y)? do \d|komputer(?:a|y)? do \d+\s*(?:zł|pln)|budget pc build|pc build under \d|monitor(?:y|ów)? (?:gamingowe?|do gier))\b/.test(storyText);
 
-  if (status !== "przeciek" && (steamNextFestCancellation || gtaConsoleFailures)) {
-    item.route = "must-have";
-    item.score = Math.max(score, 8);
-    item.confidence = Math.max(confidence, 5);
-    item.status = steamNextFestCancellation ? (status === "niejasne" ? "doniesienie" : status) : "doniesienie";
-    if (gtaConsoleFailures) {
-      const caveat = "Doniesienie o wzroście napraw nie dowodzi, że GTA 6 powoduje awarie konsol.";
-      item.summary = `${caveat} ${item.summary || ""}`.trim();
-    }
-    return "must-have";
+  if (routineGuide || routineRoadmap || routinePromotion) {
+    item.route = "skip";
+    item.score = 0;
+    item.reason = routineGuide ? "Rutynowy poradnik bez samodzielnej wartości newsowej." : routineRoadmap ? "Zwykła roadmapa lub plan aktualizacji." : "Rutynowa promocja lub rekomendacja zakupowa.";
+    return "skip";
   }
 
   if (status === "przeciek" || route === "leaks-i-plotki") {
@@ -457,7 +477,7 @@ function enforceRoute(item, group) {
     return score >= 2 ? route : "skip";
   }
   if (route === "must-have") {
-    return score >= 8 && confidence >= 6 && ["potwierdzone", "doniesienie"].includes(status)
+    return score >= 8 && confidence >= 4 && ["potwierdzone", "doniesienie", "niejasne"].includes(status)
       ? "must-have"
       : score >= 5 ? "do-sprawdzenia" : score >= 2 ? "ciekawy-odrzucony" : "skip";
   }
@@ -469,6 +489,20 @@ function safeDiscordText(value, maxLength) {
   return String(value || "")
     .replace(/@everyone|@here/g, "@​$&")
     .slice(0, maxLength);
+}
+
+function cleanHeadline(value, maxLength = 220) {
+  return safeDiscordText(value, 600)
+    .replace(/\[((?:\\.|[^\]])+)\]\(https?:\/\/[^)]+\)/gi, "$1")
+    .replace(/https?:\/\/\S+/gi, "")
+    .replace(/[\[\]]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
+}
+
+function discordLinkUrl(value) {
+  return String(value || "").replace(/\(/g, "%28").replace(/\)/g, "%29").replace(/\s/g, "%20");
 }
 
 async function postDiscordMessage(channelId, body) {
@@ -503,14 +537,14 @@ async function sendToDiscord(channelId, item, group) {
   if (!channelId) throw new Error(`Brak kanału dla kategorii ${item.route}`);
   if (item.route === "ciekawy-odrzucony") {
     await postDiscordMessage(channelId, {
-        content: `[${safeDiscordText(item.headline || group.items[0].title, 240)}](${group.items[0].url})`,
+        content: `[${cleanHeadline(item.headline || group.items[0].title, 240)}](${discordLinkUrl(group.items[0].url)})`,
         allowed_mentions: { parse: [] }
     });
     return;
   }
   await postDiscordMessage(channelId, {
       embeds: [{
-        title: safeDiscordText(item.headline || group.items[0].title, 240),
+        title: cleanHeadline(item.headline || group.items[0].title, 240),
         description: safeDiscordText(item.summary || group.items[0].feedSummary, 1500),
         url: group.items[0].url,
         color: item.route === "must-have" ? 0xE74C3C : item.route === "leaks-i-plotki" ? 0x9B59B6 : 0x3498DB,
@@ -528,9 +562,9 @@ async function sendSkippedDigest(groups, decisions, state, now) {
   const entries = groups.map((group) => {
     const decision = decisions.get(group.id);
     const source = group.items[0];
-    const headline = safeDiscordText(decision?.headline || source.title, 220);
+    const headline = cleanHeadline(decision?.headline || source.title, 220);
     const reason = safeDiscordText(decision?.reason || "Oceniono jako bez potencjału.", 120);
-    return { group, line: `• [${headline}](${source.url}) — ${decision?.score ?? 0}/10 · ${reason}` };
+    return { group, line: `• [${headline}](${discordLinkUrl(source.url)}) — ${decision?.score ?? 0}/10 · ${reason}` };
   });
   const chunks = [];
   let chunk = "**Pominięte przez filtr · 0 potencjału**\n";
@@ -584,6 +618,22 @@ async function processBatch(groups, state, now, messageLimit, fetchArticleText) 
   }
 
   const decisionById = new Map(decisions.map((decision) => [decision.id, decision]));
+  if (!fetchArticleText) {
+    let imageChecks = 0;
+    for (const group of groups) {
+      const decision = decisionById.get(group.id);
+      if (decision) decision.route = enforceRoute(decision, group);
+      if (!decision || decision.route === "skip") continue;
+      for (const source of group.items.slice(0, 3)) {
+        if (source.articleImage || !source.fetchArticle) continue;
+        imageChecks += 1;
+        const article = await extractArticleText(source.url);
+        source.articleImage = article.image;
+        if (source.articleImage) break;
+      }
+    }
+    if (imageChecks) log(`Sprawdziłem grafikę w ${imageChecks} stronach wybranych tematów.`);
+  }
   let messagesSent = 0;
   let deferred = false;
   const routeCounts = {};
@@ -667,8 +717,15 @@ async function main() {
   if (state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && state.bootstrapLookbackStartVersion !== BOOTSTRAP_LOOKBACK_VERSION) {
     state.bootstrapLookbackSince = BOOTSTRAP_LOOKBACK_START.toISOString();
     state.bootstrapLookbackStartVersion = BOOTSTRAP_LOOKBACK_VERSION;
+    let reopened = 0;
+    for (const [id, timestamp] of Object.entries(state.seen)) {
+      if (Date.parse(timestamp) >= BOOTSTRAP_LOOKBACK_START.getTime()) {
+        delete state.seen[id];
+        reopened += 1;
+      }
+    }
     await writeState(state);
-    log("Rozpoczynam jednorazowe nadrabianie od 2026-12-01 00:00 czasu polskiego; zachowuję zapisane identyfikatory, aby nie powielać wysłanych tematów.");
+    log(`Ponawiam pełne nadrabianie od 2026-12-01 00:00 czasu polskiego; ponownie otwarto ${reopened} wcześniej przetworzonych wpisów.`);
   }
   const isBootstrapping = state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && Boolean(state.bootstrapLookbackSince);
   const since = isBootstrapping
