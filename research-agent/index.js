@@ -480,15 +480,8 @@ async function main() {
   if (state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && state.bootstrapLookbackStartVersion !== BOOTSTRAP_LOOKBACK_VERSION) {
     state.bootstrapLookbackSince = BOOTSTRAP_LOOKBACK_START.toISOString();
     state.bootstrapLookbackStartVersion = BOOTSTRAP_LOOKBACK_VERSION;
-    let restored = 0;
-    for (const [id, timestamp] of Object.entries(state.seen)) {
-      if (Date.parse(timestamp) >= BOOTSTRAP_LOOKBACK_START.getTime()) {
-        delete state.seen[id];
-        restored += 1;
-      }
-    }
     await writeState(state);
-    log(`Rozpoczynam jednorazowe nadrabianie od 2026-12-01 00:00 czasu polskiego; przywrócono ${restored} wpisów do oceny.`);
+    log("Rozpoczynam jednorazowe nadrabianie od 2026-12-01 00:00 czasu polskiego; zachowuję zapisane identyfikatory, aby nie powielać wysłanych tematów.");
   }
   const isBootstrapping = state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && Boolean(state.bootstrapLookbackSince);
   const since = isBootstrapping
@@ -578,6 +571,7 @@ async function main() {
       }
     }
     for (const item of group.items) state.seen[item.id] = new Date(now).toISOString();
+    await writeState(state);
   }
 
   // Keep the old watermark when a backlog exceeds this run's cap. The next
