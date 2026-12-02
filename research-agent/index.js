@@ -10,7 +10,7 @@ const cheerio = require("cheerio");
 const SOURCES_PATH = path.join(__dirname, "sources.json");
 const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state");
 const STATE_PATH = path.join(STATE_DIR, "state.json");
-const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-v3";
+const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-dexerto-v4";
 const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
@@ -262,17 +262,18 @@ function titleSimilarity(left, right) {
   if (!a.size || !b.size) return 0;
   let overlap = 0;
   for (const token of a) if (b.has(token)) overlap += 1;
-  return overlap / (a.size + b.size - overlap);
+  return { score: overlap / (a.size + b.size - overlap), overlap };
 }
 
 function groupDuplicateStories(items) {
   const groups = [];
   for (const item of items.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))) {
-    const group = groups.find((candidate) =>
-      candidate.items.some((existing) =>
-        existing.url === item.url || titleSimilarity(existing.title, item.title) >= 0.48
-      )
-    );
+    const group = groups.find((candidate) => {
+      const representative = candidate.items[0];
+      if (representative.url === item.url) return true;
+      const similarity = titleSimilarity(representative.title, item.title);
+      return similarity.overlap >= 3 && similarity.score >= 0.72;
+    });
     if (group) group.items.push(item);
     else groups.push({ id: `story-${groups.length + 1}`, items: [item] });
   }
@@ -614,7 +615,7 @@ async function processBatch(groups, state, now, messageLimit, fetchArticleText) 
   } catch (error) {
     log(`Ocena AI nie powiodła się; wpisy zostaną ponownie sprawdzone przy następnym skanie: ${error.message}`);
     process.exitCode = 1;
-    return { deferred: true, messagesSent: 0, skippedCount: 0, routeCounts: {} };
+    return { deferred: true, fatal: true, messagesSent: 0, skippedCount: 0, routeCounts: {} };
   }
 
   const decisionById = new Map(decisions.map((decision) => [decision.id, decision]));
@@ -797,11 +798,16 @@ async function main() {
       isBootstrapping ? Number.POSITIVE_INFINITY : CONFIG.maxMessagesPerRun,
       !isBootstrapping
     );
-    if (result.deferred) {
+    if (result.fatal) {
       deferred = true;
       break;
     }
-    completedBatches += 1;
+    if (result.deferred) {
+      deferred = true;
+      log(`Partia ${batchIndex + 1} ma nieobsłużone pozycje; przechodzę do następnej, a brakujące wrócą w kolejnym skanie.`);
+    } else {
+      completedBatches += 1;
+    }
   }
 
   if (isBootstrapping && completedBatches === totalBatches && !deferred && !hadSourceErrors) {

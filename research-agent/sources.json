@@ -74,6 +74,13 @@
     "enabled": true
   },
   {
+    "name": "Dexerto Gaming",
+    "url": "https://www.dexerto.com/gaming/feed/",
+    "type": "publisher",
+    "fetchArticles": false,
+    "enabled": true
+  },
+  {
     "name": "Steamworks Development",
     "url": "https://steamcommunity.com/groups/steamworks/rss/",
     "type": "official-platform",
