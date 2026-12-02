@@ -31,7 +31,7 @@ Nie wkładaj tokenu bota ani klucza API do repozytorium, wiadomości Discorda an
 - `must-have`: próg 8/10, wymaga też co najmniej 6/10 pewności i statusu „potwierdzone” lub „doniesienie”.
 - `leaks-i-plotki`: tylko leak/plotka, od 5/10; zawsze opisany jako niepotwierdzony.
 - `do-sprawdzenia`: ciekawy temat lub trop od 5/10.
-- `ciekawy-odrzucony`: luźniejszy kanał dla mniejszych lub niszowych tematów z możliwym kątem na shorta, zwykle 3-4/10; bot wysyła sam nagłówek z linkiem.
+- `ciekawy-odrzucony`: bardzo luźny kanał dla mniejszych lub niszowych tematów z możliwym kątem na shorta, zwykle 2-4/10; bot wysyła sam nagłówek z linkiem.
 - Reszta jest pomijana. Drobne patche, rutynowe aktualizacje i newsy celebryckie bez związku z grami mają być zwykle odrzucane.
 
 Filtr jest dopasowany do tematów z przykładów twórcy: duże gry i marki, sprzęt, ceny, decyzje platform, problemy graczy, AI w grach, kontrowersje, opóźnienia, przecieki i ruchy branżowe.

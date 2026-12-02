@@ -257,7 +257,7 @@ Kanały:
 - must-have: tylko duże, aktualne tematy o wysokim potencjale dla widzów; zwykle score 8-10 i sensowna podstawa źródłowa.
 - do-sprawdzenia: ciekawy trop o umiarkowanym potencjale, niszowy temat z konkretnym hakiem albo materiał wymagający dodatkowego potwierdzenia; zwykle score 5-7.
 - leaks-i-plotki: wyłącznie przecieki, plotki i spekulacje; oznacz je jako niepotwierdzone, nawet gdy podaje je duży serwis. Score nie może zamienić przecieku w fakt.
-- ciekawy-odrzucony: luźniejszy kanał na mniejsze, niszowe lub mniej ważne tematy z wyraźnym związkiem z grami/technologią i choć jednym możliwym kątem na shorta; zwykle score 3-4. Nie wymagaj wielkiej kontrowersji ani dużego wpływu. Jeśli temat może zaciekawić część widzów, ale nie zasługuje na pełne omówienie, kieruj go tutaj. Pomijaj tylko rutynowe drobne patche, powtórki, zwykłe zapowiedzi bez nowego haczyka i rzeczy bez związku z profilem twórcy. W kanale publikujemy wyłącznie nagłówek z linkiem.
+- ciekawy-odrzucony: bardzo luźny kanał na mniejsze, niszowe lub mniej ważne tematy z wyraźnym związkiem z grami/technologią i choć jednym możliwym kątem na shorta; zwykle score 2-4. Nie wymagaj wielkiej kontrowersji ani dużego wpływu. Jeśli choć część widzów może się tym zainteresować, kieruj temat tutaj, nawet jeśli jest niepewny lub mało istotny. Pomijaj tylko powtórki, rzeczy bez związku z profilem twórcy oraz zupełnie rutynowe drobne patche bez żadnego zaskakującego faktu. W kanale publikujemy wyłącznie nagłówek z linkiem. Przecieki kieruj do leaks-i-plotki, nie tutaj.
 - skip: powtórki, tematy niezwiązane z gamingiem/technologią, zwykły codzienny szum i wpisy bez żadnego możliwego kąta dla widzów.
 
 Nie bądź przesadnie restrykcyjny: jeśli temat może mieć ciekawy kąt, wybierz do-sprawdzenia zamiast skip. Jednocześnie nie przepuszczaj artykułu tylko dlatego, że jest świeży. Oceń rzeczywisty wpływ, nowość, rozpoznawalność tematu, konflikt/reakcje, potencjał do wyjaśnienia i wiarygodność. Wskaż status: potwierdzone, doniesienie, opinia, przeciek albo niejasne. Zwróć wyłącznie JSON zgodny ze schematem.`;
@@ -354,10 +354,10 @@ function enforceRoute(item) {
   const status = String(item.status || "niejasne");
 
   if (route === "skip") return "skip";
-  if (route === "ciekawy-odrzucony") return score >= 3 && score <= 4 ? route : "skip";
   if (status === "przeciek" || route === "leaks-i-plotki") {
     return score >= 5 ? "leaks-i-plotki" : "skip";
   }
+  if (route === "ciekawy-odrzucony") return score >= 2 && score <= 4 ? route : "skip";
   if (route === "must-have") {
     return score >= 8 && confidence >= 6 && ["potwierdzone", "doniesienie"].includes(status)
       ? "must-have"
@@ -503,6 +503,7 @@ async function main() {
   const decisionById = new Map(decisions.map((decision) => [decision.id, decision]));
   let messagesSent = 0;
   let deferred = false;
+  const routeCounts = {};
   const orderedGroups = [...groups].sort((a, b) => {
     const scoreA = Number(decisionById.get(a.id)?.score) || 0;
     const scoreB = Number(decisionById.get(b.id)?.score) || 0;
@@ -516,6 +517,7 @@ async function main() {
       continue;
     }
     decision.route = enforceRoute(decision);
+    routeCounts[decision.route] = (routeCounts[decision.route] || 0) + 1;
     if (decision.route !== "skip") {
       if (messagesSent >= CONFIG.maxMessagesPerRun) {
         deferred = true;
@@ -547,6 +549,8 @@ async function main() {
   }
   cleanSeen(state.seen, now - 45 * 24 * 60 * 60 * 1000);
   await writeState(state);
+  const routeSummary = Object.entries(routeCounts).map(([route, count]) => `${route}: ${count}`).join(", ");
+  log(`Podsumowanie partii: ${routeSummary || "brak decyzji"}; wysłano: ${messagesSent}.`);
 }
 
 main().catch((error) => {
