@@ -1,0 +1,50 @@
+[
+  {
+    "name": "gram.pl",
+    "url": "https://www.gram.pl/rss/content.xml",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
+    "name": "VGC",
+    "url": "https://www.videogameschronicle.com/category/news/feed/",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
+    "name": "Gematsu",
+    "url": "https://www.gematsu.com/feed",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
+    "name": "Eurogamer",
+    "url": "https://www.eurogamer.net/feed/news",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
+    "name": "GamesIndustry.biz",
+    "url": "https://www.gamesindustry.biz/feed/news",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
+    "name": "PC Gamer",
+    "url": "https://www.pcgamer.com/feeds.xml",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
+    "name": "Pirat_Nation na X",
+    "url": "https://x.com/Pirat_Nation",
+    "type": "x-pending-access",
+    "enabled": false
+  },
+  {
+    "name": "Reddit r/GamingLeaksAndRumours",
+    "url": "https://www.reddit.com/r/GamingLeaksAndRumours/new/.rss",
+    "type": "reddit-pending-approval",
+    "enabled": false
+  }
+]
