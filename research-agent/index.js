@@ -320,6 +320,7 @@ const SYSTEM_PROMPT = `Jesteś redaktorem researchowym dla polskiego twórcy sho
 Profil twórcy na podstawie jego przykładów:
 - Dobrze pasują: PlayStation, Xbox, Nintendo, Steam/Valve, Rockstar/GTA, CD Projekt/Wiedźmin, duże gry i rozpoznawalne serie.
 - Szczególnie interesują: decyzje firm wpływające na graczy, ceny i sprzęt, GPU/RAM/konsole, problemy z dostępem lub posiadaniem gier, opóźnienia, przejęcia i zwolnienia, AI w grach, kontrowersje, prawa konsumenta, emulacja/techniczne odkrycia oraz wiarygodne informacje o dużych nadchodzących grach.
+- Nie zaniżaj potencjału klikalności tylko dlatego, że twierdzenie wymaga sprawdzenia. Odwołanie dużego wydarzenia Steam, takiego jak Next Fest, jest tematem must-have. Doniesienie o nagłym wzroście awarii konsol wiązanych z GTA 6 również jest tematem must-have, ale w streszczeniu jasno zaznacz, że pojedynczy raport serwisu naprawczego nie dowodzi, iż GTA 6 powoduje awarie.
 - Mniejsze niszowe tematy też mogą przejść. Konkretne przykłady, które powinny trafić co najmniej do ciekawy-odrzucony: wyczekiwana gra osiąga status gold przed premierą (np. Metro 2039), znana gra dostaje nietypową funkcję lub istotny szczegół, twórca ujawnia konkretną informację zza kulis, duża marka wraca albo znane studio ma zostać zamknięte lub uratowane.
 - Zwykle pomijaj rutynowe patche, drobne poprawki balansu, standardowe zwiastuny i premiery małych aktualizacji, ogólne ciekawostki fanowskie oraz newsy o celebrytach bez bezpośredniego związku z grami.
 
@@ -327,7 +328,7 @@ Nie oceniaj wyłącznie po chwytliwym tytule. Czytaj dostępny tekst. Artykuły,
 
 Kanały:
 - Zwracaj nazwy kategorii dokładnie tak, jak podano poniżej; nie zmieniaj ich ani nie tłumacz.
-- must-have: tylko duże, aktualne tematy o wysokim potencjale dla widzów; zwykle score 8-10 i sensowna podstawa źródłowa.
+- must-have: duże lub bardzo klikalne tematy o wysokim potencjale dla widzów; zwykle score 8-10. Nie wymagaj pełnego potwierdzenia związku przyczynowego — oddziel atrakcyjność tematu od pewności i zaznacz niepewność w streszczeniu.
 - do-sprawdzenia: ciekawy temat lub trop z wyraźnym hakiem; zwykle score 5-7. Ważny kamień milowy wyczekiwanej gry, jak status gold przed premierą, należy wysłać co najmniej tutaj.
 - leaks-i-plotki: wyłącznie przecieki, plotki i spekulacje; oznacz je jako niepotwierdzone, nawet gdy podaje je duży serwis. Jeśli trop dotyczy gier/technologii i może zainteresować choć część widzów, wysyłaj od score 2. Score nie może zamienić przecieku w fakt.
 - ciekawy-odrzucony: bardzo luźny kanał na mniejsze, niszowe lub mniej ważne tematy z wyraźnym związkiem z grami/technologią i choć jednym możliwym kątem na shorta; zwykle score 2-4. Nie wymagaj wielkiej kontrowersji ani dużego wpływu. Jeśli choć część widzów może się tym zainteresować, kieruj temat tutaj, nawet jeśli jest niepewny lub mało istotny. Pomijaj tylko powtórki, rzeczy bez związku z profilem twórcy oraz zupełnie rutynowe drobne patche bez żadnego zaskakującego faktu. W kanale publikujemy wyłącznie nagłówek z linkiem. Przecieki kieruj do leaks-i-plotki, nie tutaj.
@@ -418,13 +419,30 @@ async function evaluateWithModel(groups) {
   return Array.isArray(parsed.items) ? parsed.items : [];
 }
 
-function enforceRoute(item) {
+function enforceRoute(item, group) {
   const route = ["must-have", "leaks-i-plotki", "do-sprawdzenia", "ciekawy-odrzucony", "skip"].includes(item.route)
     ? item.route
     : "skip";
   const score = Math.max(0, Math.min(10, Number(item.score) || 0));
   const confidence = Math.max(0, Math.min(10, Number(item.confidence) || 0));
   const status = String(item.status || "niejasne");
+  const storyText = [item.headline, item.summary, ...((group?.items || []).flatMap((source) => [source.title, source.feedSummary]))]
+    .join(" ")
+    .toLocaleLowerCase("pl-PL");
+  const steamNextFestCancellation = /steam/.test(storyText) && /next\s*fest/.test(storyText) && /(odwoł|anul|cancel|postpon)/.test(storyText);
+  const gtaConsoleFailures = /gta\s*(?:6|vi)/.test(storyText) && /(konsol|ps5|xbox|awari|serwis|napraw|uśmierc|uszkodz|repair|fail)/.test(storyText);
+
+  if (status !== "przeciek" && (steamNextFestCancellation || gtaConsoleFailures)) {
+    item.route = "must-have";
+    item.score = Math.max(score, 8);
+    item.confidence = Math.max(confidence, 5);
+    item.status = steamNextFestCancellation ? (status === "niejasne" ? "doniesienie" : status) : "doniesienie";
+    if (gtaConsoleFailures) {
+      const caveat = "Doniesienie o wzroście napraw nie dowodzi, że GTA 6 powoduje awarie konsol.";
+      item.summary = `${caveat} ${item.summary || ""}`.trim();
+    }
+    return "must-have";
+  }
 
   if (status === "przeciek" || route === "leaks-i-plotki") {
     return score >= 2 ? "leaks-i-plotki" : "skip";
@@ -582,7 +600,7 @@ async function processBatch(groups, state, now, messageLimit, fetchArticleText) 
       deferred = true;
       continue;
     }
-    decision.route = enforceRoute(decision);
+    decision.route = enforceRoute(decision, group);
     routeCounts[decision.route] = (routeCounts[decision.route] || 0) + 1;
     if (decision.route === "skip") {
       skippedGroups.push(group);
