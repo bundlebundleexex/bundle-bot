@@ -10,7 +10,8 @@ const cheerio = require("cheerio");
 const SOURCES_PATH = path.join(__dirname, "sources.json");
 const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state");
 const STATE_PATH = path.join(STATE_DIR, "state.json");
-const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-ithardware-feed";
+const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-start-of-month-backfill-v1";
+const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
   "leaks-i-plotki": process.env.DISCORD_CHANNEL_LEAKS,
@@ -22,7 +23,7 @@ const CONFIG = {
   scanMinutes: boundedNumber("SCAN_LOOKBACK_MINUTES", 35, 15, 180),
   firstRunHours: boundedNumber("FIRST_RUN_LOOKBACK_HOURS", 24, 1, 24),
   maxStoriesPerRun: boundedNumber("MAX_STORIES_PER_RUN", 14, 3, 30),
-  maxMessagesPerRun: boundedNumber("MAX_MESSAGES_PER_RUN", 4, 1, 12),
+  maxMessagesPerRun: boundedNumber("MAX_MESSAGES_PER_RUN", 12, 1, 12),
   maxArticleChars: boundedNumber("MAX_ARTICLE_CHARS", 3200, 1000, 6000),
   requestTimeoutMs: boundedNumber("REQUEST_TIMEOUT_MS", 12000, 3000, 30000),
   model: process.env.OPENAI_MODEL || "gpt-6-luna",
@@ -109,13 +110,14 @@ async function readState() {
       lastScanAt: parsed.lastScanAt || null,
       bootstrapLookbackSince: parsed.bootstrapLookbackSince || null,
       bootstrapLookbackVersion: parsed.bootstrapLookbackVersion || null,
+      bootstrapLookbackStartVersion: parsed.bootstrapLookbackStartVersion || null,
       bootstrapLookbackCompletedAt: parsed.bootstrapLookbackCompletedAt || null,
       emptyBatchRescoreVersion: parsed.emptyBatchRescoreVersion || null,
       seen: parsed.seen && typeof parsed.seen === "object" ? parsed.seen : {}
     };
   } catch (error) {
     if (error.code !== "ENOENT") log(`Nie można odczytać stanu: ${error.message}`);
-    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackCompletedAt: null, emptyBatchRescoreVersion: null, seen: {} };
+    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackStartVersion: null, bootstrapLookbackCompletedAt: null, emptyBatchRescoreVersion: null, seen: {} };
   }
 }
 
@@ -475,8 +477,18 @@ async function main() {
     state.emptyBatchRescoreVersion = rescoreVersion;
     if (restored) log(`Przywrócono ${restored} wpisów z pustej partii do ponownej oceny.`);
   }
-  if (state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && !state.bootstrapLookbackSince) {
-    state.bootstrapLookbackSince = new Date(now - CONFIG.firstRunHours * 60 * 60 * 1000).toISOString();
+  if (state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && state.bootstrapLookbackStartVersion !== BOOTSTRAP_LOOKBACK_VERSION) {
+    state.bootstrapLookbackSince = BOOTSTRAP_LOOKBACK_START.toISOString();
+    state.bootstrapLookbackStartVersion = BOOTSTRAP_LOOKBACK_VERSION;
+    let restored = 0;
+    for (const [id, timestamp] of Object.entries(state.seen)) {
+      if (Date.parse(timestamp) >= BOOTSTRAP_LOOKBACK_START.getTime()) {
+        delete state.seen[id];
+        restored += 1;
+      }
+    }
+    await writeState(state);
+    log(`Rozpoczynam jednorazowe nadrabianie od 2026-12-01 00:00 czasu polskiego; przywrócono ${restored} wpisów do oceny.`);
   }
   const isBootstrapping = state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && Boolean(state.bootstrapLookbackSince);
   const since = isBootstrapping
@@ -492,7 +504,10 @@ async function main() {
   const hadSourceErrors = results.some((result) => result.status === "rejected");
 
   results.forEach((result, index) => {
-    if (result.status === "fulfilled") collected.push(...result.value);
+    if (result.status === "fulfilled") {
+      collected.push(...result.value);
+      log(`Źródło ${sources[index].name}: ${result.value.length} wpisów w zakresie.`);
+    }
     else log(`Źródło ${sources[index].name} niedostępne: ${result.reason?.message || result.reason}`);
   });
 
@@ -515,10 +530,13 @@ async function main() {
     return;
   }
 
+  log(`Pobieram treści ${groups.reduce((sum, group) => sum + group.items.length, 0)} artykułów dla ${groups.length} tematów.`);
   await enrichGroups(groups);
   let decisions;
   try {
+    log(`Wysyłam ${groups.length} tematów do oceny AI.`);
     decisions = await evaluateWithModel(groups);
+    log(`AI zwróciło ${decisions.length} ocen.`);
   } catch (error) {
     log(`Ocena AI nie powiodła się; wpisy zostaną ponownie sprawdzone przy następnym skanie: ${error.message}`);
     process.exitCode = 1;
