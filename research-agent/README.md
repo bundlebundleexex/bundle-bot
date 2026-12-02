@@ -19,6 +19,7 @@ Zmienne środowiskowe:
 | `DISCORD_CHANNEL_MUST_HAVE` | `1577663795076005889` |
 | `DISCORD_CHANNEL_LEAKS` | `1577661227952377896` |
 | `DISCORD_CHANNEL_CHECK` | `1577663881822863482` |
+| `DISCORD_CHANNEL_BORDERLINE` | `1577693018549391451` (`ciekawe-ale-odrzucone`) |
 | `OPENAI_API_KEY` | klucz API OpenAI, dodany tylko w Railway Variables |
 | `OPENAI_MODEL` | opcjonalnie; domyślnie `gpt-6-luna` |
 
@@ -29,6 +30,7 @@ Nie wkładaj tokenu bota ani klucza API do repozytorium, wiadomości Discorda an
 - `must-have`: próg 8/10, wymaga też co najmniej 6/10 pewności i statusu „potwierdzone” lub „doniesienie”.
 - `leaks-i-plotki`: tylko leak/plotka, od 5/10; zawsze opisany jako niepotwierdzony.
 - `do-sprawdzenia`: ciekawy temat lub trop od 5/10.
+- `ciekawy-odrzucony`: luźniejszy kanał dla mniejszych lub niszowych tematów z możliwym kątem na shorta, zwykle 3-4/10; bot wysyła sam nagłówek z linkiem.
 - Reszta jest pomijana. Drobne patche, rutynowe aktualizacje i newsy celebryckie bez związku z grami mają być zwykle odrzucane.
 
 Filtr jest dopasowany do tematów z przykładów twórcy: duże gry i marki, sprzęt, ceny, decyzje platform, problemy graczy, AI w grach, kontrowersje, opóźnienia, przecieki i ruchy branżowe.
@@ -43,4 +45,4 @@ Konto X `@Pirat_Nation` również nie jest jeszcze podłączone. Automatyczny do
 
 Wymagane są zmienne środowiskowe z tabeli powyżej. Stan deduplikacji domyślnie zapisuje się do `research-agent/state/state.json`; na Railway podłącz Volume do `/research-data`, aby zapamiętane linki przetrwały kolejne uruchomienia.
 
-Bot może pokazywać status offline między skanami, bo nie utrzymuje połączenia Gateway 24/7. Wiadomości publikuje jako bot przez API Discorda. Musi mieć dostęp do trzech wskazanych kanałów oraz uprawnienia `View Channels`, `Send Messages` i `Embed Links`.
+Bot może pokazywać status offline między skanami, bo nie utrzymuje połączenia Gateway 24/7. Wiadomości publikuje jako bot przez API Discorda. Musi mieć dostęp do wskazanych kanałów oraz uprawnienia `View Channels`, `Send Messages` i `Embed Links` (dla kanału z samymi nagłówkami wystarczą `View Channels` i `Send Messages`).

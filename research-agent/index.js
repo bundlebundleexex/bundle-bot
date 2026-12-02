@@ -13,7 +13,8 @@ const STATE_PATH = path.join(STATE_DIR, "state.json");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
   "leaks-i-plotki": process.env.DISCORD_CHANNEL_LEAKS,
-  "do-sprawdzenia": process.env.DISCORD_CHANNEL_CHECK
+  "do-sprawdzenia": process.env.DISCORD_CHANNEL_CHECK,
+  "ciekawy-odrzucony": process.env.DISCORD_CHANNEL_BORDERLINE || "1577693018549391451"
 };
 
 const CONFIG = {
@@ -252,7 +253,8 @@ Kanały:
 - must-have: tylko duże, aktualne tematy o wysokim potencjale dla widzów; zwykle score 8-10 i sensowna podstawa źródłowa.
 - do-sprawdzenia: ciekawy trop o umiarkowanym potencjale, niszowy temat z konkretnym hakiem albo materiał wymagający dodatkowego potwierdzenia; zwykle score 5-7.
 - leaks-i-plotki: wyłącznie przecieki, plotki i spekulacje; oznacz je jako niepotwierdzone, nawet gdy podaje je duży serwis. Score nie może zamienić przecieku w fakt.
-- skip: codzienny szum, powtórki, tematy niezwiązane z gamingiem/technologią lub bez widocznego potencjału.
+- ciekawy-odrzucony: luźniejszy kanał na mniejsze, niszowe lub mniej ważne tematy z wyraźnym związkiem z grami/technologią i choć jednym możliwym kątem na shorta; zwykle score 3-4. Nie wymagaj wielkiej kontrowersji ani dużego wpływu. Jeśli temat może zaciekawić część widzów, ale nie zasługuje na pełne omówienie, kieruj go tutaj. Pomijaj tylko rutynowe drobne patche, powtórki, zwykłe zapowiedzi bez nowego haczyka i rzeczy bez związku z profilem twórcy. W kanale publikujemy wyłącznie nagłówek z linkiem.
+- skip: powtórki, tematy niezwiązane z gamingiem/technologią, zwykły codzienny szum i wpisy bez żadnego możliwego kąta dla widzów.
 
 Nie bądź przesadnie restrykcyjny: jeśli temat może mieć ciekawy kąt, wybierz do-sprawdzenia zamiast skip. Jednocześnie nie przepuszczaj artykułu tylko dlatego, że jest świeży. Oceń rzeczywisty wpływ, nowość, rozpoznawalność tematu, konflikt/reakcje, potencjał do wyjaśnienia i wiarygodność. Wskaż status: potwierdzone, doniesienie, opinia, przeciek albo niejasne. Zwróć wyłącznie JSON zgodny ze schematem.`;
 
@@ -267,7 +269,7 @@ const RESPONSE_SCHEMA = {
         additionalProperties: false,
         properties: {
           id: { type: "string" },
-          route: { type: "string", enum: ["must-have", "leaks-i-plotki", "do-sprawdzenia", "skip"] },
+          route: { type: "string", enum: ["must-have", "leaks-i-plotki", "do-sprawdzenia", "ciekawy-odrzucony", "skip"] },
           score: { type: "integer", minimum: 0, maximum: 10 },
           confidence: { type: "integer", minimum: 0, maximum: 10 },
           status: { type: "string", enum: ["potwierdzone", "doniesienie", "opinia", "przeciek", "niejasne"] },
@@ -340,7 +342,7 @@ async function evaluateWithModel(groups) {
 }
 
 function enforceRoute(item) {
-  const route = ["must-have", "leaks-i-plotki", "do-sprawdzenia", "skip"].includes(item.route)
+  const route = ["must-have", "leaks-i-plotki", "do-sprawdzenia", "ciekawy-odrzucony", "skip"].includes(item.route)
     ? item.route
     : "skip";
   const score = Math.max(0, Math.min(10, Number(item.score) || 0));
@@ -348,6 +350,7 @@ function enforceRoute(item) {
   const status = String(item.status || "niejasne");
 
   if (route === "skip") return "skip";
+  if (route === "ciekawy-odrzucony") return score >= 3 && score <= 4 ? route : "skip";
   if (status === "przeciek" || route === "leaks-i-plotki") {
     return score >= 5 ? "leaks-i-plotki" : "skip";
   }
@@ -367,6 +370,25 @@ function safeDiscordText(value, maxLength) {
 
 async function sendToDiscord(channelId, item, group) {
   if (!channelId) throw new Error(`Brak kanału dla kategorii ${item.route}`);
+  if (item.route === "ciekawy-odrzucony") {
+    const response = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        content: `[${safeDiscordText(item.headline || group.items[0].title, 240)}](${group.items[0].url})`,
+        allowed_mentions: { parse: [] }
+      }),
+      signal: AbortSignal.timeout(CONFIG.requestTimeoutMs)
+    });
+    if (!response.ok) {
+      const details = await response.text().catch(() => "");
+      throw new Error(`Discord HTTP ${response.status}: ${details.slice(0, 300)}`);
+    }
+    return;
+  }
   const sourceLines = group.items
     .slice(0, 5)
     .map((source) => `• [${safeDiscordText(source.source, 80)}](${source.url})`)
@@ -416,8 +438,8 @@ function cleanSeen(seen, cutoff) {
 async function main() {
   if (!process.env.DISCORD_BOT_TOKEN) throw new Error("Brak DISCORD_BOT_TOKEN.");
   if (!process.env.OPENAI_API_KEY) throw new Error("Brak OPENAI_API_KEY.");
-  for (const [key, value] of Object.entries(CHANNELS)) {
-    if (!value) throw new Error(`Brak zmiennej kanału dla ${key}.`);
+  for (const key of ["must-have", "leaks-i-plotki", "do-sprawdzenia"]) {
+    if (!CHANNELS[key]) throw new Error(`Brak zmiennej kanału dla ${key}.`);
   }
 
   const sources = JSON.parse(await fs.readFile(SOURCES_PATH, "utf8"))
