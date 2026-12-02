@@ -78,6 +78,12 @@
     "enabled": true
   },
   {
+    "name": "ITHardware",
+    "url": "https://ithardware.pl/feed",
+    "type": "publisher",
+    "enabled": true
+  },
+  {
     "name": "Pirat_Nation na X",
     "url": "https://x.com/Pirat_Nation",
     "type": "x-pending-access",

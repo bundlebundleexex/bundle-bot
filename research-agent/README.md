@@ -40,7 +40,7 @@ Filtr jest dopasowany do tematów z przykładów twórcy: duże gry i marki, spr
 
 Aktywne feedy są w `sources.json`. Reddit i konto X są tam celowo wyłączone. Reddit wyłączył publiczne RSS dla subredditów 13 listopada 2026 r., a aktualny dostęp do danych przez API wymaga rejestracji/aprobaty Reddita. Po uzyskaniu oficjalnego dostępu można dodać do niego osobny konektor. Nie używamy scraperów ani nieoficjalnych proxy.
 
-Aktywne źródła redakcyjne obejmują także IGN, Rock Paper Shotgun, The Verge Games, Engadget Gaming, Insider Gaming oraz TechPowerUp. Dodane jest też oficjalne RSS Steamworks Development. Po aktualizacji lista jest jednorazowo przeglądana wstecz o 24 godziny, nawet gdy agent ma już zapisany wcześniejszy stan.
+Aktywne źródła redakcyjne obejmują także IGN, Rock Paper Shotgun, The Verge Games, Engadget Gaming, Insider Gaming, TechPowerUp i ITHardware. ITHardware udostępnia oficjalny feed RSS pod adresem `https://ithardware.pl/feed`, przeznaczony dla agregatorów treści. Agent pobiera z niego wpisy i przegląda je wstecz o 24 godziny. Dodane jest też oficjalne RSS Steamworks Development. Po aktualizacji lista jest jednorazowo przeglądana wstecz o 24 godziny, nawet gdy agent ma już zapisany wcześniejszy stan.
 
 VideoCardz jest dobrym tropem dla wczesnych przecieków sprzętowych, ale jego historyczny FeedBurner bywał blokowany lub zgłaszany jako przejęty; nie używamy go dopóki dostępny nie będzie stabilny, oficjalny feed.
 
