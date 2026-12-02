@@ -10,7 +10,7 @@ const cheerio = require("cheerio");
 const SOURCES_PATH = path.join(__dirname, "sources.json");
 const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state");
 const STATE_PATH = path.join(STATE_DIR, "state.json");
-const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-dexerto-v4";
+const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-dexerto-v5";
 const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
@@ -134,12 +134,13 @@ async function readState() {
       bootstrapLookbackVersion: parsed.bootstrapLookbackVersion || null,
       bootstrapLookbackStartVersion: parsed.bootstrapLookbackStartVersion || null,
       bootstrapLookbackCompletedAt: parsed.bootstrapLookbackCompletedAt || null,
+      bootstrapDiscordCleanupVersion: parsed.bootstrapDiscordCleanupVersion || null,
       emptyBatchRescoreVersion: parsed.emptyBatchRescoreVersion || null,
       seen: parsed.seen && typeof parsed.seen === "object" ? parsed.seen : {}
     };
   } catch (error) {
     if (error.code !== "ENOENT") log(`Nie można odczytać stanu: ${error.message}`);
-    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackStartVersion: null, bootstrapLookbackCompletedAt: null, emptyBatchRescoreVersion: null, seen: {} };
+    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackStartVersion: null, bootstrapLookbackCompletedAt: null, bootstrapDiscordCleanupVersion: null, emptyBatchRescoreVersion: null, seen: {} };
   }
 }
 
@@ -534,6 +535,60 @@ async function postDiscordMessage(channelId, body) {
   throw new Error("Discord nadal ogranicza tempo po 6 próbach.");
 }
 
+async function discordRequest(method, route) {
+  const url = `https://discord.com/api/v10${route}`;
+  for (let attempt = 0; attempt < 8; attempt += 1) {
+    const response = await fetch(url, {
+      method,
+      headers: { Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}` },
+      signal: AbortSignal.timeout(CONFIG.requestTimeoutMs)
+    });
+    if (response.status === 429) {
+      const payload = await response.json().catch(() => ({}));
+      const retryAfterMs = Math.max(250, Math.min(60000, Number(payload.retry_after || response.headers.get("retry-after") || 1) * 1000));
+      await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
+      continue;
+    }
+    if (!response.ok) {
+      const details = await response.text().catch(() => "");
+      throw new Error(`Discord HTTP ${response.status}: ${details.slice(0, 300)}`);
+    }
+    return response.status === 204 ? null : response.json();
+  }
+  throw new Error("Discord nadal ogranicza tempo po 8 próbach.");
+}
+
+async function clearOldResearchMessages(state) {
+  if (state.bootstrapDiscordCleanupVersion === BOOTSTRAP_LOOKBACK_VERSION) return;
+  const me = await discordRequest("GET", "/users/@me");
+  const botId = me?.id;
+  if (!botId) throw new Error("Nie udało się ustalić ID bota Discorda przed czyszczeniem starych wyników.");
+  const cutoff = BOOTSTRAP_LOOKBACK_START.getTime();
+  const channelIds = [...new Set(Object.values(CHANNELS).filter(Boolean))];
+  let deleted = 0;
+  for (const channelId of channelIds) {
+    let before;
+    while (true) {
+      const query = before ? `?limit=100&before=${before}` : "?limit=100";
+      const messages = await discordRequest("GET", `/channels/${channelId}/messages${query}`);
+      if (!Array.isArray(messages) || messages.length === 0) break;
+      for (const message of messages) {
+        const timestamp = Date.parse(message.timestamp);
+        if (timestamp >= cutoff && message.author?.id === botId) {
+          await discordRequest("DELETE", `/channels/${channelId}/messages/${message.id}`);
+          deleted += 1;
+        }
+      }
+      const oldest = messages[messages.length - 1];
+      if (!oldest?.id || Date.parse(oldest.timestamp) < cutoff || messages.length < 100) break;
+      before = oldest.id;
+    }
+  }
+  state.bootstrapDiscordCleanupVersion = BOOTSTRAP_LOOKBACK_VERSION;
+  await writeState(state);
+  log(`Usunięto ${deleted} wcześniejszych wiadomości tego bota z kanałów researchowych od 1 grudnia.`);
+}
+
 async function sendToDiscord(channelId, item, group) {
   if (!channelId) throw new Error(`Brak kanału dla kategorii ${item.route}`);
   if (item.route === "ciekawy-odrzucony") {
@@ -727,6 +782,9 @@ async function main() {
     }
     await writeState(state);
     log(`Ponawiam pełne nadrabianie od 2026-12-01 00:00 czasu polskiego; ponownie otwarto ${reopened} wcześniej przetworzonych wpisów.`);
+  }
+  if (state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && state.bootstrapLookbackSince) {
+    await clearOldResearchMessages(state);
   }
   const isBootstrapping = state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && Boolean(state.bootstrapLookbackSince);
   const since = isBootstrapping
