@@ -346,7 +346,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         const embed = new EmbedBuilder()
           .setTitle(game.cleanTitle)
           .setURL(game.open_giveaway || game.gamerpower_url)
-          .setColor("#2f3136")
+          .setColor(0x5B2C83)
           .setFooter({
             text: "Epic Games Deals • GamerPower"
           })
