@@ -110,11 +110,12 @@ async function readState() {
       bootstrapLookbackSince: parsed.bootstrapLookbackSince || null,
       bootstrapLookbackVersion: parsed.bootstrapLookbackVersion || null,
       bootstrapLookbackCompletedAt: parsed.bootstrapLookbackCompletedAt || null,
+      emptyBatchRescoreVersion: parsed.emptyBatchRescoreVersion || null,
       seen: parsed.seen && typeof parsed.seen === "object" ? parsed.seen : {}
     };
   } catch (error) {
     if (error.code !== "ENOENT") log(`Nie można odczytać stanu: ${error.message}`);
-    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackCompletedAt: null, seen: {} };
+    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackCompletedAt: null, emptyBatchRescoreVersion: null, seen: {} };
   }
 }
 
@@ -458,6 +459,21 @@ async function main() {
     .filter((source) => source.enabled && source.type !== "reddit-pending-approval");
   const state = await readState();
   const now = Date.now();
+  const rescoreVersion = "empty-2026-12-02-1447z";
+  if (state.emptyBatchRescoreVersion !== rescoreVersion) {
+    const scanStart = Date.parse("2026-12-02T14:46:50.000Z");
+    const scanEnd = Date.parse("2026-12-02T14:48:00.000Z");
+    let restored = 0;
+    for (const [id, timestamp] of Object.entries(state.seen)) {
+      const seenAt = Date.parse(timestamp);
+      if (seenAt >= scanStart && seenAt <= scanEnd) {
+        delete state.seen[id];
+        restored += 1;
+      }
+    }
+    state.emptyBatchRescoreVersion = rescoreVersion;
+    if (restored) log(`Przywrócono ${restored} wpisów z pustej partii do ponownej oceny.`);
+  }
   if (state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && !state.bootstrapLookbackSince) {
     state.bootstrapLookbackSince = new Date(now - CONFIG.firstRunHours * 60 * 60 * 1000).toISOString();
   }
