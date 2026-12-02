@@ -10,6 +10,7 @@ Dodaj osobną usługę do repozytorium i ustaw:
 - Cron Schedule: `*/15 * * * *`
 - Volume mount path: `/research-data`
 - `RESEARCH_DATA_DIR=/research-data`
+- Pierwsze uruchomienie po włączeniu mechanizmu startowego przegląda ostatnie 24 godziny. Zaległe artykuły są oceniane partiami do 14 tematów na skan i do 4 wiadomości na skan; potem wraca zwykłe okno skanu.
 
 Zmienne środowiskowe:
 
@@ -38,6 +39,8 @@ Filtr jest dopasowany do tematów z przykładów twórcy: duże gry i marki, spr
 ## Źródła
 
 Aktywne feedy są w `sources.json`. Reddit i konto X są tam celowo wyłączone. Reddit wyłączył publiczne RSS dla subredditów 13 listopada 2026 r., a aktualny dostęp do danych przez API wymaga rejestracji/aprobaty Reddita. Po uzyskaniu oficjalnego dostępu można dodać do niego osobny konektor. Nie używamy scraperów ani nieoficjalnych proxy.
+
+Aktywne źródła redakcyjne obejmują teraz także IGN, Rock Paper Shotgun, The Verge Games i Engadget Gaming.
 
 Konto X `@Pirat_Nation` również nie jest jeszcze podłączone. Automatyczny dostęp do postów zależy od aktualnie dostępnej metody/API; można dodać je jako źródło po ustaleniu autoryzowanego dostępu.
 

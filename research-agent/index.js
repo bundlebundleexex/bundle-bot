@@ -19,7 +19,7 @@ const CHANNELS = {
 
 const CONFIG = {
   scanMinutes: boundedNumber("SCAN_LOOKBACK_MINUTES", 35, 15, 180),
-  firstRunHours: boundedNumber("FIRST_RUN_LOOKBACK_HOURS", 2, 1, 24),
+  firstRunHours: boundedNumber("FIRST_RUN_LOOKBACK_HOURS", 24, 1, 24),
   maxStoriesPerRun: boundedNumber("MAX_STORIES_PER_RUN", 14, 3, 30),
   maxMessagesPerRun: boundedNumber("MAX_MESSAGES_PER_RUN", 4, 1, 12),
   maxArticleChars: boundedNumber("MAX_ARTICLE_CHARS", 3200, 1000, 6000),
@@ -106,11 +106,13 @@ async function readState() {
     const parsed = JSON.parse(await fs.readFile(STATE_PATH, "utf8"));
     return {
       lastScanAt: parsed.lastScanAt || null,
+      bootstrapLookbackSince: parsed.bootstrapLookbackSince || null,
+      bootstrapLookbackCompletedAt: parsed.bootstrapLookbackCompletedAt || null,
       seen: parsed.seen && typeof parsed.seen === "object" ? parsed.seen : {}
     };
   } catch (error) {
     if (error.code !== "ENOENT") log(`Nie można odczytać stanu: ${error.message}`);
-    return { lastScanAt: null, seen: {} };
+    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackCompletedAt: null, seen: {} };
   }
 }
 
@@ -446,15 +448,21 @@ async function main() {
     .filter((source) => source.enabled && source.type !== "reddit-pending-approval");
   const state = await readState();
   const now = Date.now();
-  const sinceMs = state.lastScanAt
-    ? Math.min(
-        now - CONFIG.scanMinutes * 60 * 1000,
-        Date.parse(state.lastScanAt) - 5 * 60 * 1000
-      )
-    : now - CONFIG.firstRunHours * 60 * 60 * 1000;
-  const since = new Date(sinceMs);
+  if (!state.bootstrapLookbackCompletedAt && !state.bootstrapLookbackSince) {
+    state.bootstrapLookbackSince = new Date(now - CONFIG.firstRunHours * 60 * 60 * 1000).toISOString();
+  }
+  const isBootstrapping = !state.bootstrapLookbackCompletedAt && Boolean(state.bootstrapLookbackSince);
+  const since = isBootstrapping
+    ? new Date(state.bootstrapLookbackSince)
+    : new Date(state.lastScanAt
+      ? Math.min(
+          now - CONFIG.scanMinutes * 60 * 1000,
+          Date.parse(state.lastScanAt) - 5 * 60 * 1000
+        )
+      : now - CONFIG.firstRunHours * 60 * 60 * 1000);
   const results = await Promise.allSettled(sources.map((source) => readSource(source, since)));
   const collected = [];
+  const hadSourceErrors = results.some((result) => result.status === "rejected");
 
   results.forEach((result, index) => {
     if (result.status === "fulfilled") collected.push(...result.value);
@@ -467,7 +475,13 @@ async function main() {
   log(`Źródeł: ${sources.length}; nowych wpisów: ${unseen.length}; tematów do oceny: ${groups.length}.`);
 
   if (!groups.length) {
-    state.lastScanAt = new Date(now).toISOString();
+    if (!hadSourceErrors) {
+      state.lastScanAt = new Date(now).toISOString();
+      if (isBootstrapping) {
+        state.bootstrapLookbackCompletedAt = new Date(now).toISOString();
+        state.bootstrapLookbackSince = null;
+      }
+    }
     cleanSeen(state.seen, now - 45 * 24 * 60 * 60 * 1000);
     await writeState(state);
     return;
@@ -520,8 +534,12 @@ async function main() {
 
   // Keep the old watermark when a backlog exceeds this run's cap. The next
   // cron execution will continue from the same point instead of losing items.
-  if (allGroups.length <= CONFIG.maxStoriesPerRun && !deferred) {
+  if (allGroups.length <= CONFIG.maxStoriesPerRun && !deferred && !hadSourceErrors) {
     state.lastScanAt = new Date(now).toISOString();
+    if (isBootstrapping) {
+      state.bootstrapLookbackCompletedAt = new Date(now).toISOString();
+      state.bootstrapLookbackSince = null;
+    }
   }
   cleanSeen(state.seen, now - 45 * 24 * 60 * 60 * 1000);
   await writeState(state);
