@@ -91,6 +91,18 @@ function itemKey(item) {
   return item.guid || item.id || item.link || `${item.source}:${item.title}`;
 }
 
+function itemImage(item) {
+  const candidates = [item.enclosure, item["media:content"], item["media:thumbnail"], item.itunes?.image];
+  for (const candidate of candidates) {
+    const values = Array.isArray(candidate) ? candidate : [candidate];
+    for (const value of values) {
+      const raw = typeof value === "string" ? value : value?.url || value?.href || value?.$?.url || "";
+      if (validHttpUrl(raw)) return raw;
+    }
+  }
+  return "";
+}
+
 async function fetchText(url) {
   const response = await fetch(url, {
     headers: {
@@ -152,6 +164,7 @@ async function readSource(source, since) {
       publishedAt,
       feedSummary: compactText(item["content:encoded"] || item.content || item.summary || item.contentSnippet || "", 1800),
       articleText: "",
+      articleImage: itemImage(item),
       fetchArticle: source.fetchArticles !== false
     });
   }
@@ -281,14 +294,14 @@ async function extractArticleText(url) {
   }
 }
 
-async function enrichGroups(groups) {
+async function enrichGroups(groups, fetchArticleText = true) {
   const queue = groups.slice(0, CONFIG.maxStoriesPerRun);
   let cursor = 0;
   const workers = Array.from({ length: 2 }, async () => {
     while (cursor < queue.length) {
       const group = queue[cursor++];
       for (const item of group.items) {
-        if (!item.fetchArticle) {
+        if (!fetchArticleText || !item.fetchArticle) {
           item.articleText = item.feedSummary;
           continue;
         }
@@ -440,49 +453,47 @@ function safeDiscordText(value, maxLength) {
     .slice(0, maxLength);
 }
 
-async function sendToDiscord(channelId, item, group) {
-  if (!channelId) throw new Error(`Brak kanału dla kategorii ${item.route}`);
-  if (item.route === "ciekawy-odrzucony") {
-    const response = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
+async function postDiscordMessage(channelId, body) {
+  const url = `https://discord.com/api/v10/channels/${channelId}/messages`;
+  for (let attempt = 0; attempt < 6; attempt += 1) {
+    const response = await fetch(url, {
       method: "POST",
       headers: {
         Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        content: `[${safeDiscordText(item.headline || group.items[0].title, 240)}](${group.items[0].url})`,
-        allowed_mentions: { parse: [] }
-      }),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(CONFIG.requestTimeoutMs)
     });
+    if (response.status === 429) {
+      const payload = await response.json().catch(() => ({}));
+      const retryAfterMs = Math.max(250, Math.min(60000, Number(payload.retry_after || response.headers.get("retry-after") || 1) * 1000));
+      log(`Discord ograniczył tempo wysyłania; ponawiam za ${Math.ceil(retryAfterMs / 1000)} s.`);
+      await new Promise((resolve) => setTimeout(resolve, retryAfterMs));
+      continue;
+    }
     if (!response.ok) {
       const details = await response.text().catch(() => "");
       throw new Error(`Discord HTTP ${response.status}: ${details.slice(0, 300)}`);
     }
     return;
   }
-  const sourceLines = group.items
-    .slice(0, 5)
-    .map((source) => `• [${safeDiscordText(source.source, 80)}](${source.url})`)
-    .join("\n");
-  const descriptions = [
-    safeDiscordText(item.summary, 950),
-    `**Dlaczego warto:** ${safeDiscordText(item.reason, 700)}`,
-    item.angle ? `**Możliwy kąt:** ${safeDiscordText(item.angle, 400)}` : "",
-    `**Ocena:** ${item.score}/10 · **Status:** ${item.status}`,
-    `**Źródła:**\n${sourceLines}`
-  ].filter(Boolean);
+  throw new Error("Discord nadal ogranicza tempo po 6 próbach.");
+}
 
-  const response = await fetch(`https://discord.com/api/v10/channels/${channelId}/messages`, {
-    method: "POST",
-    headers: {
-      Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
+async function sendToDiscord(channelId, item, group) {
+  if (!channelId) throw new Error(`Brak kanału dla kategorii ${item.route}`);
+  if (item.route === "ciekawy-odrzucony") {
+    await postDiscordMessage(channelId, {
+        content: `[${safeDiscordText(item.headline || group.items[0].title, 240)}](${group.items[0].url})`,
+        allowed_mentions: { parse: [] }
+    });
+    return;
+  }
+  await postDiscordMessage(channelId, {
       embeds: [{
         title: safeDiscordText(item.headline || group.items[0].title, 240),
-        description: descriptions.join("\n\n").slice(0, 4000),
+        description: safeDiscordText(item.summary || group.items[0].feedSummary, 1500),
         url: group.items[0].url,
         color: item.route === "must-have" ? 0xE74C3C : item.route === "leaks-i-plotki" ? 0x9B59B6 : 0x3498DB,
         ...(group.items.find((source) => source.articleImage)?.articleImage
@@ -492,13 +503,7 @@ async function sendToDiscord(channelId, item, group) {
         timestamp: new Date().toISOString()
       }],
       allowed_mentions: { parse: [] }
-    }),
-    signal: AbortSignal.timeout(CONFIG.requestTimeoutMs)
   });
-  if (!response.ok) {
-    const details = await response.text().catch(() => "");
-    throw new Error(`Discord HTTP ${response.status}: ${details.slice(0, 300)}`);
-  }
 }
 
 async function sendSkippedDigest(groups, decisions, state, now) {
@@ -524,19 +529,10 @@ async function sendSkippedDigest(groups, decisions, state, now) {
   if (chunkEntries.length) chunks.push({ content: chunk, entries: chunkEntries });
 
   for (const [index, part] of chunks.entries()) {
-    const response = await fetch(`https://discord.com/api/v10/channels/${CHANNELS.skip}/messages`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({ content: `${part.content.trim()}\n*Partia ${index + 1}/${chunks.length}*`, allowed_mentions: { parse: [] } }),
-      signal: AbortSignal.timeout(CONFIG.requestTimeoutMs)
+    await postDiscordMessage(CHANNELS.skip, {
+      content: `${part.content.trim()}\n*Partia ${index + 1}/${chunks.length}*`,
+      allowed_mentions: { parse: [] }
     });
-    if (!response.ok) {
-      const details = await response.text().catch(() => "");
-      throw new Error(`Discord HTTP ${response.status}: ${details.slice(0, 300)}`);
-    }
     for (const entry of part.entries) {
       for (const item of entry.group.items) state.seen[item.id] = new Date(now).toISOString();
     }
@@ -549,6 +545,79 @@ function cleanSeen(seen, cutoff) {
   for (const [key, value] of Object.entries(seen)) {
     if (!value || Date.parse(value) < cutoff) delete seen[key];
   }
+}
+
+async function processBatch(groups, state, now, messageLimit, fetchArticleText) {
+  if (fetchArticleText) {
+    log(`Pobieram treści ${groups.reduce((sum, group) => sum + group.items.length, 0)} artykułów dla ${groups.length} tematów.`);
+  } else {
+    log(`Oceniam partię ${groups.length} tematów na podstawie nagłówków i opisów RSS.`);
+  }
+  await enrichGroups(groups, fetchArticleText);
+  let decisions;
+  try {
+    log(`Wysyłam ${groups.length} tematów do oceny AI.`);
+    decisions = await evaluateWithModel(groups);
+    log(`AI zwróciło ${decisions.length} ocen.`);
+  } catch (error) {
+    log(`Ocena AI nie powiodła się; wpisy zostaną ponownie sprawdzone przy następnym skanie: ${error.message}`);
+    process.exitCode = 1;
+    return { deferred: true, messagesSent: 0, skippedCount: 0, routeCounts: {} };
+  }
+
+  const decisionById = new Map(decisions.map((decision) => [decision.id, decision]));
+  let messagesSent = 0;
+  let deferred = false;
+  const routeCounts = {};
+  const skippedGroups = [];
+  const orderedGroups = [...groups].sort((a, b) => {
+    const scoreA = Number(decisionById.get(a.id)?.score) || 0;
+    const scoreB = Number(decisionById.get(b.id)?.score) || 0;
+    return scoreB - scoreA;
+  });
+  for (const group of orderedGroups) {
+    const decision = decisionById.get(group.id);
+    if (!decision) {
+      log(`Model pominął temat ${group.id}; nie oznaczam jako przetworzonego.`);
+      deferred = true;
+      continue;
+    }
+    decision.route = enforceRoute(decision);
+    routeCounts[decision.route] = (routeCounts[decision.route] || 0) + 1;
+    if (decision.route === "skip") {
+      skippedGroups.push(group);
+      continue;
+    }
+    if (messagesSent >= messageLimit) {
+      deferred = true;
+      continue;
+    }
+    try {
+      await sendToDiscord(CHANNELS[decision.route], decision, group);
+      messagesSent += 1;
+      log(`Wysłano do ${decision.route}: ${decision.headline} (${decision.score}/10).`);
+    } catch (error) {
+      log(`Wysyłka nie powiodła się dla ${group.id}: ${error.message}`);
+      process.exitCode = 1;
+      deferred = true;
+      continue;
+    }
+    for (const item of group.items) state.seen[item.id] = new Date(now).toISOString();
+    await writeState(state);
+  }
+
+  if (skippedGroups.length) {
+    try {
+      await sendSkippedDigest(skippedGroups, decisionById, state, now);
+    } catch (error) {
+      log(`Nie udało się wysłać listy pominiętych tematów: ${error.message}`);
+      process.exitCode = 1;
+      deferred = true;
+    }
+  }
+  const routeSummary = Object.entries(routeCounts).map(([route, count]) => `${route}: ${count}`).join(", ");
+  log(`Podsumowanie partii: ${routeSummary || "brak decyzji"}; wysłano: ${messagesSent}; pominięte do kanału 0 potencjału: ${skippedGroups.length}.`);
+  return { deferred, messagesSent, skippedCount: skippedGroups.length, routeCounts };
 }
 
 async function main() {
@@ -613,17 +682,9 @@ async function main() {
       return leftDate - rightDate;
     });
   }
-  const groups = allGroups.slice(0, CONFIG.maxStoriesPerRun);
-  const batchSources = new Map();
-  for (const group of groups) {
-    for (const name of new Set(group.items.map((item) => item.source))) {
-      batchSources.set(name, (batchSources.get(name) || 0) + 1);
-    }
-  }
-  log(`Źródeł: ${sources.length}; nowych wpisów: ${unseen.length}; unikalnych tematów w kolejce: ${allGroups.length}; w tej partii: ${groups.length}; pozostało po partii: ${Math.max(0, allGroups.length - groups.length)}.`);
-  log(`Źródła w tej partii: ${[...batchSources.entries()].map(([name, count]) => `${name} (${count})`).join(", ") || "brak"}.`);
+  log(`Źródeł: ${sources.length}; nowych wpisów: ${unseen.length}; unikalnych tematów w kolejce: ${allGroups.length}.`);
 
-  if (!groups.length) {
+  if (!allGroups.length) {
     if (!hadSourceErrors) {
       state.lastScanAt = new Date(now).toISOString();
       if (isBootstrapping) {
@@ -637,86 +698,52 @@ async function main() {
     return;
   }
 
-  log(`Pobieram treści ${groups.reduce((sum, group) => sum + group.items.length, 0)} artykułów dla ${groups.length} tematów.`);
-  await enrichGroups(groups);
-  let decisions;
-  try {
-    log(`Wysyłam ${groups.length} tematów do oceny AI.`);
-    decisions = await evaluateWithModel(groups);
-    log(`AI zwróciło ${decisions.length} ocen.`);
-  } catch (error) {
-    log(`Ocena AI nie powiodła się; wpisy zostaną ponownie sprawdzone przy następnym skanie: ${error.message}`);
-    process.exitCode = 1;
-    return;
-  }
-
-  const decisionById = new Map(decisions.map((decision) => [decision.id, decision]));
-  let messagesSent = 0;
+  const totalBatches = Math.ceil(allGroups.length / CONFIG.maxStoriesPerRun);
+  const batchesThisRun = isBootstrapping ? totalBatches : 1;
+  let completedBatches = 0;
   let deferred = false;
-  const routeCounts = {};
-  const skippedGroups = [];
-  const orderedGroups = [...groups].sort((a, b) => {
-    const scoreA = Number(decisionById.get(a.id)?.score) || 0;
-    const scoreB = Number(decisionById.get(b.id)?.score) || 0;
-    return scoreB - scoreA;
-  });
-  for (const group of orderedGroups) {
-    const decision = decisionById.get(group.id);
-    if (!decision) {
-      log(`Model pominął temat ${group.id}; nie oznaczam jako przetworzonego.`);
-      deferred = true;
-      continue;
-    }
-    decision.route = enforceRoute(decision);
-    routeCounts[decision.route] = (routeCounts[decision.route] || 0) + 1;
-    if (decision.route === "skip") {
-      skippedGroups.push(group);
-      continue;
-    }
-    if (decision.route !== "skip") {
-      if (messagesSent >= CONFIG.maxMessagesPerRun) {
-        deferred = true;
-        continue;
-      }
-      try {
-        await sendToDiscord(CHANNELS[decision.route], decision, group);
-        messagesSent += 1;
-        log(`Wysłano do ${decision.route}: ${decision.headline} (${decision.score}/10).`);
-      } catch (error) {
-        log(`Wysyłka nie powiodła się dla ${group.id}: ${error.message}`);
-        process.exitCode = 1;
-        deferred = true;
-        continue;
+  for (let batchIndex = 0; batchIndex < batchesThisRun; batchIndex += 1) {
+    const groups = allGroups.slice(
+      batchIndex * CONFIG.maxStoriesPerRun,
+      (batchIndex + 1) * CONFIG.maxStoriesPerRun
+    );
+    const batchSources = new Map();
+    for (const group of groups) {
+      for (const name of new Set(group.items.map((item) => item.source))) {
+        batchSources.set(name, (batchSources.get(name) || 0) + 1);
       }
     }
-    for (const item of group.items) state.seen[item.id] = new Date(now).toISOString();
-    await writeState(state);
-  }
-
-  if (skippedGroups.length) {
-    try {
-      await sendSkippedDigest(skippedGroups, decisionById, state, now);
-    } catch (error) {
-      log(`Nie udało się wysłać listy pominiętych tematów: ${error.message}`);
-      process.exitCode = 1;
+    log(`Partia ${batchIndex + 1}/${totalBatches}: ${groups.length} tematów; pozostało po tej partii: ${Math.max(0, allGroups.length - (batchIndex + 1) * CONFIG.maxStoriesPerRun)}.`);
+    log(`Źródła w tej partii: ${[...batchSources.entries()].map(([name, count]) => `${name} (${count})`).join(", ") || "brak"}.`);
+    const result = await processBatch(
+      groups,
+      state,
+      now,
+      isBootstrapping ? Number.POSITIVE_INFINITY : CONFIG.maxMessagesPerRun,
+      !isBootstrapping
+    );
+    if (result.deferred) {
       deferred = true;
+      break;
     }
+    completedBatches += 1;
   }
 
-  // Keep the old watermark when a backlog exceeds this run's cap. The next
-  // cron execution will continue from the same point instead of losing items.
-  if (allGroups.length <= CONFIG.maxStoriesPerRun && !deferred && !hadSourceErrors) {
+  if (isBootstrapping && completedBatches === totalBatches && !deferred && !hadSourceErrors) {
     state.lastScanAt = new Date(now).toISOString();
-    if (isBootstrapping) {
-      state.bootstrapLookbackCompletedAt = new Date(now).toISOString();
-      state.bootstrapLookbackVersion = BOOTSTRAP_LOOKBACK_VERSION;
-      state.bootstrapLookbackSince = null;
-    }
+    state.bootstrapLookbackCompletedAt = new Date(now).toISOString();
+    state.bootstrapLookbackVersion = BOOTSTRAP_LOOKBACK_VERSION;
+    state.bootstrapLookbackSince = null;
+  } else if (!isBootstrapping && allGroups.length <= CONFIG.maxStoriesPerRun && !deferred && !hadSourceErrors) {
+    state.lastScanAt = new Date(now).toISOString();
   }
   cleanSeen(state.seen, now - 45 * 24 * 60 * 60 * 1000);
   await writeState(state);
-  const routeSummary = Object.entries(routeCounts).map(([route, count]) => `${route}: ${count}`).join(", ");
-  log(`Podsumowanie partii: ${routeSummary || "brak decyzji"}; wysłano: ${messagesSent}; pominięte do kanału 0 potencjału: ${skippedGroups.length}.`);
+  if (isBootstrapping && completedBatches === totalBatches && !deferred && !hadSourceErrors) {
+    log("Nadrabianie od 1 grudnia zakończone. Kolejne uruchomienia skanują bieżący zakres.");
+  } else if (isBootstrapping) {
+    log(`Nadrabianie będzie kontynuowane; ukończono ${completedBatches}/${totalBatches} partii.`);
+  }
 }
 
 main().catch((error) => {
