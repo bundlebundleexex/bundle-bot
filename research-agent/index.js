@@ -194,6 +194,15 @@ async function extractArticleText(url) {
     const $ = cheerio.load(html);
     $("script, style, noscript, nav, header, footer, aside, form, iframe, svg").remove();
 
+    const rawImage = $("meta[property='og:image']").attr("content") ||
+      $("meta[name='twitter:image']").attr("content") ||
+      $("meta[property='og:image:url']").attr("content") || "";
+    let image = "";
+    try {
+      const parsedImage = new URL(rawImage, url);
+      if (parsedImage.protocol === "http:" || parsedImage.protocol === "https:") image = parsedImage.toString();
+    } catch {}
+
     const description =
       $("meta[property='og:description']").attr("content") ||
       $("meta[name='description']").attr("content") || "";
@@ -205,10 +214,10 @@ async function extractArticleText(url) {
     }
     if (body.length < 250) body = compactText($("body").text(), CONFIG.maxArticleChars);
     const combined = [compactText(description, 600), body].filter(Boolean).join("\n");
-    return combined.slice(0, CONFIG.maxArticleChars);
+    return { text: combined.slice(0, CONFIG.maxArticleChars), image };
   } catch (error) {
     log(`Nie udało się pobrać treści artykułu: ${url} (${error.message})`);
-    return "";
+    return { text: "", image: "" };
   }
 }
 
@@ -219,7 +228,9 @@ async function enrichGroups(groups) {
     while (cursor < queue.length) {
       const group = queue[cursor++];
       for (const item of group.items) {
-        item.articleText = await extractArticleText(item.url);
+        const article = await extractArticleText(item.url);
+        item.articleText = article.text;
+        item.articleImage = article.image;
       }
     }
   });
@@ -380,6 +391,9 @@ async function sendToDiscord(channelId, item, group) {
         description: descriptions.join("\n\n").slice(0, 4000),
         url: group.items[0].url,
         color: item.route === "must-have" ? 0xE74C3C : item.route === "leaks-i-plotki" ? 0x9B59B6 : 0x3498DB,
+        ...(group.items.find((source) => source.articleImage)?.articleImage
+          ? { image: { url: group.items.find((source) => source.articleImage).articleImage } }
+          : {}),
         footer: { text: "Research · sprawdź źródła przed publikacją" },
         timestamp: new Date().toISOString()
       }],
