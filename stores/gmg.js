@@ -1200,9 +1200,7 @@ module.exports.check =
                 url
               )
 
-              .setColor(
-                extension ? 0x2ecc71 : 0x3498db
-              )
+              .setColor(0x75B900)
 
               .setDescription(
                 (

@@ -671,7 +671,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         const embed = new EmbedBuilder()
           .setTitle(game.title)
           .setURL(url)
-          .setColor("#2f3136")
+          .setColor(0x5B2C83)
           .setFooter({ text: "Epic Games" })
           .setDescription(`PC\n${formatPromoWindow(activePromo)}`)
           .setTimestamp();

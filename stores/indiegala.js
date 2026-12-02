@@ -142,7 +142,7 @@ module.exports.check = async (client, savedData, saveData) => {
       const embed = new EmbedBuilder()
         .setTitle(`🎁 ${bundle.title}`)
         .setURL(bundle.link)
-        .setColor(0x9b59b6)
+        .setColor(0x8E44AD)
         .setDescription(`💰 Cena: **${price}**\n\n${trim(description)}`)
         .setFooter({ text: "IndieGala Bundle 🎮" })
         .setTimestamp();

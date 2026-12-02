@@ -564,9 +564,7 @@ async function check(
         const embed =
           new EmbedBuilder()
 
-            .setColor(
-              0x00c853
-            )
+            .setColor(0x1B75BC)
 
             .setTitle(
               `\uD83C\uDFAE ${game.name}`
@@ -592,7 +590,7 @@ async function check(
 
             .setFooter({
               text:
-                "Steam Giveaway"
+                "Steam"
             })
 
             .setTimestamp();

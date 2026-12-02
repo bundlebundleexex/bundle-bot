@@ -544,7 +544,7 @@ async function check(client, savedData, saveData) {
         lines.push(`[Źródło](${game.sourceUrl})`);
 
         const embed = new EmbedBuilder()
-          .setColor("#FF9900")
+          .setColor(0x232F3E)
           .setAuthor({
             name: "Amazon Prime / Luna"
           })
@@ -552,7 +552,7 @@ async function check(client, savedData, saveData) {
           .setURL(AMAZON_CLAIM_URL)
           .setDescription(lines.join("\n"))
           .setFooter({
-            text: "Amazon source scan"
+            text: "Amazon Prime Gaming"
           })
           .setTimestamp();
 

@@ -411,7 +411,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         const embed = new EmbedBuilder()
           .setTitle(`🎮 ${title}`)
           .setURL(url)
-          .setColor(extension ? 0x2ecc71 : 0x3498db)
+          .setColor(0x00A6A6)
           .setFooter({
             text: "Digiphile Steam Collection 🎮"
           })

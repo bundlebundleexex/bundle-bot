@@ -107,7 +107,7 @@ module.exports.check = async (client, savedData, saveData) => {
       const embed = new EmbedBuilder()
         .setTitle(cleanTitle)
         .setURL(game.open_giveaway || game.gamerpower_url)
-        .setColor(0x86328A)
+        .setColor(0xB3278C)
         .setFooter({
           text: "GOG • GamerPower"
         })

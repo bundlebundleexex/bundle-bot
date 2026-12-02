@@ -41,10 +41,11 @@ module.exports.check = async (client, savedData, saveData) => {
     const embed = new EmbedBuilder()
       .setTitle(title)
       .setURL(link)
-      .setColor("#86328A")
+      .setColor(0xB3278C)
       .setImage(image)
       .setDescription("🎁 **Darmowa gra na GOG**")
-      .setFooter({ text: "GOG" });
+      .setFooter({ text: "GOG" })
+      .setTimestamp();
 
     await channel.send({
       content: `🎁 **NOWA DARMÓWKA NA GOG!** <@&${ROLE_ID}>`,

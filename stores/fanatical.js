@@ -397,7 +397,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         const embed = new EmbedBuilder()
           .setTitle(`🔥 ${bundle.name}`)
           .setURL(url)
-          .setColor(isRenewal ? 0x2ecc71 : pickMix ? 0xf39c12 : 0x2ecc71)
+          .setColor(0xF39C12)
           .setDescription(isRenewal
             ? "Termin dostępności tej oferty został przedłużony."
             : "Nowy pakiet dostępny do kupienia.\nSprawdź zawartość i progi cenowe na stronie oferty.")

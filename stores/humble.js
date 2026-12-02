@@ -709,7 +709,7 @@ module.exports.check = async (client, savedData, saveData) => {
           const embed = new EmbedBuilder()
             .setTitle(`🔥 ${title}`)
             .setURL(link)
-            .setColor(extension ? 0x2ecc71 : 0xE67E22)
+            .setColor(0xC62828)
             .setDescription(
               `────────────────\n${trim(description)}${similarBundle ? `\n\nPodobny bundle był już wcześniej: **${similarBundle.title}** (${formatDate(similarBundle.firstSeenAt)}).` : ""}\n────────────────`
             )
@@ -818,7 +818,7 @@ module.exports.check = async (client, savedData, saveData) => {
     const embed = new EmbedBuilder()
       .setTitle(`🔥 ${humanName}`)
       .setURL("https://www.humblebundle.com/membership")
-      .setColor(0xF1C40F)
+      .setColor(0xC62828)
       .setDescription(
         `────────────────\nNowa edycja Humble Choice jest już dostępna!\n────────────────`
       )
