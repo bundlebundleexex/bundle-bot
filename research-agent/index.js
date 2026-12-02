@@ -16,13 +16,14 @@ const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
   "leaks-i-plotki": process.env.DISCORD_CHANNEL_LEAKS,
   "do-sprawdzenia": process.env.DISCORD_CHANNEL_CHECK,
-  "ciekawy-odrzucony": process.env.DISCORD_CHANNEL_BORDERLINE || "1577693018549391451"
+  "ciekawy-odrzucony": process.env.DISCORD_CHANNEL_BORDERLINE || "1577693018549391451",
+  skip: process.env.DISCORD_CHANNEL_REJECTED || "1577710794840215633"
 };
 
 const CONFIG = {
   scanMinutes: boundedNumber("SCAN_LOOKBACK_MINUTES", 35, 15, 180),
   firstRunHours: boundedNumber("FIRST_RUN_LOOKBACK_HOURS", 24, 1, 24),
-  maxStoriesPerRun: boundedNumber("MAX_STORIES_PER_RUN", 14, 3, 30),
+  maxStoriesPerRun: boundedNumber("MAX_STORIES_PER_RUN", 30, 3, 30),
   maxMessagesPerRun: boundedNumber("MAX_MESSAGES_PER_RUN", 12, 1, 12),
   maxArticleChars: boundedNumber("MAX_ARTICLE_CHARS", 3200, 1000, 6000),
   requestTimeoutMs: boundedNumber("REQUEST_TIMEOUT_MS", 12000, 3000, 30000),
@@ -149,11 +150,62 @@ async function readSource(source, since) {
       title,
       url: canonicalUrl(link),
       publishedAt,
-      feedSummary: compactText(item.contentSnippet || item.summary || item.content || item["content:encoded"] || "", 1400),
-      articleText: ""
+      feedSummary: compactText(item["content:encoded"] || item.content || item.summary || item.contentSnippet || "", 1800),
+      articleText: "",
+      fetchArticle: source.fetchArticles !== false
     });
   }
 
+  if (!candidates.length && Array.isArray(source.fallbackPages)) {
+    return readFallbackPages(source, since);
+  }
+  return candidates.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+}
+
+async function readFallbackPages(source, since) {
+  const candidates = [];
+  for (const pageUrl of source.fallbackPages) {
+    const html = await fetchText(pageUrl);
+    const $ = cheerio.load(html);
+    let pageDates = [];
+    $("a[href*='/news/']").each((_, element) => {
+      const anchor = $(element);
+      const title = compactText(anchor.text() || anchor.attr("title"), 300);
+      const href = anchor.attr("href");
+      if (!title || title.length < 12 || !href) return;
+      const link = new URL(href, pageUrl).toString();
+      if (!validHttpUrl(link)) return;
+
+      let container = anchor;
+      let cardText = "";
+      let dateMatch = null;
+      for (let depth = 0; depth < 8 && container.length; depth += 1) {
+        cardText = compactText(container.text(), 2200);
+        dateMatch = cardText.match(/(\d{2})\.(\d{2})\.(\d{4})(?:\s+(\d{2}):(\d{2}))?/);
+        if (dateMatch) break;
+        container = container.parent();
+      }
+      if (!dateMatch) return;
+      const [, day, month, year, hour = "12", minute = "00"] = dateMatch;
+      const publishedAt = new Date(`${year}-${month}-${day}T${hour}:${minute}:00+01:00`);
+      if (!Number.isFinite(publishedAt.getTime())) return;
+      pageDates.push(publishedAt.getTime());
+      if (publishedAt < since || publishedAt > new Date(Date.now() + 5 * 60 * 1000)) return;
+      candidates.push({
+        id: `${source.name}:${canonicalUrl(link)}`,
+        source: source.name,
+        sourceType: source.type,
+        title,
+        url: canonicalUrl(link),
+        publishedAt: publishedAt.toISOString(),
+        feedSummary: cardText.replace(title, "").trim().slice(0, 1400),
+        articleText: "",
+        fetchArticle: source.fetchArticles !== false
+      });
+    });
+    log(`Źródło ${source.name}: strona ${pageUrl} ma ${pageDates.length} wpisów z rozpoznaną datą.`);
+    if (pageDates.length && Math.max(...pageDates) < since.getTime()) break;
+  }
   return candidates.sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 }
 
@@ -232,10 +284,14 @@ async function extractArticleText(url) {
 async function enrichGroups(groups) {
   const queue = groups.slice(0, CONFIG.maxStoriesPerRun);
   let cursor = 0;
-  const workers = Array.from({ length: 4 }, async () => {
+  const workers = Array.from({ length: 2 }, async () => {
     while (cursor < queue.length) {
       const group = queue[cursor++];
       for (const item of group.items) {
+        if (!item.fetchArticle) {
+          item.articleText = item.feedSummary;
+          continue;
+        }
         const article = await extractArticleText(item.url);
         item.articleText = article.text;
         item.articleImage = article.image;
@@ -262,7 +318,7 @@ Kanały:
 - do-sprawdzenia: ciekawy temat lub trop z wyraźnym hakiem; zwykle score 5-7. Ważny kamień milowy wyczekiwanej gry, jak status gold przed premierą, należy wysłać co najmniej tutaj.
 - leaks-i-plotki: wyłącznie przecieki, plotki i spekulacje; oznacz je jako niepotwierdzone, nawet gdy podaje je duży serwis. Jeśli trop dotyczy gier/technologii i może zainteresować choć część widzów, wysyłaj od score 2. Score nie może zamienić przecieku w fakt.
 - ciekawy-odrzucony: bardzo luźny kanał na mniejsze, niszowe lub mniej ważne tematy z wyraźnym związkiem z grami/technologią i choć jednym możliwym kątem na shorta; zwykle score 2-4. Nie wymagaj wielkiej kontrowersji ani dużego wpływu. Jeśli choć część widzów może się tym zainteresować, kieruj temat tutaj, nawet jeśli jest niepewny lub mało istotny. Pomijaj tylko powtórki, rzeczy bez związku z profilem twórcy oraz zupełnie rutynowe drobne patche bez żadnego zaskakującego faktu. W kanale publikujemy wyłącznie nagłówek z linkiem. Przecieki kieruj do leaks-i-plotki, nie tutaj.
-- skip: score 0-1, powtórki, tematy niezwiązane z gamingiem/technologią, zwykły codzienny szum i wpisy bez żadnego możliwego kąta dla widzów. Nie wybieraj skip dla tematu ocenionego na 2 lub więcej, jeśli ma gamingowy/technologiczny związek; taki temat kieruj do do-sprawdzenia albo ciekawy-odrzucony.
+- skip: score 0-1, powtórki, tematy niezwiązane z gamingiem/technologią, zwykły codzienny szum i wpisy bez żadnego możliwego kąta dla widzów. Nie wybieraj skip dla tematu ocenionego na 2 lub więcej, jeśli ma gamingowy/technologiczny związek; taki temat kieruj do do-sprawdzenia albo ciekawy-odrzucony. Skip jest wysyłany zbiorczą listą do kanału kompletnie-odrzucone-0-potencjalu.
 
 Nie bądź przesadnie restrykcyjny: jeśli temat może mieć ciekawy kąt, wybierz do-sprawdzenia zamiast skip. Jednocześnie nie przepuszczaj artykułu tylko dlatego, że jest świeży. Oceń rzeczywisty wpływ, nowość, rozpoznawalność tematu, konflikt/reakcje, potencjał do wyjaśnienia i wiarygodność. Wskaż status: potwierdzone, doniesienie, opinia, przeciek albo niejasne. Zwróć wyłącznie JSON zgodny ze schematem.`;
 
@@ -333,7 +389,7 @@ async function evaluateWithModel(groups) {
           schema: RESPONSE_SCHEMA
         }
       },
-      max_completion_tokens: 2600
+      max_completion_tokens: 6000
     }),
     signal: AbortSignal.timeout(60000)
   });
@@ -445,6 +501,50 @@ async function sendToDiscord(channelId, item, group) {
   }
 }
 
+async function sendSkippedDigest(groups, decisions, state, now) {
+  const entries = groups.map((group) => {
+    const decision = decisions.get(group.id);
+    const source = group.items[0];
+    const headline = safeDiscordText(decision?.headline || source.title, 220);
+    const reason = safeDiscordText(decision?.reason || "Oceniono jako bez potencjału.", 120);
+    return { group, line: `• [${headline}](${source.url}) — ${decision?.score ?? 0}/10 · ${reason}` };
+  });
+  const chunks = [];
+  let chunk = "**Pominięte przez filtr · 0 potencjału**\n";
+  let chunkEntries = [];
+  for (const entry of entries) {
+    if (chunk.length + entry.line.length + 1 > 1850 && chunkEntries.length) {
+      chunks.push({ content: chunk, entries: chunkEntries });
+      chunk = "**Pominięte przez filtr · 0 potencjału**\n";
+      chunkEntries = [];
+    }
+    chunk += `${entry.line}\n`;
+    chunkEntries.push(entry);
+  }
+  if (chunkEntries.length) chunks.push({ content: chunk, entries: chunkEntries });
+
+  for (const [index, part] of chunks.entries()) {
+    const response = await fetch(`https://discord.com/api/v10/channels/${CHANNELS.skip}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${process.env.DISCORD_BOT_TOKEN}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ content: `${part.content.trim()}\n*Partia ${index + 1}/${chunks.length}*`, allowed_mentions: { parse: [] } }),
+      signal: AbortSignal.timeout(CONFIG.requestTimeoutMs)
+    });
+    if (!response.ok) {
+      const details = await response.text().catch(() => "");
+      throw new Error(`Discord HTTP ${response.status}: ${details.slice(0, 300)}`);
+    }
+    for (const entry of part.entries) {
+      for (const item of entry.group.items) state.seen[item.id] = new Date(now).toISOString();
+    }
+    await writeState(state);
+    log(`Wysłano listę ${part.entries.length} pominiętych tematów na kanał 0 potencjału.`);
+  }
+}
+
 function cleanSeen(seen, cutoff) {
   for (const [key, value] of Object.entries(seen)) {
     if (!value || Date.parse(value) < cutoff) delete seen[key];
@@ -506,8 +606,22 @@ async function main() {
 
   const unseen = collected.filter((item) => !state.seen[item.id]);
   const allGroups = groupDuplicateStories(unseen);
+  if (isBootstrapping) {
+    allGroups.sort((left, right) => {
+      const leftDate = Math.min(...left.items.map((item) => Date.parse(item.publishedAt)));
+      const rightDate = Math.min(...right.items.map((item) => Date.parse(item.publishedAt)));
+      return leftDate - rightDate;
+    });
+  }
   const groups = allGroups.slice(0, CONFIG.maxStoriesPerRun);
-  log(`Źródeł: ${sources.length}; nowych wpisów: ${unseen.length}; tematów do oceny: ${groups.length}.`);
+  const batchSources = new Map();
+  for (const group of groups) {
+    for (const name of new Set(group.items.map((item) => item.source))) {
+      batchSources.set(name, (batchSources.get(name) || 0) + 1);
+    }
+  }
+  log(`Źródeł: ${sources.length}; nowych wpisów: ${unseen.length}; unikalnych tematów w kolejce: ${allGroups.length}; w tej partii: ${groups.length}; pozostało po partii: ${Math.max(0, allGroups.length - groups.length)}.`);
+  log(`Źródła w tej partii: ${[...batchSources.entries()].map(([name, count]) => `${name} (${count})`).join(", ") || "brak"}.`);
 
   if (!groups.length) {
     if (!hadSourceErrors) {
@@ -540,6 +654,7 @@ async function main() {
   let messagesSent = 0;
   let deferred = false;
   const routeCounts = {};
+  const skippedGroups = [];
   const orderedGroups = [...groups].sort((a, b) => {
     const scoreA = Number(decisionById.get(a.id)?.score) || 0;
     const scoreB = Number(decisionById.get(b.id)?.score) || 0;
@@ -554,6 +669,10 @@ async function main() {
     }
     decision.route = enforceRoute(decision);
     routeCounts[decision.route] = (routeCounts[decision.route] || 0) + 1;
+    if (decision.route === "skip") {
+      skippedGroups.push(group);
+      continue;
+    }
     if (decision.route !== "skip") {
       if (messagesSent >= CONFIG.maxMessagesPerRun) {
         deferred = true;
@@ -574,6 +693,16 @@ async function main() {
     await writeState(state);
   }
 
+  if (skippedGroups.length) {
+    try {
+      await sendSkippedDigest(skippedGroups, decisionById, state, now);
+    } catch (error) {
+      log(`Nie udało się wysłać listy pominiętych tematów: ${error.message}`);
+      process.exitCode = 1;
+      deferred = true;
+    }
+  }
+
   // Keep the old watermark when a backlog exceeds this run's cap. The next
   // cron execution will continue from the same point instead of losing items.
   if (allGroups.length <= CONFIG.maxStoriesPerRun && !deferred && !hadSourceErrors) {
@@ -587,7 +716,7 @@ async function main() {
   cleanSeen(state.seen, now - 45 * 24 * 60 * 60 * 1000);
   await writeState(state);
   const routeSummary = Object.entries(routeCounts).map(([route, count]) => `${route}: ${count}`).join(", ");
-  log(`Podsumowanie partii: ${routeSummary || "brak decyzji"}; wysłano: ${messagesSent}.`);
+  log(`Podsumowanie partii: ${routeSummary || "brak decyzji"}; wysłano: ${messagesSent}; pominięte do kanału 0 potencjału: ${skippedGroups.length}.`);
 }
 
 main().catch((error) => {

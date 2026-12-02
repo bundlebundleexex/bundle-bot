@@ -3,6 +3,13 @@
     "name": "gram.pl",
     "url": "https://www.gram.pl/rss/content.xml",
     "type": "publisher",
+    "fallbackPages": [
+      "https://www.gram.pl/news",
+      "https://www.gram.pl/news?page=1",
+      "https://www.gram.pl/news?page=2",
+      "https://www.gram.pl/news?page=3",
+      "https://www.gram.pl/news?page=4"
+    ],
     "enabled": true
   },
   {
@@ -63,6 +70,7 @@
     "name": "Insider Gaming",
     "url": "https://insider-gaming.com/feed/",
     "type": "publisher",
+    "fetchArticles": false,
     "enabled": true
   },
   {
