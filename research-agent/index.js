@@ -348,10 +348,12 @@ Profil twórcy na podstawie jego przykładów:
 - Skala oceny: 8-10 = mocny, krzykliwy, ważny temat z dużym potencjałem kliknięć (must-have); 5-7 = dobry temat, ale słabszy lub wymagający sprawdzenia (do-sprawdzenia); 2-4 = niszowy albo słabszy, lecz nadal ciekawy dla części widzów (ciekawe-ale-odrzucone); 0-1 = brak potencjału (kompletnie-odrzucone-0-potencjalu).
 - Z automatu oceniaj jako 0-1 i pomijaj: poradniki/walkthrough, fanowskie mody, roadmapy, rutynowe plany aktualizacji, dema i wersje próbne, zwykłe playlisty/tryby/sezonowy kontent, promocje i zestawienia zakupowe, budżetowe komputery „do X zł”, zwykłe monitory/akcesoria/peryferia oraz małe gry dopisane do kolejnej platformy. Wyjątkiem jest naprawdę duża, samodzielna wiadomość dotycząca popularnej gry albo wpływ na rynek, ceny lub bezpieczeństwo użytkowników.
 - Wymagaj rozpoznawalnej marki lub wyjątkowego haka. Zwykła zapowiedź małej/nierozpoznawalnej gry, niszowej kolekcji/remastera albo DLC do małej gry ma zwykle 0-1. Większe indie przepuszczaj, jeśli mają wyraźny rozgłos lub mocny, konkretny news; nie zakładaj, że każda gra indie jest niszowa. Do ciekawy-odrzucony mogą trafić małe, ale głośne wydarzenia branżowe (np. termin ważnej gali z zapowiedziami), istotna aktualizacja Windows/sprzętu, która dotyczy wielu graczy, albo poważne zagrożenie bezpieczeństwa. Poważne badanie o dominacji/monopolu Steam co najmniej do-sprawdzenia.
+- Nie traktuj „ciekawy-odrzucony” jako kosza na każdy słaby news. Do kompletnie-odrzucone kieruj: niszowe udogodnienia MMO (np. podróż między regionami FFXIV), lokalną rozbudowę aren esportowych bez wpływu na graczy (np. druga arena w São Paulo), miesięczne kalendarze premier/listy cozy games, niszowe cozy/pet-simy bez dużej marki, planszowe adaptacje gier, bardzo szczegółowe elementy chłodzenia CPU/undervoltingu bez mierzalnego wpływu na użytkownika oraz zwykłe rotacje/feature'y gier.
 - Duże decyzje o studiach i ich przyszłości są newsami, nie promocjami: raport o możliwym uratowaniu, sprzedaży lub zamknięciu znanego studia (np. Arkane) kieruj co najmniej do-sprawdzenia, opisując niepewność. Nie klasyfikuj słowa „deal” w znaczeniu umowy przejęcia/sprzedaży jako promocji sklepowej.
 - Fortnite: pomijaj zwykłe mapy/tryby i gry UGC tworzone w Fortnite; przepuszczaj istotne przecieki/plotki o dużych planach gry albo wyjątkowe wiadomości branżowe. Gry mobilne pozostają w zakresie, zwłaszcza duże marki jak Pokémon GO.
 - Sprzeczne, niepotwierdzone doniesienia o zeznaniach lub wypowiedziach szefów dużych firm technologicznych (np. NVIDIA) traktuj jako niejasne/przeciek i kieruj do leaks-i-plotki, jeśli jest w tym realny spór lub zarzut. Nie nazywaj materiału niewiarygodnym bez konkretnej podstawy.
 - Kobaltu i innych surowców/geopolityki nie oceniaj jako gamingowego newsa bez konkretnego, potwierdzonego wpływu na ceny lub dostępność konsol/PC. Niszowe gadżety (np. słuchawki do czytania ruchu ust) zwykle pomijaj.
+- Zwykłe spory patentowe i sądowe Apple dotyczące produktów niezwiązanych z grami pomijaj. Wyjątkiem są sprawy bezpośrednio dotyczące gier, App Store dla gier lub praw graczy.
 - Kalibracja na przykładach twórcy: artykuł o trojanie podszywającym się pod bank może dostać 2-4/10; termin PC Gaming Show: Most Wanted z zapowiedziami 2-4/10; przyszła duża aktualizacja Windows 11 2-4/10; badanie o monopolu Steam co najmniej 5/10; raport o możliwym uratowaniu/sprzedaży Arkane co najmniej 5/10. Profesor Layton 9, niszowe porty/kolekcje (Second Stone, Lufia, Gal Gun), fanowskie mody i małe DLC (Caves of Qud) zwykle 0-1/10. Kolejna playlista/tryb do CoD, sequel Payday w Fortnite i niszowe gadżety bez szerszej historii zwykle 0-1/10. Zwykła rotacja Pokémon GO nie musi być newsowa, ale istotne informacje o rynku mobilnym i wielkich markach pozostają w zakresie.
 - Mniejsze, ale konkretne tematy mogą trafić do ciekawy-odrzucony: wyczekiwana gra osiąga status gold (np. Metro 2039), znana gra ujawnia nietypową funkcję, twórca mówi coś konkretnego zza kulis albo popularna marka ma ważne wydarzenie. Zwykły harmonogram eventu może trafić tylko do ciekawy-odrzucony, jeśli event ma rozpoznawalne zapowiedzi; artykuł „jak oglądać” nadal jest informacją o evencie, nie poradnikiem do gry.
 - Zwykle pomijaj rutynowe patche, drobne poprawki balansu, standardowe zwiastuny i małe aktualizacje oraz newsy o celebrytach bez bezpośredniego związku z grami.
@@ -467,20 +469,27 @@ function enforceRoute(item, group) {
   const routinePromotion = /\b(promocj|rabat|przecen|oferta dnia|discount|save \$|\$\d+ off|\d+% off|on sale|sale on|black friday|polecane? zestawy? komputerow(?:e|y)|zestawy? komputerow(?:e|y)? do \d|komputer(?:a|y)? do \d+\s*(?:zł|pln)|budget pc build|pc build under \d|monitor(?:y|ów)? (?:gamingowe?|do gier)|słuchawk(?:i|ów)|keyboard|gaming mouse|akcesori(?:um|a))\b/.test(storyText);
   const routineGameContent = /\b(demo|dema|wersj(?:a|ę) próbna|free trial|playable demo|playlist(?:a|ę|y)?|playlist update|rotating mode|nowy tryb|tryb pve|pve mode|fanowski mod|fan-made mod|mods? adds?)\b/.test(storyText);
   const knownFranchise = /\b(gta|grand theft auto|the witcher|wiedźmin|cyberpunk|elden ring|call of duty|pokemon|pokémon|zelda|mario|rockstar|cd projekt|resident evil|final fantasy|fortnite|minecraft|assassin.?s creed|elder scrolls|fallout|halo|battlefield|hades|hollow knight|stardew valley|subnautica|palworld|silksong|disco elysium|undertale|cuphead|terraria|valheim|balatro|clair obscur)\b/.test(storyText);
-  const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise || /\bprofessor layton\b/.test(storyText);
+  const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise || /\b(professor layton|fate\/extra(?: record)?)\b/.test(storyText);
   const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki";
   const nicheGadget = /\b(tacit|silent speech|silent-speech|read(?:s|ing)? lip movements|czyt(?:a|anie) ruch(?:y|u) ust)\b/.test(storyText);
+  const lowImpactFeature = /\b(ffxiv|final fantasy 14)\b/.test(storyText) && /\b(visit(?:ing)? (?:north american )?servers?|odwiedza(?:ć|ją) serwery|podróż(?:e|y) między (?:europą|regionami)|cross-region)\b/.test(storyText)
+    || /\b(riot|valorant|league of legends|lol)\b/.test(storyText) && /\b(second arena|opens? (?:a )?(?:second|new) arena|new arena|esports venue|druga arena|nowa arena)\b/.test(storyText)
+    || /\b(cozy|cozy games|cozy game|cozy pet sim|pet sim|symulator życia|prawdziwy pies|real dog)\b/.test(storyText) && /\b(december|grudzień|release calendar|premier|nadchodząc|upcoming|inspir(?:ed|acją))\b/.test(storyText)
+    || /\b(board game|board-game|planszow(?:a|ą|ej)|tabletop adaptation)\b/.test(storyText)
+    || /\b(box cooler|stock cooler|stock cpu cooler|heatpipes?|heat pipes?|rurki cieplne|undervolting.*(each|every|individual|każdego)|undervolt.*(chiplet|per-core)|per-core undervolt)\b/.test(storyText);
+  const unrelatedAppleCase = /\bapple\b/.test(storyText) && /\b(patent|patentowy|sąd|court|lawsuit|spór)\b/.test(storyText) && !/\b(epic games|app store|video game|gaming|grach|gry|gracz|developerzy gier)\b/.test(storyText);
   const noGamingImpact = /\b(cobalt|kobalt|dr konga|democratic republic of the congo)\b/.test(storyText) && !/\b(console|konsol|gpu|graphics card|karta graficzna|ram|memory|pamięć|price|cena|shortage|brak dostępności)\b/.test(storyText);
 
-  if (routineGuide || routineRoadmap || routinePromotion || routineGameContent || lowProfileGame || routineFortniteContent || nicheGadget || noGamingImpact) {
+  if (routineGuide || routineRoadmap || routinePromotion || routineGameContent || lowProfileGame || routineFortniteContent || nicheGadget || lowImpactFeature || unrelatedAppleCase || noGamingImpact) {
     item.route = "skip";
     item.score = 0;
-    item.reason = routineGuide ? "Poradnik bez samodzielnej wartości newsowej." : routineRoadmap ? "Zwykła roadmapa lub plan aktualizacji." : routinePromotion ? "Rutynowa promocja lub rekomendacja sprzętu." : routineGameContent ? "Zwykły mod, demo, tryb lub kontent do gry." : routineFortniteContent ? "Zwykły kontent Fortnite bez istotnego przecieku lub szerszego znaczenia." : nicheGadget ? "Niszowy gadżet bez wyraźnego potencjału na materiał." : noGamingImpact ? "Brak konkretnego wpływu na gry lub sprzęt graczy." : "Niszowa gra/kolekcja bez wyraźnego potencjału dla widzów.";
+    item.reason = routineGuide ? "Poradnik bez samodzielnej wartości newsowej." : routineRoadmap ? "Zwykła roadmapa lub plan aktualizacji." : routinePromotion ? "Rutynowa promocja lub rekomendacja sprzętu." : routineGameContent ? "Zwykły mod, demo, tryb lub kontent do gry." : routineFortniteContent ? "Zwykły kontent Fortnite bez istotnego przecieku lub szerszego znaczenia." : nicheGadget ? "Niszowy gadżet bez wyraźnego potencjału na materiał." : unrelatedAppleCase ? "Spór prawny niezwiązany z grami ani prawami graczy." : noGamingImpact ? "Brak konkretnego wpływu na gry lub sprzęt graczy." : lowImpactFeature ? "Niszowa funkcja, lokalne wydarzenie lub specjalistyczny detal bez szerszego potencjału." : "Niszowa gra/kolekcja bez wyraźnego potencjału dla widzów.";
     return "skip";
   }
 
   const forceRoute = (nextRoute, minimumScore) => {
-    item.score = Math.max(Number(item.score) || 0, minimumScore);
+    const maximumScore = nextRoute === "ciekawy-odrzucony" ? 4 : nextRoute === "do-sprawdzenia" ? 7 : 10;
+    item.score = Math.max(minimumScore, Math.min(Number(item.score) || 0, maximumScore));
     item.route = nextRoute;
     return nextRoute;
   };
@@ -675,11 +684,11 @@ async function sendToDiscord(channelId, item, group) {
     color: SOURCE_COLORS[source.source] || (item.route === "must-have" ? 0xE74C3C : item.route === "leaks-i-plotki" ? 0x9B59B6 : 0x3498DB),
     footer: { text: `${source.source} • ${publishedLabel(source.publishedAt)}` },
     ...(item.route === "ciekawy-odrzucony" ? {} : {
-      description: safeDiscordText(item.summary || source.feedSummary, 1500),
-      ...(group.items.find((candidate) => candidate.articleImage)?.articleImage
-        ? { image: { url: group.items.find((candidate) => candidate.articleImage).articleImage } }
-        : {})
-    })
+      description: safeDiscordText(item.summary || source.feedSummary, 1500)
+    }),
+    ...(group.items.find((candidate) => candidate.articleImage)?.articleImage
+      ? { image: { url: group.items.find((candidate) => candidate.articleImage).articleImage } }
+      : {})
   };
   if (item.route === "ciekawy-odrzucony") {
     await postDiscordMessage(channelId, {
