@@ -352,6 +352,7 @@ Profil twórcy na podstawie jego przykładów:
 - Duże decyzje o studiach i ich przyszłości są newsami, nie promocjami: raport o możliwym uratowaniu, sprzedaży lub zamknięciu znanego studia (np. Arkane) kieruj co najmniej do-sprawdzenia, opisując niepewność. Nie klasyfikuj słowa „deal” w znaczeniu umowy przejęcia/sprzedaży jako promocji sklepowej.
 - Fortnite: pomijaj zwykłe mapy/tryby i gry UGC tworzone w Fortnite; przepuszczaj istotne przecieki/plotki o dużych planach gry albo wyjątkowe wiadomości branżowe. Gry mobilne pozostają w zakresie, zwłaszcza duże marki jak Pokémon GO.
 - Pojedyncze gry i kolekcje dodawane do katalogu Game Pass lub PS Plus, a także doniesienia/plotki o takich dodaniach, pomijaj jako 0-1. Sama dostępność starszej gry w abonamencie nie jest newsem dla tego kanału.
+- Oficjalna oferta odnowionych konsol przez Sony/Microsoft to temat sprzętowo-konsumencki, nie zwykła promocja. Kieruj przynajmniej do ciekawy-odrzucony; jeśli materiał podkreśla zaskakującą politykę producenta, cenę lub kontrowersje wokół odnowionego sprzętu, kieruj do do-sprawdzenia.
 - Sprzeczne, niepotwierdzone doniesienia o zeznaniach lub wypowiedziach szefów dużych firm technologicznych (np. NVIDIA) traktuj jako niejasne/przeciek i kieruj do leaks-i-plotki, jeśli jest w tym realny spór lub zarzut. Nie nazywaj materiału niewiarygodnym bez konkretnej podstawy.
 - Kobaltu i innych surowców/geopolityki nie oceniaj jako gamingowego newsa bez konkretnego, potwierdzonego wpływu na ceny lub dostępność konsol/PC. Niszowe gadżety (np. słuchawki do czytania ruchu ust) zwykle pomijaj.
 - Zwykłe spory patentowe i sądowe Apple dotyczące produktów niezwiązanych z grami pomijaj. Wyjątkiem są sprawy bezpośrednio dotyczące gier, App Store dla gier lub praw graczy.
@@ -474,6 +475,9 @@ function enforceRoute(item, group) {
   const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki";
   const routineSubscriptionCatalog = /\b(game pass(?:a|ie|em)?|xbox game pass(?:a|ie|em)?|ps plus(?:a)?|playstation plus(?:a)?)\b/.test(storyText)
     && /\b(coming|join|arriv|add|leave|catalog|katalog|dołącz|trafi|dostępn)\w*\b/.test(storyText);
+  const officialRefurbishedConsole = /\b(sony|playstation|microsoft|xbox|ps5)\b/.test(storyText)
+    && /\b(refurb(?:ished|ishment)?|renewed|odnowion(?:y|a|e|ych|ego))\b/.test(storyText)
+    && /\b(console|konsol[aeęi]?|ps5|xbox)\b/.test(storyText);
   const nicheGadget = /\b(tacit|silent speech|silent-speech|read(?:s|ing)? lip movements|czyt(?:a|anie) ruch(?:y|u) ust)\b/.test(storyText);
   const lowImpactFeature = /\b(ffxiv|final fantasy 14)\b/.test(storyText) && /\b(visit(?:ing)? (?:north american )?servers?|odwiedza(?:ć|ją) serwery|podróż(?:e|y) między (?:europą|regionami)|cross-region)\b/.test(storyText)
     || /\b(riot|valorant|league of legends|lol)\b/.test(storyText) && /\b(second arena|opens? (?:a )?(?:second|new) arena|new arena|esports venue|druga arena|nowa arena)\b/.test(storyText)
@@ -496,6 +500,10 @@ function enforceRoute(item, group) {
     item.route = nextRoute;
     return nextRoute;
   };
+  if (officialRefurbishedConsole) {
+    if (score >= 5) return forceRoute("do-sprawdzenia", 5);
+    return forceRoute("ciekawy-odrzucony", 2);
+  }
   if (/\bsteam\b/.test(storyText) && /\b(monopol|monopoly|dominacj|dominance|badani|survey|ankiet)\b/.test(storyText)) {
     return forceRoute("do-sprawdzenia", 5);
   }
