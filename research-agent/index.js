@@ -12,6 +12,8 @@ const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state")
 const STATE_PATH = path.join(STATE_DIR, "state.json");
 const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-dexerto-v5";
 const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
+const EDITORIAL_RECHECK_VERSION = "2026-12-05-ai-controversy-wow-raids-v1";
+const EDITORIAL_RECHECK_START = new Date("2026-12-05T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
   "leaks-i-plotki": process.env.DISCORD_CHANNEL_LEAKS,
@@ -136,11 +138,15 @@ async function readState() {
       bootstrapLookbackCompletedAt: parsed.bootstrapLookbackCompletedAt || null,
       bootstrapDiscordCleanupVersion: parsed.bootstrapDiscordCleanupVersion || null,
       emptyBatchRescoreVersion: parsed.emptyBatchRescoreVersion || null,
+      editorialRecheckVersion: parsed.editorialRecheckVersion || null,
+      editorialRecheckSince: parsed.editorialRecheckSince || null,
+      editorialRecheckStartedAt: parsed.editorialRecheckStartedAt || null,
+      editorialRecheckIds: parsed.editorialRecheckIds && typeof parsed.editorialRecheckIds === "object" ? parsed.editorialRecheckIds : {},
       seen: parsed.seen && typeof parsed.seen === "object" ? parsed.seen : {}
     };
   } catch (error) {
     if (error.code !== "ENOENT") log(`Nie można odczytać stanu: ${error.message}`);
-    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackStartVersion: null, bootstrapLookbackCompletedAt: null, bootstrapDiscordCleanupVersion: null, emptyBatchRescoreVersion: null, seen: {} };
+    return { lastScanAt: null, bootstrapLookbackSince: null, bootstrapLookbackVersion: null, bootstrapLookbackStartVersion: null, bootstrapLookbackCompletedAt: null, bootstrapDiscordCleanupVersion: null, emptyBatchRescoreVersion: null, editorialRecheckVersion: null, editorialRecheckSince: null, editorialRecheckStartedAt: null, editorialRecheckIds: {}, seen: {} };
   }
 }
 
@@ -348,6 +354,8 @@ Profil twórcy na podstawie jego przykładów:
 - Skala oceny: 8-10 = mocny, krzykliwy, ważny temat z dużym potencjałem kliknięć (must-have); 5-7 = dobry temat, ale słabszy lub wymagający sprawdzenia (do-sprawdzenia); 2-4 = niszowy albo słabszy, lecz nadal ciekawy dla części widzów (ciekawe-ale-odrzucone); 0-1 = brak potencjału (kompletnie-odrzucone-0-potencjalu).
 - Z automatu oceniaj jako 0-1 i pomijaj: poradniki/walkthrough, fanowskie mody, roadmapy, rutynowe plany aktualizacji, dema i wersje próbne, zwykłe playlisty/tryby/sezonowy kontent, promocje i zestawienia zakupowe, budżetowe komputery „do X zł”, zwykłe monitory/akcesoria/peryferia oraz małe gry dopisane do kolejnej platformy. Wyjątkiem jest naprawdę duża, samodzielna wiadomość dotycząca popularnej gry albo wpływ na rynek, ceny lub bezpieczeństwo użytkowników.
 - Wymagaj rozpoznawalnej marki lub wyjątkowego haka. Zwykła zapowiedź małej/nierozpoznawalnej gry, niszowej kolekcji/remastera albo DLC do małej gry ma zwykle 0-1. Większe indie przepuszczaj, jeśli mają wyraźny rozgłos lub mocny, konkretny news; nie zakładaj, że każda gra indie jest niszowa. Do ciekawy-odrzucony mogą trafić małe, ale głośne wydarzenia branżowe (np. termin ważnej gali z zapowiedziami), istotna aktualizacja Windows/sprzętu, która dotyczy wielu graczy, albo poważne zagrożenie bezpieczeństwa. Poważne badanie o dominacji/monopolu Steam co najmniej do-sprawdzenia.
+- Kontrowersja o tym, że dyrektor lub twórca gry użył generatywnej AI do napisania treści/DLC, zwłaszcza gdy przyznał się do słabej jakości lub pominięcia kontroli jakości, to co najmniej do-sprawdzenia nawet przy mniej popularnej grze. Nie odrzucaj jej wyłącznie dlatego, że gra ma niszową markę.
+- Duża, konkretna aktualizacja popularnej gry może być newsem: zapowiedź jednoczesnego otwarcia trzech rajdów w World of Warcraft: Forever kieruj co najmniej do-sprawdzenia. Nie sprowadzaj kilku dużych aktywności/obszarów w rozpoznawalnej grze do rutynowego patcha.
 - Nie traktuj „ciekawy-odrzucony” jako kosza na każdy słaby news. Do kompletnie-odrzucone kieruj: niszowe udogodnienia MMO (np. podróż między regionami FFXIV), lokalną rozbudowę aren esportowych bez wpływu na graczy (np. druga arena w São Paulo), miesięczne kalendarze premier/listy cozy games, niszowe cozy/pet-simy bez dużej marki, planszowe adaptacje gier, bardzo szczegółowe elementy chłodzenia CPU/undervoltingu bez mierzalnego wpływu na użytkownika oraz zwykłe rotacje/feature'y gier.
 - Duże decyzje o studiach i ich przyszłości są newsami, nie promocjami: raport o możliwym uratowaniu, sprzedaży lub zamknięciu znanego studia (np. Arkane) kieruj co najmniej do-sprawdzenia, opisując niepewność. Nie klasyfikuj słowa „deal” w znaczeniu umowy przejęcia/sprzedaży jako promocji sklepowej.
 - Fortnite: pomijaj zwykłe mapy/tryby i gry UGC tworzone w Fortnite; przepuszczaj istotne przecieki/plotki o dużych planach gry albo wyjątkowe wiadomości branżowe. Gry mobilne pozostają w zakresie, zwłaszcza duże marki jak Pokémon GO.
@@ -471,7 +479,12 @@ function enforceRoute(item, group) {
   const routinePromotion = /\b(promocj|rabat|przecen|oferta dnia|discount|save \$|\$\d+ off|\d+% off|on sale|sale on|black friday|polecane? zestawy? komputerow(?:e|y)|zestawy? komputerow(?:e|y)? do \d|komputer(?:a|y)? do \d+\s*(?:zł|pln)|budget pc build|pc build under \d|monitor(?:y|ów)? (?:gamingowe?|do gier)|słuchawk(?:i|ów)|keyboard|gaming mouse|akcesori(?:um|a))\b/.test(storyText);
   const routineGameContent = /\b(demo|dema|wersj(?:a|ę) próbna|free trial|playable demo|playlist(?:a|ę|y)?|playlist update|rotating mode|nowy tryb|tryb pve|pve mode|fanowski mod|fan-made mod|mods? adds?)\b/.test(storyText);
   const knownFranchise = /\b(gta|grand theft auto|the witcher|wiedźmin|cyberpunk|elden ring|call of duty|pokemon|pokémon|zelda|mario|rockstar|cd projekt|resident evil|final fantasy|fortnite|minecraft|assassin.?s creed|elder scrolls|fallout|halo|battlefield|hades|hollow knight|stardew valley|subnautica|palworld|silksong|disco elysium|undertale|cuphead|terraria|valheim|balatro|clair obscur)\b/.test(storyText);
-  const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise || /\b(professor layton|fate\/extra(?: record)?)\b/.test(storyText);
+  const supportingText = [storyText, ...(group?.items || []).flatMap((source) => [source.feedSummary, source.articleText])]
+    .filter(Boolean).join(" ").toLocaleLowerCase("pl-PL");
+  const gameAiControversy = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(supportingText)
+    && /\b(game director|director|twórca|dyrektor|developer|writer|writing|pisan\w*)\b/.test(supportingText)
+    && /\b(admit\w*|przyzna\w*|used ai|uży\w* ai|dlc|quality control|quality assurance|kontrol\w* jakośc\w*|badly|poor quality|zła jakośc\w*|słaba jakośc\w*)\b/.test(supportingText);
+  const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise && !gameAiControversy || /\b(professor layton|fate\/extra(?: record)?)\b/.test(storyText);
   const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki";
   const routineSubscriptionCatalog = /\b(game pass(?:a|ie|em)?|xbox game pass(?:a|ie|em)?|ps plus(?:a)?|playstation plus(?:a)?)\b/.test(storyText)
     && /\b(coming|join|arriv|add|leave|catalog|katalog|dołącz|trafi|dostępn)\w*\b/.test(storyText);
@@ -500,9 +513,15 @@ function enforceRoute(item, group) {
     item.route = nextRoute;
     return nextRoute;
   };
+  if (gameAiControversy) {
+    if (status === "przeciek" || route === "leaks-i-plotki") return forceRoute("leaks-i-plotki", 2);
+    return forceRoute("do-sprawdzenia", 5);
+  }
+  if (/\b(world of warcraft|wow forever)\b/.test(storyText) && /\b(three|3|trzy)\b/.test(storyText) && /\b(raids?|rajdy|raid tier)\b/.test(storyText)) {
+    return forceRoute("do-sprawdzenia", 5);
+  }
   if (officialRefurbishedConsole) {
-    if (score >= 5) return forceRoute("do-sprawdzenia", 5);
-    return forceRoute("ciekawy-odrzucony", 2);
+    return forceRoute("do-sprawdzenia", 5);
   }
   if (/\bsteam\b/.test(storyText) && /\b(monopol|monopoly|dominacj|dominance|badani|survey|ankiet)\b/.test(storyText)) {
     return forceRoute("do-sprawdzenia", 5);
@@ -851,10 +870,17 @@ async function main() {
     if (!CHANNELS[key]) throw new Error(`Brak zmiennej kanału dla ${key}.`);
   }
 
-  const sources = JSON.parse(await fs.readFile(SOURCES_PATH, "utf8"))
-    .filter((source) => source.enabled && source.type !== "reddit-pending-approval");
+  const configuredSources = JSON.parse(await fs.readFile(SOURCES_PATH, "utf8"));
+  const sources = configuredSources.filter((source) => source.enabled && source.type !== "reddit-pending-approval");
+  const inactiveSources = configuredSources.filter((source) => !source.enabled || source.type === "reddit-pending-approval");
+  log(`Aktywne źródła (${sources.length}): ${sources.map((source) => source.name).join(", ")}. Wyłączone: ${inactiveSources.map((source) => source.name).join(", ") || "brak"}.`);
   const state = await readState();
   const now = Date.now();
+  if (state.editorialRecheckVersion !== EDITORIAL_RECHECK_VERSION && !state.editorialRecheckSince) {
+    state.editorialRecheckSince = EDITORIAL_RECHECK_START.toISOString();
+    state.editorialRecheckStartedAt = new Date(now).toISOString();
+    log("Włączam jednorazowe ponowne sprawdzenie dzisiejszych tematów o WoW: Forever i kontrowersji AI w Crusader Kings 3.");
+  }
   const rescoreVersion = "empty-2026-12-02-1447z";
   if (state.emptyBatchRescoreVersion !== rescoreVersion) {
     const scanStart = Date.parse("2026-12-02T14:46:50.000Z");
@@ -887,7 +913,7 @@ async function main() {
     await clearOldResearchMessages(state);
   }
   const isBootstrapping = state.bootstrapLookbackVersion !== BOOTSTRAP_LOOKBACK_VERSION && Boolean(state.bootstrapLookbackSince);
-  const since = isBootstrapping
+  let since = isBootstrapping
     ? new Date(state.bootstrapLookbackSince)
     : new Date(state.lastScanAt
       ? Math.min(
@@ -895,6 +921,9 @@ async function main() {
           Date.parse(state.lastScanAt) - 5 * 60 * 1000
         )
       : now - CONFIG.firstRunHours * 60 * 60 * 1000);
+  if (state.editorialRecheckVersion !== EDITORIAL_RECHECK_VERSION && state.editorialRecheckSince) {
+    since = new Date(Math.min(since.getTime(), Date.parse(state.editorialRecheckSince)));
+  }
   const results = await Promise.allSettled(sources.map((source) => readSource(source, since)));
   const collected = [];
   const hadSourceErrors = results.some((result) => result.status === "rejected");
@@ -902,10 +931,31 @@ async function main() {
   results.forEach((result, index) => {
     if (result.status === "fulfilled") {
       collected.push(...result.value);
-      log(`Źródło ${sources[index].name}: ${result.value.length} wpisów w zakresie.`);
+      const newest = result.value[0]?.publishedAt;
+      log(`Źródło ${sources[index].name}: ${result.value.length} wpisów w zakresie${newest ? `; najnowszy ${publishedLabel(newest)}.` : "."}`);
     }
     else log(`Źródło ${sources[index].name} niedostępne: ${result.reason?.message || result.reason}`);
   });
+
+  if (state.editorialRecheckVersion !== EDITORIAL_RECHECK_VERSION) {
+    let reopened = 0;
+    for (const item of collected) {
+      const text = `${item.title} ${item.feedSummary}`.toLocaleLowerCase("pl-PL");
+      const aiStory = /\b(crusader kings\s*3|ck3)\b/.test(text)
+        && /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(text)
+        && /\b(director|dyrektor|twórca|writer|writing|pisan\w*)\b/.test(text);
+      const wowStory = /\b(world of warcraft|wow forever)\b/.test(text)
+        && /\b(three|3|trzy)\b/.test(text)
+        && /\b(raids?|rajdy|raid tier)\b/.test(text);
+      if ((!aiStory && !wowStory) || state.editorialRecheckIds[item.id]) continue;
+      if (state.seen[item.id]) {
+        delete state.seen[item.id];
+        reopened += 1;
+      }
+      state.editorialRecheckIds[item.id] = true;
+    }
+    if (reopened) log(`Ponownie otwarto ${reopened} już ocenionych wpisów WoW/AI do korekty klasyfikacji.`);
+  }
 
   const unseen = collected.filter((item) => !state.seen[item.id]);
   const allGroups = groupDuplicateStories(unseen);
@@ -926,6 +976,10 @@ async function main() {
         state.bootstrapLookbackVersion = BOOTSTRAP_LOOKBACK_VERSION;
         state.bootstrapLookbackSince = null;
       }
+    }
+    if (!hadSourceErrors && state.editorialRecheckVersion !== EDITORIAL_RECHECK_VERSION) {
+      state.editorialRecheckVersion = EDITORIAL_RECHECK_VERSION;
+      state.editorialRecheckSince = null;
     }
     cleanSeen(state.seen, now - 45 * 24 * 60 * 60 * 1000);
     await writeState(state);
@@ -975,6 +1029,11 @@ async function main() {
     state.bootstrapLookbackSince = null;
   } else if (!isBootstrapping && allGroups.length <= CONFIG.maxStoriesPerRun && !deferred && !hadSourceErrors) {
     state.lastScanAt = new Date(now).toISOString();
+  }
+  if (!deferred && !hadSourceErrors && (isBootstrapping ? completedBatches === totalBatches : allGroups.length <= CONFIG.maxStoriesPerRun)) {
+    state.editorialRecheckVersion = EDITORIAL_RECHECK_VERSION;
+    state.editorialRecheckSince = null;
+    state.editorialRecheckStartedAt = null;
   }
   cleanSeen(state.seen, now - 45 * 24 * 60 * 60 * 1000);
   await writeState(state);
