@@ -12,7 +12,7 @@ const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state")
 const STATE_PATH = path.join(STATE_DIR, "state.json");
 const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-dexerto-v5";
 const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
-const EDITORIAL_RECHECK_VERSION = "2026-12-09-ai-demo-breakout-and-prior-misses-v2";
+const EDITORIAL_RECHECK_VERSION = "2026-12-09-epic-ai-statement-and-prior-misses-v3";
 const EDITORIAL_RECHECK_START = new Date("2026-12-05T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
@@ -366,6 +366,7 @@ Profil twórcy na podstawie jego przykładów:
 - Z automatu oceniaj jako 0-1 i pomijaj: poradniki/walkthrough, fanowskie mody, roadmapy, rutynowe plany aktualizacji, dema i wersje próbne, zwykłe playlisty/tryby/sezonowy kontent, promocje i zestawienia zakupowe, budżetowe komputery „do X zł”, zwykłe monitory/akcesoria/peryferia oraz małe gry dopisane do kolejnej platformy. Wyjątkiem jest naprawdę duża, samodzielna wiadomość dotycząca popularnej gry albo wpływ na rynek, ceny lub bezpieczeństwo użytkowników.
 - Wymagaj rozpoznawalnej marki lub wyjątkowego haka. Zwykła zapowiedź małej/nierozpoznawalnej gry, niszowej kolekcji/remastera albo DLC do małej gry ma zwykle 0-1. Większe indie przepuszczaj, jeśli mają wyraźny rozgłos lub mocny, konkretny news; nie zakładaj, że każda gra indie jest niszowa. Do ciekawy-odrzucony mogą trafić małe, ale głośne wydarzenia branżowe (np. termin ważnej gali z zapowiedziami), istotna aktualizacja Windows/sprzętu, która dotyczy wielu graczy, albo poważne zagrożenie bezpieczeństwa. Poważne badanie o dominacji/monopolu Steam co najmniej do-sprawdzenia.
 - Kontrowersja o tym, że dyrektor lub twórca gry użył generatywnej AI do napisania treści/DLC, zwłaszcza gdy przyznał się do słabej jakości lub pominięcia kontroli jakości, to co najmniej do-sprawdzenia nawet przy mniej popularnej grze. Nie odrzucaj jej wyłącznie dlatego, że gra ma niszową markę.
+- Publiczna, kontrowersyjna wypowiedź szefa lub założyciela dużej firmy gamingowej o dalszym używaniu AI w grach (np. Tima Sweeneya o Epic/Fortnite) to temat co najmniej do-sprawdzenia, nawet jeśli tytuł wspomina Fortnite Infinite lub inną konkretną zawartość.
 - Wyjątek od filtra dem: jeśli twórcy usunęli demo z obawy przed klonowaniem gry przez AI, a pełna gra zaliczyła wyjątkowo dużą premierę (np. ponad 50 tys. jednoczesnych graczy), traktuj to jako ciekawy news o AI i sukcesie premiery, co najmniej do-sprawdzenia.
 - Duża, konkretna aktualizacja popularnej gry może być newsem: zapowiedź jednoczesnego otwarcia trzech rajdów w World of Warcraft: Forever kieruj co najmniej do-sprawdzenia. Nie sprowadzaj kilku dużych aktywności/obszarów w rozpoznawalnej grze do rutynowego patcha.
 - Nie traktuj „ciekawy-odrzucony” jako kosza na każdy słaby news. Do kompletnie-odrzucone kieruj: niszowe udogodnienia MMO (np. podróż między regionami FFXIV), lokalną rozbudowę aren esportowych bez wpływu na graczy (np. druga arena w São Paulo), miesięczne kalendarze premier/listy cozy games, niszowe cozy/pet-simy bez dużej marki, planszowe adaptacje gier, bardzo szczegółowe elementy chłodzenia CPU/undervoltingu bez mierzalnego wpływu na użytkownika oraz zwykłe rotacje/feature'y gier.
@@ -503,9 +504,13 @@ function enforceRoute(item, group) {
   const gameAiControversy = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(supportingText)
     && /\b(game director|director|twórca|dyrektor|developer|writer|writing|pisan\w*)\b/.test(supportingText)
     && /\b(admit\w*|przyzna\w*|used ai|uży\w* ai|dlc|quality control|quality assurance|kontrol\w* jakośc\w*|badly|poor quality|zła jakośc\w*|słaba jakośc\w*)\b/.test(supportingText);
+  const executiveAiStatement = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(supportingText)
+    && /\b(tim sweeney|ceo|chief executive|founder|założyciel|prezes|szef|dyrektor generalny)\b/.test(supportingText)
+    && /\b(controvers\w*|kontrowers\w*|backlash|will (?:keep|continue|still) using|won't (?:stop|quit)|nie zamierza|będzie korzystać|deklaruje|statement|says?)\b/.test(supportingText)
+    && /\b(epic|fortnite|gaming|games|gry|gier)\b/.test(supportingText);
   const exceptionalAiDemoLaunch = isExceptionalAiDemoLaunch(supportingText);
   const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise && !gameAiControversy || /\b(professor layton|fate\/extra(?: record)?)\b/.test(storyText);
-  const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki";
+  const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki" && !executiveAiStatement;
   const routineSubscriptionCatalog = /\b(game pass(?:a|ie|em)?|xbox game pass(?:a|ie|em)?|ps plus(?:a)?|playstation plus(?:a)?)\b/.test(storyText)
     && /\b(coming|join|arriv|add|leave|catalog|katalog|dołącz|trafi|dostępn)\w*\b/.test(storyText);
   const officialRefurbishedConsole = /\b(sony|playstation|microsoft|xbox|ps5)\b/.test(storyText)
@@ -524,6 +529,12 @@ function enforceRoute(item, group) {
     item.route = "do-sprawdzenia";
     item.score = Math.max(5, Math.min(score, 7));
     item.reason = "Nietypowa decyzja o usunięciu dema z obawy przed kopiowaniem przez AI i wyjątkowo duża premiera gry.";
+    return item.route;
+  }
+  if (executiveAiStatement) {
+    item.route = "do-sprawdzenia";
+    item.score = Math.max(5, Math.min(score, 7));
+    item.reason = "Kontrowersyjna wypowiedź szefa dużej firmy gamingowej o używaniu AI w grach.";
     return item.route;
   }
 
@@ -906,7 +917,7 @@ async function main() {
   if (state.editorialRecheckVersion !== EDITORIAL_RECHECK_VERSION && !state.editorialRecheckSince) {
     state.editorialRecheckSince = EDITORIAL_RECHECK_START.toISOString();
     state.editorialRecheckStartedAt = new Date(now).toISOString();
-    log("Włączam jednorazowe ponowne sprawdzenie dzisiejszych tematów o WoW: Forever i kontrowersji AI w Crusader Kings 3.");
+    log("Włączam jednorazowe ponowne sprawdzenie dzisiejszych tematów AI i wcześniejszych pomyłek filtra.");
   }
   const rescoreVersion = "empty-2026-12-02-1447z";
   if (state.emptyBatchRescoreVersion !== rescoreVersion) {
@@ -972,10 +983,14 @@ async function main() {
         && /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(text)
         && /\b(director|dyrektor|twórca|writer|writing|pisan\w*)\b/.test(text);
       const breakoutAiDemoStory = isExceptionalAiDemoLaunch(text);
+      const executiveAiStory = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(text)
+        && /\b(tim sweeney|ceo|chief executive|founder|założyciel|prezes|szef|dyrektor generalny)\b/.test(text)
+        && /\b(controvers\w*|kontrowers\w*|backlash|will (?:keep|continue|still) using|won't (?:stop|quit)|nie zamierza|będzie korzystać|deklaruje|statement|says?)\b/.test(text)
+        && /\b(epic|fortnite|gaming|games|gry|gier)\b/.test(text);
       const wowStory = /\b(world of warcraft|wow forever)\b/.test(text)
         && /\b(three|3|trzy)\b/.test(text)
         && /\b(raids?|rajdy|raid tier)\b/.test(text);
-      if ((!aiStory && !wowStory && !breakoutAiDemoStory) || state.editorialRecheckIds[item.id]) continue;
+      if ((!aiStory && !wowStory && !breakoutAiDemoStory && !executiveAiStory) || state.editorialRecheckIds[item.id]) continue;
       if (state.seen[item.id]) {
         delete state.seen[item.id];
         reopened += 1;
