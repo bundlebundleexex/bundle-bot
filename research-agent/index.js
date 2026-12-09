@@ -12,7 +12,7 @@ const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state")
 const STATE_PATH = path.join(STATE_DIR, "state.json");
 const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-dexerto-v5";
 const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
-const EDITORIAL_RECHECK_VERSION = "2026-12-05-ai-controversy-wow-raids-v1";
+const EDITORIAL_RECHECK_VERSION = "2026-12-09-ai-demo-breakout-and-prior-misses-v2";
 const EDITORIAL_RECHECK_START = new Date("2026-12-05T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
@@ -91,6 +91,18 @@ function canonicalUrl(value) {
 
 function itemKey(item) {
   return item.guid || item.id || item.link || `${item.source}:${item.title}`;
+}
+
+function isExceptionalAiDemoLaunch(text) {
+  const normalized = String(text || "").toLocaleLowerCase("pl-PL");
+  const playerCounts = [...normalized.matchAll(/\b\d{1,3}(?:,\d{3})+|\b\d{5,}\b/g)]
+    .map(([value]) => Number(value.replace(/,/g, "")));
+  return /\b(demo|dema)\b/.test(normalized)
+    && /\b(ai|artificial intelligence|generative ai)\b/.test(normalized)
+    && /\b(clon\w*|kopiow\w*)\b/.test(normalized)
+    && /\b(launch|premier\w*|debiut\w*)\b/.test(normalized)
+    && playerCounts.some((count) => count >= 50000)
+    && /\b(player|gracz\w*|concurrent|jednoczesn\w*)\b/.test(normalized);
 }
 
 function itemImage(item) {
@@ -485,14 +497,7 @@ function enforceRoute(item, group) {
   const gameAiControversy = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(supportingText)
     && /\b(game director|director|twórca|dyrektor|developer|writer|writing|pisan\w*)\b/.test(supportingText)
     && /\b(admit\w*|przyzna\w*|used ai|uży\w* ai|dlc|quality control|quality assurance|kontrol\w* jakośc\w*|badly|poor quality|zła jakośc\w*|słaba jakośc\w*)\b/.test(supportingText);
-  const launchPlayerCounts = [...supportingText.matchAll(/\b\d{1,3}(?:,\d{3})+|\b\d{5,}\b/g)]
-    .map(([value]) => Number(value.replace(/,/g, "")));
-  const exceptionalAiDemoLaunch = /\b(demo|dema)\b/.test(supportingText)
-    && /\b(ai|artificial intelligence|generative ai)\b/.test(supportingText)
-    && /\b(clon\w*|kopiow\w*)\b/.test(supportingText)
-    && /\b(launch|premier\w*|debiut\w*)\b/.test(supportingText)
-    && launchPlayerCounts.some((count) => count >= 50000)
-    && /\b(player|gracz\w*|concurrent|jednoczesn\w*)\b/.test(supportingText);
+  const exceptionalAiDemoLaunch = isExceptionalAiDemoLaunch(supportingText);
   const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise && !gameAiControversy || /\b(professor layton|fate\/extra(?: record)?)\b/.test(storyText);
   const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki";
   const routineSubscriptionCatalog = /\b(game pass(?:a|ie|em)?|xbox game pass(?:a|ie|em)?|ps plus(?:a)?|playstation plus(?:a)?)\b/.test(storyText)
@@ -960,10 +965,11 @@ async function main() {
       const aiStory = /\b(crusader kings\s*3|ck3)\b/.test(text)
         && /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(text)
         && /\b(director|dyrektor|twórca|writer|writing|pisan\w*)\b/.test(text);
+      const breakoutAiDemoStory = isExceptionalAiDemoLaunch(text);
       const wowStory = /\b(world of warcraft|wow forever)\b/.test(text)
         && /\b(three|3|trzy)\b/.test(text)
         && /\b(raids?|rajdy|raid tier)\b/.test(text);
-      if ((!aiStory && !wowStory) || state.editorialRecheckIds[item.id]) continue;
+      if ((!aiStory && !wowStory && !breakoutAiDemoStory) || state.editorialRecheckIds[item.id]) continue;
       if (state.seen[item.id]) {
         delete state.seen[item.id];
         reopened += 1;
