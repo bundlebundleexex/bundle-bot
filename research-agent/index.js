@@ -104,6 +104,13 @@ function isExceptionalAiDemoLaunch(text) {
     && /\b(player|gracz\w*|concurrent|jednoczesn\w*)\b/.test(normalized);
 }
 
+function isGamingControversy(text) {
+  const normalized = String(text || "").toLocaleLowerCase("pl-PL");
+  const controversySignal = /\b(controvers\w*|backlash|criticism|criticiz\w*|boycott\w*|outrage|uproar|scandal\w*|accus\w*|under fire|sparks debate|angry|furious|kontrowers\w*|oburzen\w*|krytyk\w*|bojkot\w*|skandal\w*|oskar\w*|burz\w*|wściek\w*|fala krytyki|spór)\b/.test(normalized);
+  const gamingOrTechContext = /\b(game|gaming|games|gamer|player|console|playstation|xbox|nintendo|steam|valve|epic|fortnite|studio|publisher|developer|gpu|nvidia|amd|intel|sony|microsoft|ea|ubisoft|rockstar|blizzard|activision|gamers|gry|gier|graczy|gracz|konsol|grach|wydawc\w*|stud\w*|twórc\w*|deweloper\w*|sprzęt|procesor|karta graficzna|ai|sztuczn\w*)\b/.test(normalized);
+  return controversySignal && gamingOrTechContext;
+}
+
 function itemImage(item) {
   const candidates = [item.enclosure, item["media:content"], item["media:thumbnail"], item.itunes?.image];
   for (const candidate of candidates) {
@@ -367,6 +374,7 @@ Profil twórcy na podstawie jego przykładów:
 - Wymagaj rozpoznawalnej marki lub wyjątkowego haka. Zwykła zapowiedź małej/nierozpoznawalnej gry, niszowej kolekcji/remastera albo DLC do małej gry ma zwykle 0-1. Większe indie przepuszczaj, jeśli mają wyraźny rozgłos lub mocny, konkretny news; nie zakładaj, że każda gra indie jest niszowa. Do ciekawy-odrzucony mogą trafić małe, ale głośne wydarzenia branżowe (np. termin ważnej gali z zapowiedziami), istotna aktualizacja Windows/sprzętu, która dotyczy wielu graczy, albo poważne zagrożenie bezpieczeństwa. Poważne badanie o dominacji/monopolu Steam co najmniej do-sprawdzenia.
 - Kontrowersja o tym, że dyrektor lub twórca gry użył generatywnej AI do napisania treści/DLC, zwłaszcza gdy przyznał się do słabej jakości lub pominięcia kontroli jakości, to co najmniej do-sprawdzenia nawet przy mniej popularnej grze. Nie odrzucaj jej wyłącznie dlatego, że gra ma niszową markę.
 - Publiczna, kontrowersyjna wypowiedź szefa lub założyciela dużej firmy gamingowej o dalszym używaniu AI w grach (np. Tima Sweeneya o Epic/Fortnite) to temat co najmniej do-sprawdzenia, nawet jeśli tytuł wspomina Fortnite Infinite lub inną konkretną zawartość.
+- Głośny spór, fala krytyki/oburzenia, bojkot, oskarżenie albo kontrowersyjna decyzja firmy dotycząca gier lub technologii kieruj co najmniej do-sprawdzenia, jeśli jest konkretny konflikt lub reakcje. Dotyczy to także wypowiedzi znanych szefów firm. Nie wystarczy samo użycie słowa „kontrowersja” bez realnej stawki.
 - Wyjątek od filtra dem: jeśli twórcy usunęli demo z obawy przed klonowaniem gry przez AI, a pełna gra zaliczyła wyjątkowo dużą premierę (np. ponad 50 tys. jednoczesnych graczy), traktuj to jako ciekawy news o AI i sukcesie premiery, co najmniej do-sprawdzenia.
 - Duża, konkretna aktualizacja popularnej gry może być newsem: zapowiedź jednoczesnego otwarcia trzech rajdów w World of Warcraft: Forever kieruj co najmniej do-sprawdzenia. Nie sprowadzaj kilku dużych aktywności/obszarów w rozpoznawalnej grze do rutynowego patcha.
 - Nie traktuj „ciekawy-odrzucony” jako kosza na każdy słaby news. Do kompletnie-odrzucone kieruj: niszowe udogodnienia MMO (np. podróż między regionami FFXIV), lokalną rozbudowę aren esportowych bez wpływu na graczy (np. druga arena w São Paulo), miesięczne kalendarze premier/listy cozy games, niszowe cozy/pet-simy bez dużej marki, planszowe adaptacje gier, bardzo szczegółowe elementy chłodzenia CPU/undervoltingu bez mierzalnego wpływu na użytkownika oraz zwykłe rotacje/feature'y gier.
@@ -508,9 +516,10 @@ function enforceRoute(item, group) {
     && /\b(tim sweeney|ceo|chief executive|founder|założyciel|prezes|szef|dyrektor generalny)\b/.test(supportingText)
     && /\b(controvers\w*|kontrowers\w*|backlash|will (?:keep|continue|still) using|won't (?:stop|quit)|nie zamierza|będzie korzystać|deklaruje|statement|says?)\b/.test(supportingText)
     && /\b(epic|fortnite|gaming|games|gry|gier)\b/.test(supportingText);
+  const gamingControversy = isGamingControversy(supportingText);
   const exceptionalAiDemoLaunch = isExceptionalAiDemoLaunch(supportingText);
   const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise && !gameAiControversy || /\b(professor layton|fate\/extra(?: record)?)\b/.test(storyText);
-  const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki" && !executiveAiStatement;
+  const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki" && !executiveAiStatement && !gamingControversy;
   const routineSubscriptionCatalog = /\b(game pass(?:a|ie|em)?|xbox game pass(?:a|ie|em)?|ps plus(?:a)?|playstation plus(?:a)?)\b/.test(storyText)
     && /\b(coming|join|arriv|add|leave|catalog|katalog|dołącz|trafi|dostępn)\w*\b/.test(storyText);
   const officialRefurbishedConsole = /\b(sony|playstation|microsoft|xbox|ps5)\b/.test(storyText)
@@ -535,6 +544,16 @@ function enforceRoute(item, group) {
     item.route = "do-sprawdzenia";
     item.score = Math.max(5, Math.min(score, 7));
     item.reason = "Kontrowersyjna wypowiedź szefa dużej firmy gamingowej o używaniu AI w grach.";
+    return item.route;
+  }
+  if (gamingControversy) {
+    item.route = status === "przeciek" || route === "leaks-i-plotki" ? "leaks-i-plotki" : "do-sprawdzenia";
+    item.score = item.route === "leaks-i-plotki"
+      ? Math.max(2, Math.min(score, 7))
+      : Math.max(5, Math.min(score, 7));
+    item.reason = item.route === "leaks-i-plotki"
+      ? "Niepotwierdzony trop wywołujący spór w branży gier lub technologii; wymaga weryfikacji."
+      : "Konkretny spór lub krytykowana decyzja w branży gier/technologii może zainteresować widzów; warto sprawdzić kontekst i reakcje.";
     return item.route;
   }
 
