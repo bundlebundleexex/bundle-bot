@@ -355,6 +355,7 @@ Profil twórcy na podstawie jego przykładów:
 - Z automatu oceniaj jako 0-1 i pomijaj: poradniki/walkthrough, fanowskie mody, roadmapy, rutynowe plany aktualizacji, dema i wersje próbne, zwykłe playlisty/tryby/sezonowy kontent, promocje i zestawienia zakupowe, budżetowe komputery „do X zł”, zwykłe monitory/akcesoria/peryferia oraz małe gry dopisane do kolejnej platformy. Wyjątkiem jest naprawdę duża, samodzielna wiadomość dotycząca popularnej gry albo wpływ na rynek, ceny lub bezpieczeństwo użytkowników.
 - Wymagaj rozpoznawalnej marki lub wyjątkowego haka. Zwykła zapowiedź małej/nierozpoznawalnej gry, niszowej kolekcji/remastera albo DLC do małej gry ma zwykle 0-1. Większe indie przepuszczaj, jeśli mają wyraźny rozgłos lub mocny, konkretny news; nie zakładaj, że każda gra indie jest niszowa. Do ciekawy-odrzucony mogą trafić małe, ale głośne wydarzenia branżowe (np. termin ważnej gali z zapowiedziami), istotna aktualizacja Windows/sprzętu, która dotyczy wielu graczy, albo poważne zagrożenie bezpieczeństwa. Poważne badanie o dominacji/monopolu Steam co najmniej do-sprawdzenia.
 - Kontrowersja o tym, że dyrektor lub twórca gry użył generatywnej AI do napisania treści/DLC, zwłaszcza gdy przyznał się do słabej jakości lub pominięcia kontroli jakości, to co najmniej do-sprawdzenia nawet przy mniej popularnej grze. Nie odrzucaj jej wyłącznie dlatego, że gra ma niszową markę.
+- Wyjątek od filtra dem: jeśli twórcy usunęli demo z obawy przed klonowaniem gry przez AI, a pełna gra zaliczyła wyjątkowo dużą premierę (np. ponad 50 tys. jednoczesnych graczy), traktuj to jako ciekawy news o AI i sukcesie premiery, co najmniej do-sprawdzenia.
 - Duża, konkretna aktualizacja popularnej gry może być newsem: zapowiedź jednoczesnego otwarcia trzech rajdów w World of Warcraft: Forever kieruj co najmniej do-sprawdzenia. Nie sprowadzaj kilku dużych aktywności/obszarów w rozpoznawalnej grze do rutynowego patcha.
 - Nie traktuj „ciekawy-odrzucony” jako kosza na każdy słaby news. Do kompletnie-odrzucone kieruj: niszowe udogodnienia MMO (np. podróż między regionami FFXIV), lokalną rozbudowę aren esportowych bez wpływu na graczy (np. druga arena w São Paulo), miesięczne kalendarze premier/listy cozy games, niszowe cozy/pet-simy bez dużej marki, planszowe adaptacje gier, bardzo szczegółowe elementy chłodzenia CPU/undervoltingu bez mierzalnego wpływu na użytkownika oraz zwykłe rotacje/feature'y gier.
 - Duże decyzje o studiach i ich przyszłości są newsami, nie promocjami: raport o możliwym uratowaniu, sprzedaży lub zamknięciu znanego studia (np. Arkane) kieruj co najmniej do-sprawdzenia, opisując niepewność. Nie klasyfikuj słowa „deal” w znaczeniu umowy przejęcia/sprzedaży jako promocji sklepowej.
@@ -484,6 +485,14 @@ function enforceRoute(item, group) {
   const gameAiControversy = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(supportingText)
     && /\b(game director|director|twórca|dyrektor|developer|writer|writing|pisan\w*)\b/.test(supportingText)
     && /\b(admit\w*|przyzna\w*|used ai|uży\w* ai|dlc|quality control|quality assurance|kontrol\w* jakośc\w*|badly|poor quality|zła jakośc\w*|słaba jakośc\w*)\b/.test(supportingText);
+  const launchPlayerCounts = [...supportingText.matchAll(/\b\d{1,3}(?:,\d{3})+|\b\d{5,}\b/g)]
+    .map(([value]) => Number(value.replace(/,/g, "")));
+  const exceptionalAiDemoLaunch = /\b(demo|dema)\b/.test(supportingText)
+    && /\b(ai|artificial intelligence|generative ai)\b/.test(supportingText)
+    && /\b(clon\w*|kopiow\w*)\b/.test(supportingText)
+    && /\b(launch|premier\w*|debiut\w*)\b/.test(supportingText)
+    && launchPlayerCounts.some((count) => count >= 50000)
+    && /\b(player|gracz\w*|concurrent|jednoczesn\w*)\b/.test(supportingText);
   const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise && !gameAiControversy || /\b(professor layton|fate\/extra(?: record)?)\b/.test(storyText);
   const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki";
   const routineSubscriptionCatalog = /\b(game pass(?:a|ie|em)?|xbox game pass(?:a|ie|em)?|ps plus(?:a)?|playstation plus(?:a)?)\b/.test(storyText)
@@ -499,6 +508,13 @@ function enforceRoute(item, group) {
     || /\b(box cooler|stock cooler|stock cpu cooler|heatpipes?|heat pipes?|rurki cieplne|undervolting.*(each|every|individual|każdego)|undervolt.*(chiplet|per-core)|per-core undervolt)\b/.test(storyText);
   const unrelatedAppleCase = /\bapple\b/.test(storyText) && /\b(patent|patentowy|sąd|court|lawsuit|spór)\b/.test(storyText) && !/\b(epic games|app store|video game|gaming|grach|gry|gracz|developerzy gier)\b/.test(storyText);
   const noGamingImpact = /\b(cobalt|kobalt|dr konga|democratic republic of the congo)\b/.test(storyText) && !/\b(console|konsol|gpu|graphics card|karta graficzna|ram|memory|pamięć|price|cena|shortage|brak dostępności)\b/.test(storyText);
+
+  if (exceptionalAiDemoLaunch) {
+    item.route = "do-sprawdzenia";
+    item.score = Math.max(5, Math.min(score, 7));
+    item.reason = "Nietypowa decyzja o usunięciu dema z obawy przed kopiowaniem przez AI i wyjątkowo duża premiera gry.";
+    return item.route;
+  }
 
   if (routineGuide || routineRoadmap || routinePromotion || routineGameContent || lowProfileGame || routineFortniteContent || routineSubscriptionCatalog || nicheGadget || lowImpactFeature || unrelatedAppleCase || noGamingImpact) {
     item.route = "skip";
