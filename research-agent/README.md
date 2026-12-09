@@ -53,3 +53,7 @@ Konto X `@Pirat_Nation` również nie jest jeszcze podłączone. Automatyczny do
 Wymagane są zmienne środowiskowe z tabeli powyżej. Stan deduplikacji domyślnie zapisuje się do `research-agent/state/state.json`; na Railway podłącz Volume do `/research-data`, aby zapamiętane linki przetrwały kolejne uruchomienia.
 
 Bot może pokazywać status offline między skanami, bo nie utrzymuje połączenia Gateway 24/7. Wiadomości publikuje jako bot przez API Discorda. Musi mieć dostęp do wskazanych kanałów oraz uprawnienia `View Channels`, `Send Messages` i `Embed Links` (dla kanału z samymi nagłówkami wystarczą `View Channels` i `Send Messages`).
+
+## Limity przebiegu
+
+Każdy zwykły przebieg ocenia do 50 unikalnych tematów, wysyła wszystkie wybrane wyniki i zbiorcze listy pominiętych tematów. Ocenianie AI odbywa się w porcjach po 10 pozycji, a Discordowe odpowiedzi 429 są ponawiane po wskazanym czasie. Jeśli feedy zwrócą ponad 50 tematów, pozostałe nie są oznaczane jako przetworzone i wracają w kolejnych przebiegach.

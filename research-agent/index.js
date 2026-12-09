@@ -25,8 +25,7 @@ const CHANNELS = {
 const CONFIG = {
   scanMinutes: boundedNumber("SCAN_LOOKBACK_MINUTES", 35, 15, 180),
   firstRunHours: boundedNumber("FIRST_RUN_LOOKBACK_HOURS", 24, 1, 24),
-  maxStoriesPerRun: boundedNumber("MAX_STORIES_PER_RUN", 30, 3, 30),
-  maxMessagesPerRun: boundedNumber("MAX_MESSAGES_PER_RUN", 12, 1, 12),
+  maxStoriesPerRun: 50,
   maxArticleChars: boundedNumber("MAX_ARTICLE_CHARS", 3200, 1000, 6000),
   requestTimeoutMs: boundedNumber("REQUEST_TIMEOUT_MS", 12000, 3000, 30000),
   model: process.env.OPENAI_MODEL || "gpt-6-luna",
@@ -439,41 +438,48 @@ async function evaluateWithModel(groups) {
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) throw new Error("Brak OPENAI_API_KEY — model nie oceni artykułów.");
 
-  const response = await fetch(CONFIG.apiUrl, {
-    method: "POST",
-    headers: {
-      Authorization: `Bearer ${apiKey}`,
-      "Content-Type": "application/json"
-    },
-    body: JSON.stringify({
-      model: CONFIG.model,
-      reasoning_effort: "low",
-      messages: [
-        { role: "system", content: SYSTEM_PROMPT },
-        { role: "user", content: JSON.stringify(modelInput(groups)) }
-      ],
-      response_format: {
-        type: "json_schema",
-        json_schema: {
-          name: "gaming_research_triage",
-          strict: true,
-          schema: RESPONSE_SCHEMA
-        }
+  const decisions = [];
+  const groupsPerRequest = 10;
+  for (let offset = 0; offset < groups.length; offset += groupsPerRequest) {
+    const requestGroups = groups.slice(offset, offset + groupsPerRequest);
+    const response = await fetch(CONFIG.apiUrl, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        "Content-Type": "application/json"
       },
-      max_completion_tokens: 6000
-    }),
-    signal: AbortSignal.timeout(60000)
-  });
+      body: JSON.stringify({
+        model: CONFIG.model,
+        reasoning_effort: "low",
+        messages: [
+          { role: "system", content: SYSTEM_PROMPT },
+          { role: "user", content: JSON.stringify(modelInput(requestGroups)) }
+        ],
+        response_format: {
+          type: "json_schema",
+          json_schema: {
+            name: "gaming_research_triage",
+            strict: true,
+            schema: RESPONSE_SCHEMA
+          }
+        },
+        max_completion_tokens: 6000
+      }),
+      signal: AbortSignal.timeout(60000)
+    });
 
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = payload.error?.message || `HTTP ${response.status}`;
-    throw new Error(`Błąd API modelu: ${message}`);
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = payload.error?.message || `HTTP ${response.status}`;
+      throw new Error(`Błąd API modelu (porcja ${Math.floor(offset / groupsPerRequest) + 1}): ${message}`);
+    }
+    const content = payload.choices?.[0]?.message?.content;
+    if (!content) throw new Error("Model zwrócił pustą odpowiedź.");
+    const parsed = JSON.parse(content);
+    if (Array.isArray(parsed.items)) decisions.push(...parsed.items);
+    log(`AI oceniło porcję ${Math.floor(offset / groupsPerRequest) + 1}/${Math.ceil(groups.length / groupsPerRequest)}: ${parsed.items?.length || 0} tematów.`);
   }
-  const content = payload.choices?.[0]?.message?.content;
-  if (!content) throw new Error("Model zwrócił pustą odpowiedź.");
-  const parsed = JSON.parse(content);
-  return Array.isArray(parsed.items) ? parsed.items : [];
+  return decisions;
 }
 
 function enforceRoute(item, group) {
@@ -1029,7 +1035,7 @@ async function main() {
       groups,
       state,
       now,
-      isBootstrapping ? Number.POSITIVE_INFINITY : CONFIG.maxMessagesPerRun,
+      Number.POSITIVE_INFINITY,
       !isBootstrapping
     );
     if (result.fatal) {
