@@ -57,6 +57,11 @@ function normalizeBundleUrl(href) {
   }
 }
 
+function isNonGameAssetBundle(title, description) {
+  const text = `${title || ""} ${description || ""}`.toLowerCase();
+  return /royalty[- ]free.{0,50}(?:music|audio)|(?:music|audio).{0,50}(?:packs?|tracks?|library|assets?)/i.test(text);
+}
+
 module.exports.check = async (client, savedData, saveData) => {
   try {
     console.log("🔎 IndieGala: sprawdzam HTML...");
@@ -125,6 +130,16 @@ module.exports.check = async (client, savedData, saveData) => {
         $$("meta[property='og:description']").attr("content") ||
         "Sprawdź stronę bundle.";
 
+      if (isNonGameAssetBundle(bundle.title, description)) {
+        // Persist excluded listings too, so non-game asset packs are not
+        // reconsidered after every scan or restart.
+        savedData.indiegalaBundles.push(bundle.link);
+        savedData.indiegalaBundles = [...new Set(savedData.indiegalaBundles)];
+        saveData();
+        console.log("⏭️ IndieGala: pominięto paczkę assetów, nie bundle gier:", bundle.title);
+        continue;
+      }
+
       const image =
         $$("meta[property='og:image']").attr("content") ||
         null;
@@ -173,3 +188,4 @@ module.exports.check = async (client, savedData, saveData) => {
 };
 
 module.exports.getCountdownRemainingMs = getCountdownRemainingMs;
+module.exports.isNonGameAssetBundle = isNonGameAssetBundle;
