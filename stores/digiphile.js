@@ -43,7 +43,6 @@ async function fetchWithRetry(url, tries = 3, signal) {
         throw err;
       }
 
-      console.log(`⚠️ Digiphile retry ${i}/${tries}: ${url}`);
       await sleep(1000);
     }
   }
@@ -339,8 +338,6 @@ function getImage($) {
 
 module.exports.check = async (client, savedData, saveData, options = {}) => {
   try {
-    console.log("🔎 Digiphile: sprawdzam kolekcje...");
-
     ensureData(savedData);
 
     const html = await fetchWithRetry(COLLECTIONS_URL, 3, options.signal);
@@ -362,12 +359,8 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
       : 0;
     const linksToCheck = [...newBatch, ...knownBatch];
 
-    console.log(
-      `🔗 Digiphile: znaleziono=${uniqueLinks.length} do_sprawdzenia=${linksToCheck.length}`
-    );
-
     if (!linksToCheck.length) {
-      console.log("⏸ Digiphile: bez zmian");
+      console.log(`Digiphile: found=${uniqueLinks.length} known=${knownLinks.length} checked=0 sent=0 ended=0 invalid=0 failed=0`);
 
       return;
     }
@@ -376,6 +369,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
     const stats = {
       sent: 0,
       ended: 0,
+      skipped: 0,
       invalid: 0,
       failed: 0
     };
@@ -392,7 +386,6 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         const title = getTitle($);
 
         if (!title || isErrorTitle(title)) {
-          console.log("⛔ Digiphile error page:", url);
           savedData.digiphileInvalidCollections.push(url);
           stats.invalid += 1;
           trimData(savedData);
@@ -403,14 +396,14 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
         const collectionKind = getCollectionKind($, pageHtml);
         if (collectionKind === "non-game") {
-          console.log("📚 Digiphile: pomijam kolekcję bez gier:", title);
           savedData.digiphileInvalidCollections.push(url);
+          stats.skipped += 1;
           trimData(savedData);
           saveData();
           continue;
         }
         if (collectionKind !== "games") {
-          console.log("❔ Digiphile: niepotwierdzony typ kolekcji, pomijam:", url);
+          stats.skipped += 1;
           continue;
         }
 
@@ -420,7 +413,6 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         let extension = isExtendedEndDate(previousEndDate, endDate);
 
         if (isEndedCollection($, pageHtml)) {
-          console.log("⛔ Pominięta zakończona:", url);
           if (endDate) savedData.digiphileCollectionExpiries[url] = { endAt: endDate };
           savedData.digiphileEndedCollections.push(url);
           stats.ended += 1;
@@ -436,7 +428,6 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
               historyMissingEndCache.set(url, await findPreviousCollectionEndDate(channel, client.user?.id, url));
             } catch (error) {
               historyMissingEndCache.set(url, null);
-              console.log(`⚠️ Digiphile: nie udało się odzyskać starego terminu z historii: ${error.message}`);
             }
           }
           previousEndDate = historyMissingEndCache.get(url);
@@ -518,8 +509,6 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         trimData(savedData);
         saveData();
 
-        console.log("🚀 Digiphile wysłano:", title);
-
         await sleep(1000);
       } catch (err) {
         if (err.name === "CanceledError" || err.code === "ERR_CANCELED") {
@@ -527,7 +516,6 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         }
 
         stats.failed += 1;
-        console.log("⛔ Digiphile failed:", url, err.message);
       } finally {
         if ($) {
           $.root().empty();
@@ -543,7 +531,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
     global.gc?.();
 
     console.log(
-      `✅ Digiphile: sent=${stats.sent} ended=${stats.ended} invalid=${stats.invalid} failed=${stats.failed}`
+      `Digiphile: found=${uniqueLinks.length} known=${knownLinks.length} checked=${linksToCheck.length} sent=${stats.sent} ended=${stats.ended} skipped=${stats.skipped} invalid=${stats.invalid} failed=${stats.failed}`
     );
   } catch (err) {
     if (err.name === "CanceledError" || err.code === "ERR_CANCELED") {

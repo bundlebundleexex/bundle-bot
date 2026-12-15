@@ -1,4 +1,5 @@
 const axios = require("axios");
+const crypto = require("crypto");
 
 const cheerio = require("cheerio");
 const { isSignificantExtension } = require("./renewal");
@@ -102,7 +103,8 @@ async function discoverBundleUrlsFromSitemaps() {
         }
       }
     } catch (error) {
-      console.log(`⚠️ GMG sitemap niedostępny (${sitemapUrl}): ${error.message}`);
+      // Try the remaining sitemap candidates; one inaccessible URL should not
+      // prevent discovery through the other official entry points.
     }
   }
   return [...bundleUrls];
@@ -158,6 +160,9 @@ function extractBundleUrls($, baseUrl) {
   $("a[href]").each((_, element) => {
     const raw = $(element).attr("href");
     if (!raw) return;
+
+    const cardText = $(element).closest(".product-card").text().replace(/\s+/g, " ");
+    if (/ENDED\s*\d{1,2}\s+[A-Z]{3}\s+\d{4}\b/i.test(cardText)) return;
 
     try {
       const parsed = new URL(raw, baseUrl);
@@ -356,8 +361,7 @@ function buildClassificationText(
 ) {
   const heroText =
     bodyText
-      .split("offer ends")[0]
-      .slice(0, 2000);
+      .split(/offer ends\b/i)[0];
 
   return (
     title +
@@ -366,6 +370,13 @@ function buildClassificationText(
     " " +
     heroText
   ).toLowerCase();
+}
+
+function isGmgRenewal(wasAnnounced, previousEndAt, observedEndAt) {
+  return Boolean(
+    wasAnnounced &&
+    isSignificantExtension(previousEndAt, observedEndAt)
+  );
 }
 
 function getNonGameReason(
@@ -666,9 +677,7 @@ module.exports.check =
     saveData
   ) => {
     try {
-      console.log(
-        "🔎 GMG: sprawdzam bundles..."
-      );
+      const stats = { checked: 0, sent: 0, renewed: 0, skipped: 0, failed: 0 };
 
       const listingPages = await Promise.all(
         LISTING_URLS.map(async (listingUrl) => {
@@ -686,27 +695,21 @@ module.exports.check =
             const challenge = /client challenge|just a moment|verify you are human/.test(text);
             return { listingUrl, $, urls, challenge };
           } catch (error) {
-            console.log(`⚠️ GMG listing niedostępny (${listingUrl}): ${error.message}`);
             return { listingUrl, $: cheerio.load(""), urls: [], challenge: true };
           }
         })
       );
 
       const usableListings = listingPages.filter(page => !page.challenge && page.urls.length);
-      const sitemapUrls = await discoverBundleUrlsFromSitemaps();
-      let links = [...new Set([...usableListings.flatMap(page => page.urls), ...sitemapUrls])];
+      const listedBundleUrls = [...new Set(usableListings.flatMap(page => page.urls))];
+      // The public listing is authoritative for current offers. Use the sitemap
+      // only when the listing is blocked or unavailable; it also contains old
+      // pages and would otherwise waste the scan budget on expired bundles.
+      const sitemapUrls = listedBundleUrls.length ? [] : await discoverBundleUrlsFromSitemaps();
+      const links = listedBundleUrls.length ? listedBundleUrls : sitemapUrls;
       const listingPrices = new Map();
       for (const page of usableListings) {
         for (const [url, price] of getListingPrices(page.$)) listingPrices.set(url, price);
-      }
-
-      console.log(
-        "🔗 GMG znalezione:",
-        `${links.length} (listy: ${usableListings.flatMap(page => page.urls).length}, sitemap: ${sitemapUrls.length})`
-      );
-
-      if (!links.length) {
-        console.log("⚠️ GMG: listing nie zwrócił linków; sprawdzam zapisane bundle, bez czyszczenia bazy.");
       }
 
       const channel =
@@ -720,7 +723,12 @@ module.exports.check =
           saveData
         );
       savedData.gmgBundleExpiries ??= {};
-      const newUrls = links.filter(url => !known.has(url));
+      const listedUrls = [...new Set([
+        ...links,
+        ...Object.keys(savedData.gmgBundleExpiries).map(normalizeBundleUrl)
+      ])];
+      const newUrls = listedUrls.filter(url => !known.has(url));
+      const previouslyKnown = listedUrls.length - newUrls.length;
       // Rotate through the saved URLs even if every listing URL is challenged.
       const knownUrls = [...known];
       const renewalLimit = Math.max(1, Number(process.env.GMG_RENEWAL_CHECK_LIMIT || 5));
@@ -735,9 +743,10 @@ module.exports.check =
       const urlsToCheck = [...newUrls, ...checkedKnown];
       const queuedUrls = new Set(urlsToCheck);
 
-      for (let queueIndex = 0; queueIndex < urlsToCheck.length && queueIndex < 120; queueIndex += 1) {
+      for (let queueIndex = 0; queueIndex < urlsToCheck.length; queueIndex += 1) {
         const url = urlsToCheck[queueIndex];
         try {
+          stats.checked += 1;
           const {
             data: bundleHtml
           } =
@@ -762,7 +771,7 @@ module.exports.check =
           // Detail pages link to other live bundles. Use those official links as
           // a fallback discovery graph when GMG's main listing is incomplete.
           for (const discoveredUrl of extractBundleUrls($$, url)) {
-            if (!queuedUrls.has(discoveredUrl) && urlsToCheck.length < 120) {
+            if (!queuedUrls.has(discoveredUrl)) {
               queuedUrls.add(discoveredUrl);
               urlsToCheck.push(discoveredUrl);
             }
@@ -786,11 +795,7 @@ module.exports.check =
           // =========================
 
           if (isExpiredBundle(bodyText)) {
-            console.log(
-              "⛔ Expired:",
-              url
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
@@ -1038,20 +1043,12 @@ module.exports.check =
             );
 
           if (nonGameReason) {
-            console.log(
-              `GMG non-game bundle (${nonGameReason}):`,
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
           if (!hasGameSignal(classificationText)) {
-            console.log(
-              "GMG no clear game signal:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
@@ -1060,20 +1057,12 @@ module.exports.check =
               titleText
             )
           ) {
-            console.log(
-              "🚫 Non-game GMG bundle:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
           if (hasHard) {
-            console.log(
-              "🚫 Asset bundle:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
@@ -1081,11 +1070,7 @@ module.exports.check =
             looksLikeAsset &&
             !hasGame
           ) {
-            console.log(
-              "🚫 Asset bundle:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
@@ -1103,11 +1088,7 @@ module.exports.check =
             ) &&
             !hasGame
           ) {
-            console.log(
-              "🚫 Audio bundle:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
@@ -1115,11 +1096,7 @@ module.exports.check =
             hasEdu &&
             !hasGame
           ) {
-            console.log(
-              "🚫 Education bundle:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
@@ -1127,11 +1104,7 @@ module.exports.check =
             hasDev &&
             hasEdu
           ) {
-            console.log(
-              "🚫 GameDev bundle:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
@@ -1139,20 +1112,12 @@ module.exports.check =
             hasSoft &&
             !hasGame
           ) {
-            console.log(
-              "🚫 Software bundle:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
           if (!hasGame) {
-            console.log(
-              "🚫 No clear game signal:",
-              title
-            );
-
+            stats.skipped += 1;
             continue;
           }
 
@@ -1160,33 +1125,22 @@ module.exports.check =
           // VALID GAME BUNDLE
           // =========================
 
-          console.log(
-            "🔥 GMG aktywny bundle:",
-            title
-          );
-
           const wasAnnounced = known.has(url);
           const previousEndAt = savedData.gmgBundleExpiries[url]?.endAt || null;
-          const extension = isSignificantExtension(previousEndAt, observedEndAt);
+          const extension = isGmgRenewal(wasAnnounced, previousEndAt, observedEndAt);
 
           if (wasAnnounced && !previousEndAt) {
             if (observedEndAt) {
               savedData.gmgBundleExpiries[url] = { endAt: observedEndAt, updatedAt: new Date().toISOString() };
             }
             saveData();
+            stats.skipped += 1;
             continue;
           }
 
-          if (previousEndAt && !extension) {
-            if (!wasAnnounced) {
-              if (observedEndAt) {
-                savedData.gmgBundleExpiries[url] = { endAt: observedEndAt, updatedAt: new Date().toISOString() };
-              }
-              savedData.gmgBundles.push(url);
-              savedData.gmgBundles = [...new Set(savedData.gmgBundles)].slice(-500);
-              known.add(url);
-            }
+          if (wasAnnounced && previousEndAt && !extension) {
             saveData();
+            stats.skipped += 1;
             continue;
           }
 
@@ -1254,13 +1208,17 @@ module.exports.check =
             await channel.send({
               content: "🔁 **PAKIET PRZEDŁUŻONY - GREEN MAN GAMING**",
               embeds: [renewalEmbed],
-              allowedMentions: { parse: [] }
+              allowedMentions: { parse: [] },
+              nonce: crypto.createHash("sha256").update(`gmg:${url}:${observedEndAt}:renewal`).digest("hex").slice(0, 25),
+              enforceNonce: true
             });
           } else {
             await channel.send({
               content: `🟢 **NOWY GREEN MAN GAMING BUNDLE!** <@&${ROLE_ID}>`,
               allowedMentions: { parse: [], roles: [ROLE_ID] },
-              embeds: [embed]
+              embeds: [embed],
+              nonce: crypto.createHash("sha256").update(`gmg:${url}:${observedEndAt || "no-end"}:new`).digest("hex").slice(0, 25),
+              enforceNonce: true
             });
           }
 
@@ -1271,22 +1229,18 @@ module.exports.check =
             savedData.gmgBundleExpiries[url] = { endAt: observedEndAt, updatedAt: new Date().toISOString() };
           }
           saveData();
-
-          console.log(
-            "🚀 GMG wysłany"
-          );
+          stats.sent += 1;
+          if (extension) stats.renewed += 1;
         } catch (e) {
-          console.log(
-            "❌ GMG bundle error:",
-            e.message
-          );
+          stats.failed += 1;
         }
       }
-    } catch (err) {
+
       console.log(
-        "🔥 GMG error:",
-        err.message
+        `GMG: found=${listedUrls.length} known=${previouslyKnown} checked=${stats.checked} sent=${stats.sent} renewed=${stats.renewed} skipped=${stats.skipped} failed=${stats.failed}`
       );
+    } catch (err) {
+      console.log(`GMG: scan failed (${err.response?.status || err.message})`);
     }
   };
 module.exports.getOfferRemainingMs = getOfferRemainingMs;
@@ -1294,3 +1248,5 @@ module.exports.formatGMGDate = formatGMGDate;
 module.exports.extractBundleUrls = extractBundleUrls;
 module.exports.normalizeBundleDetailUrl = normalizeBundleDetailUrl;
 module.exports.extractSitemapLocs = extractSitemapLocs;
+module.exports.buildClassificationText = buildClassificationText;
+module.exports.isGmgRenewal = isGmgRenewal;

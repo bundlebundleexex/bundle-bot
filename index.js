@@ -936,6 +936,10 @@ const STORES = [
     modulePath: "./stores/digiphile"
   },
   {
+    name: "GMG",
+    modulePath: "./stores/gmg"
+  },
+  {
     name: "Deals0",
     modulePath: "./stores/deals0"
   },
@@ -966,12 +970,6 @@ const STORES = [
     name: "Kick Badges",
     modulePath: "./kick-badges"
   },
-  {
-    // GMG can take up to the full store timeout, so keep it last. Its timeout
-    // stops the current scan to avoid leaving background browser tasks active.
-    name: "GMG",
-    modulePath: "./stores/gmg"
-  }
 ];
 
 // ==========================
@@ -1077,7 +1075,6 @@ function recordStoreScan(store, startedAt, status) {
   };
   history.push(entry);
   savedData.runtime.storeScanHistory = history.slice(-100);
-  console.log(`${store.name}: stateCounts=${JSON.stringify(stateCounts)} deltaSinceLastScan=${JSON.stringify(delta)}`);
   saveData();
 }
 
@@ -1233,7 +1230,6 @@ async function runChecks() {
       recordStoreScan(store, storeStart, storeStatus);
 
       await runGcPasses(1);
-      logMemory(store.name);
 
       if (storeTimedOut) {
         console.log(

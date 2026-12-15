@@ -118,18 +118,6 @@ function isGameBundle(bundle) {
   return false;
 }
 
-function isRecurringPickMix(bundle) {
-  if (!isPickMix(bundle)) {
-    return false;
-  }
-
-  const text = getText(bundle);
-
-  return /(platinum|diamond|titanium|supreme|prestige|elite|favorites|collection)/.test(
-    text
-  );
-}
-
 function getDateValue(bundle) {
   return (
     bundle.available_valid_from ||
@@ -274,8 +262,6 @@ function pruneInactiveFanaticalBundles(savedData, currentKeys, saveData) {
 
 module.exports.check = async (client, savedData, saveData, options = {}) => {
   try {
-    console.log("🔎 Fanatical: scanning...");
-
     const { data } = await axiosInstance.get(API_URL, {
       signal: options.signal
     });
@@ -294,7 +280,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
     let skipped = 0;
     let duplicates = 0;
     let sent = 0;
-    let recurring = 0;
+    let failed = 0;
 
     const candidates = [];
     const fresh = [];
@@ -313,11 +299,6 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
       }
 
       const bundleKey = getBundleKey(bundle);
-      const queueIdentity = getQueueIdentity(bundle);
-
-      if (isRecurringPickMix(bundle)) {
-        recurring++;
-      }
 
       candidates.push({
         bundle,
@@ -330,6 +311,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
     for (const item of candidates) {
       const { bundle, bundleKey } = item;
+      const queueIdentity = getQueueIdentity(bundle);
       const repairAnnouncement =
         ONE_TIME_ANNOUNCEMENT_REPAIRS.has(bundle.slug) &&
         !savedData.fanaticalAnnouncementRepairSlugs.includes(bundle.slug);
@@ -381,7 +363,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
     if (!fresh.length) {
       console.log(
-        `✅ Fanatical: checked=${checked} skipped=${skipped} duplicates=${duplicates} recurring=${recurring} sent=0`
+        `Fanatical: found=${checked} eligible=${candidates.length} known_or_duplicate=${duplicates} skipped=${skipped} sent=0 failed=0`
       );
       return;
     }
@@ -406,8 +388,6 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
       );
 
       try {
-        console.log("🔥 NEW FANATICAL:", slug, `(${bundleKey})`);
-
         const embed = new EmbedBuilder()
           .setTitle(`🔥 ${bundle.name}`)
           .setURL(url)
@@ -480,14 +460,13 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
         sent++;
 
-        console.log("✔ Wysłano:", slug);
       } catch (err) {
-        console.log("Fanatical item error:", err.message);
+        failed++;
       }
     }
 
     console.log(
-      `✅ Fanatical: checked=${checked} skipped=${skipped} duplicates=${duplicates} recurring=${recurring} sent=${sent}`
+      `Fanatical: found=${checked} eligible=${candidates.length} known_or_duplicate=${duplicates} skipped=${skipped} sent=${sent} failed=${failed}`
     );
   } catch (err) {
     if (err.name === "CanceledError" || err.code === "ERR_CANCELED") {
