@@ -157,21 +157,41 @@ function normalizeBundleUrl(rawUrl) {
 function extractBundleUrls($, baseUrl) {
   const urls = new Set();
 
+  const addUrl = raw => {
+    if (!raw) return;
+    try {
+      const normalized = normalizeBundleDetailUrl(raw, baseUrl);
+      if (normalized && normalized !== `${BUNDLE_BASE_URL}/bundles`) urls.add(normalized);
+    } catch {
+      // Ignore malformed or unrelated URLs.
+    }
+  };
+
   $("a[href]").each((_, element) => {
     const raw = $(element).attr("href");
     if (!raw) return;
 
-    const cardText = $(element).closest(".product-card").text().replace(/\s+/g, " ");
-    if (/ENDED\s*\d{1,2}\s+[A-Z]{3}\s+\d{4}\b/i.test(cardText)) return;
+    // GMG has changed the card class between listing releases. Check nearby
+    // card-like parents instead of relying on one class name.
+    const cardText = $(element).parents().addBack().toArray()
+      .map(parent => $(parent).text().replace(/\s+/g, " ").trim())
+      .filter(text => text.length > 0 && text.length < 1800 && /\b(?:ENDS|ENDED)\b/i.test(text))
+      .sort((a, b) => a.length - b.length)[0] || "";
+    if (/\bENDED\s*\d{1,2}\s+[A-Z]{3}\s+\d{4}\b/i.test(cardText)) return;
 
-    try {
-      const parsed = new URL(raw, baseUrl);
-      const normalized = normalizeBundleDetailUrl(parsed.toString(), baseUrl);
-      if (normalized && normalized !== `${BUNDLE_BASE_URL}/bundles`) urls.add(normalized);
-    } catch {
-      // Ignore malformed/unrelated links.
-    }
+    addUrl(raw);
   });
+
+  // Some listing versions render bundle cards from embedded JSON, where the
+  // target URL is not exposed as an anchor in the initial document. Read only
+  // GMG bundle-shaped URLs from the page source and pass them through the same
+  // host/path validation as ordinary links.
+  const source = $.html().replace(/\\\//g, "/").replace(/\\u002[fF]/g, "/");
+  const urlPattern = /(?:https?:)?\/\/(?:[a-z0-9-]+\.)*greenmangaming(?:bundles)?\.com(?:\/[a-z]{2}(?:-[a-z]{2})?)?\/bundles\/[a-z0-9][a-z0-9-]*/gi;
+  for (const match of source.matchAll(urlPattern)) addUrl(match[0].startsWith("//") ? `https:${match[0]}` : match[0]);
+
+  const relativePattern = /(?:["'])(\/(?:[a-z]{2}(?:-[a-z]{2})?\/)?bundles\/[a-z0-9][a-z0-9-]*)(?:["'])/gi;
+  for (const match of source.matchAll(relativePattern)) addUrl(match[1]);
 
   return [...urls];
 }

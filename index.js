@@ -35,9 +35,6 @@ const STORE_TIMEOUT = Number(process.env.STORE_TIMEOUT_MS || 90 * 1000);
 const SCAN_WORKER_MAX_RUNTIME_MS = Number(
   process.env.SCAN_WORKER_MAX_RUNTIME_MS || 6 * 60 * 1000
 );
-const AMAZON_INTERVAL_MS = Number(
-  process.env.AMAZON_INTERVAL_MS || 6 * 60 * 60 * 1000
-);
 
 // Post-scan flush:
 // POST_SCAN_GC_RUNS=5          - how many forced GC passes after each full scan
@@ -179,13 +176,12 @@ const STORE_STATE_KEYS = {
   Humble: ["humbleBundles", "humbleBundleHistory"],
   Steam: ["steamGames"],
   Fanatical: ["fanaticalBundles"],
+  "Fanatical Free": ["fanaticalFreeGames"],
   IndieGala: ["indiegalaBundles"],
   Digiphile: ["digiphileCollections"],
-  Deals0: ["deals0"],
   EpicDeals: ["epicDeals"],
   FreeDeals: ["freeDeals"],
   GOG: ["gogGames"],
-  Amazon: ["amazon"],
   "Twitch Badges": ["twitchDropRewardStates"],
   "Kick Badges": ["kickDropRewardStates"],
   GMG: ["gmgBundles"]
@@ -599,6 +595,7 @@ function ensureDataShape() {
     humbleBundleSitemapLastmod: {},
     humbleChoice: null,
     fanaticalBundles: [],
+    fanaticalFreeGames: [],
     gmgBundles: [],
     indiegalaBundles: [],
     digiphileCollections: [],
@@ -607,8 +604,6 @@ function ensureDataShape() {
     freeDeals: [],
     gogGames: [],
     steamGames: [],
-    amazon: [],
-    deals0: [],
     kickDropIgnoredRewards: DEFAULT_KICK_DROP_IGNORED_REWARDS,
     kickDropRewardTypeOverrides: DEFAULT_KICK_DROP_REWARD_TYPE_OVERRIDES,
     kickDropRenewalBaselines: DEFAULT_KICK_DROP_RENEWAL_BASELINES,
@@ -631,9 +626,9 @@ function ensureDataShape() {
     try {
       const bundledState = JSON.parse(fs.readFileSync(bundledStatePath, "utf8"));
       const arrayKeys = [
-        "humbleBundles", "fanaticalBundles", "gmgBundles", "indiegalaBundles",
+        "humbleBundles", "fanaticalBundles", "fanaticalFreeGames", "gmgBundles", "indiegalaBundles",
         "digiphileCollections", "epicGames", "epicDeals", "freeDeals", "gogGames",
-        "steamGames", "amazon", "deals0", "digiphileEndedCollections",
+        "steamGames", "digiphileEndedCollections",
         "digiphileInvalidCollections", "twitchDropRewardIds", "twitchDropImportedRewards",
         "kickDropIgnoredRewards", "kickDropRewardTypeOverrides", "kickDropRenewalBaselines",
         "fanaticalAnnouncementRepairSlugs"
@@ -928,6 +923,10 @@ const STORES = [
     modulePath: "./stores/fanatical"
   },
   {
+    name: "Fanatical Free",
+    modulePath: "./stores/fanaticalFree"
+  },
+  {
     name: "IndieGala",
     modulePath: "./stores/indiegala"
   },
@@ -940,21 +939,12 @@ const STORES = [
     modulePath: "./stores/gmg"
   },
   {
-    name: "Deals0",
-    modulePath: "./stores/deals0"
-  },
-  {
     name: "FreeDeals",
     modulePath: "./stores/freeDeals"
   },
   {
     name: "GOG",
     modulePath: "./stores/gog"
-  },
-  {
-    name: "Amazon",
-    modulePath: "./stores/amazon",
-    minIntervalMs: AMAZON_INTERVAL_MS
   },
   {
     // Steam is a slower HTML-based check; keep bundle and giveaway sources

@@ -343,30 +343,15 @@ async function sendReward(channel, reward, phase) {
   });
 }
 
-async function sendRenewalNotice(channel, reward, previousEnd) {
+async function sendRenewalNotice(channel, reward) {
   const isEmote = reward.type === "EMOTE";
   const kind = isEmote ? "EMOTKA" : "BADGE";
-  const notice = new EmbedBuilder()
-    .setColor(0xf0a52b)
-    .setTitle(`🔁 ${reward.name}`)
-    .setURL(reward.categoryUrl || reward.campaignUrl)
-    .setDescription([
-      `**Kampania:** ${reward.campaignName}`,
-      `**Kategoria:** ${reward.categoryUrl ? `[${reward.gameName}](${reward.categoryUrl})` : reward.gameName}`,
-      `Termin zdobycia ${isEmote ? "emotki" : "badge'a"} został przedłużony.`,
-      `**Poprzednio do:** ${formatDate(previousEnd)}`,
-      `**Nowy termin:** ${formatDate(reward.campaignEnd)}`
-    ].join("\n"))
-    .setFooter({ text: `Kick ${isEmote ? "Emotka" : "Badge"} · przedłużenie` })
-    .setTimestamp();
-  if (reward.imageUrl) notice.setThumbnail(reward.imageUrl);
   const nonce = crypto.createHash("sha256")
     .update(`kick-renewal:${reward.key}:${reward.campaignEnd}`)
     .digest("hex")
     .slice(0, 25);
   return channel.send({
-    content: `🔁 **${kind} KICK PRZEDŁUŻON${isEmote ? "A" : "Y"}**`,
-    embeds: [notice],
+    content: `🔁 **${kind} KICK PRZEDŁUŻON${isEmote ? "A" : "Y"}**\n[${isEmote ? "🎭" : "🎖️"} ${reward.name}](${reward.categoryUrl || reward.campaignUrl})`,
     nonce,
     enforceNonce: true,
     allowedMentions: { parse: [] }
@@ -389,7 +374,7 @@ async function notifyRewardRenewal(channel, state, reward, previousEnd, saveData
     return false;
   }
   try {
-    await sendRenewalNotice(channel, reward, new Date(previousEndMs).toISOString());
+    await sendRenewalNotice(channel, reward);
     state.lastRenewalNotifiedEndAt = reward.campaignEnd;
     state.renewalBaselineEndAt = reward.campaignEnd;
     state.lastRenewalNotifiedAt = new Date().toISOString();

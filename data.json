@@ -340,8 +340,12 @@
     "build-your-own-quest-and-conquer-bundle:unknown-start:2027-01-05T08:00:00Z",
     "build-your-own-collect-and-organize-bundle:unknown-start:2027-01-11T08:00:00Z"
   ],
+  "fanaticalFreeGames": [
+    "3843"
+  ],
   "gmgBundles": [
-    "https://www.greenmangamingbundles.com/bundles/mountains-of-mad-deals-bundle"
+    "https://www.greenmangamingbundles.com/bundles/mountains-of-mad-deals-bundle",
+    "https://www.greenmangamingbundles.com/bundles/dodge-n-roll-soulslike-bundle"
   ],
   "indiegalaBundles": [
     "https://www.indiegala.com/bundle/wicked-stardust-bundle",
@@ -412,24 +416,8 @@
   ],
   "gogGames": [],
   "steamGames": [],
-  "amazon": [],
-  "deals0": [
-    "3340",
-    "3331",
-    "3328",
-    "3322",
-    "3324",
-    "3316",
-    "3313",
-    "3301",
-    "3716",
-    "3346",
-    "3836"
-  ],
   "runtime": {
-    "lastStoreRunAt": {
-      "Amazon": 1795010866762
-    }
+    "lastStoreRunAt": {}
   },
   "digiphileEndedCollections": [
     "https://www.digiphile.co/collections/vr-games-showcase-the-new-essentials",
@@ -5013,6 +5001,10 @@
     "https://www.greenmangamingbundles.com/bundles/mountains-of-mad-deals-bundle": {
       "endAt": "2026-12-22T18:00:00.000Z",
       "updatedAt": "2026-12-01T14:10:23.575Z"
+    },
+    "https://www.greenmangamingbundles.com/bundles/dodge-n-roll-soulslike-bundle": {
+      "endAt": "2027-01-05T18:36:46.000Z",
+      "updatedAt": "2026-12-15T13:11:41.180Z"
     }
   },
   "gmgBundleRenewalCursor": 0,
