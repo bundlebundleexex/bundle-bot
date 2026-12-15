@@ -582,6 +582,101 @@ function ensureDataShape() {
     }
   }
 
+  // Railway's /data volume survives deploys and can be behind the checked-in
+  // state file. Merge the bundled snapshot additively so a deploy never
+  // forgets Discord posts already recorded in data.json.
+  const bundledStatePath = path.join(__dirname, "data.json");
+  if (path.resolve(DATA_PATH) !== path.resolve(bundledStatePath)) {
+    try {
+      const bundledState = JSON.parse(fs.readFileSync(bundledStatePath, "utf8"));
+      const arrayKeys = [
+        "humbleBundles", "fanaticalBundles", "gmgBundles", "indiegalaBundles",
+        "digiphileCollections", "epicGames", "epicDeals", "freeDeals", "gogGames",
+        "steamGames", "amazon", "deals0", "digiphileEndedCollections",
+        "digiphileInvalidCollections", "twitchDropRewardIds", "twitchDropImportedRewards",
+        "kickDropIgnoredRewards", "kickDropRewardTypeOverrides", "kickDropRenewalBaselines",
+        "fanaticalAnnouncementRepairSlugs"
+      ];
+      const itemKey = item => {
+        if (item === null || item === undefined) return String(item);
+        if (typeof item !== "object") return String(item);
+        return String(item.fingerprint || item.key || item.url ||
+          (item.campaignId && item.name ? `${item.campaignId}:${item.name}` : JSON.stringify(item)));
+      };
+
+      for (const key of arrayKeys) {
+        if (!Array.isArray(bundledState[key])) continue;
+        if (!Array.isArray(savedData[key])) savedData[key] = [];
+        const present = new Set(savedData[key].map(itemKey));
+        for (const item of bundledState[key]) {
+          const identity = itemKey(item);
+          if (present.has(identity)) continue;
+          savedData[key].push(item);
+          present.add(identity);
+          changed = true;
+        }
+      }
+
+      const mapKeys = [
+        "twitchDropRewardStates", "kickDropRewardStates", "twitchDropCampaignVersions",
+        "indiegalaBundleExpiries", "digiphileCollectionExpiries", "gmgBundleExpiries",
+        "twitchRewardCampaignCache", "humbleBundleSitemapLastmod"
+      ];
+      for (const key of mapKeys) {
+        if (!bundledState[key] || typeof bundledState[key] !== "object") continue;
+        if (!savedData[key] || typeof savedData[key] !== "object") savedData[key] = {};
+        for (const [id, seedValue] of Object.entries(bundledState[key])) {
+          const current = savedData[key][id];
+          if (current === undefined) {
+            savedData[key][id] = seedValue;
+            changed = true;
+            continue;
+          }
+          if ((key === "twitchDropRewardStates" || key === "kickDropRewardStates") && current && seedValue) {
+            const ids = [...new Set([
+              ...(Array.isArray(current.messageIds) ? current.messageIds : []),
+              ...(Array.isArray(seedValue.messageIds) ? seedValue.messageIds : []),
+              current.messageId,
+              seedValue.messageId
+            ].filter(Boolean))];
+            const oldestId = ids.reduce((oldest, candidate) =>
+              !oldest || BigInt(candidate) < BigInt(oldest) ? candidate : oldest, null);
+            if (ids.length && (JSON.stringify(current.messageIds || []) !== JSON.stringify(ids) || current.messageId !== oldestId)) {
+              current.messageIds = ids;
+              current.messageId = oldestId;
+              changed = true;
+            }
+          }
+          if (["indiegalaBundleExpiries", "digiphileCollectionExpiries", "gmgBundleExpiries"].includes(key)) {
+            const seedEnd = Date.parse(seedValue?.endAt || "");
+            const currentEnd = Date.parse(current?.endAt || "");
+            if (Number.isFinite(seedEnd) && (!Number.isFinite(currentEnd) || seedEnd > currentEnd)) {
+              savedData[key][id] = { ...current, ...seedValue };
+              changed = true;
+            }
+          }
+        }
+      }
+
+      if (Array.isArray(bundledState.humbleBundleHistory)) {
+        if (!Array.isArray(savedData.humbleBundleHistory)) savedData.humbleBundleHistory = [];
+        for (const seedRecord of bundledState.humbleBundleHistory) {
+          const current = savedData.humbleBundleHistory.find(item => item?.url === seedRecord.url);
+          if (!current) {
+            savedData.humbleBundleHistory.push(seedRecord);
+            changed = true;
+          } else if (seedRecord.expiresAt &&
+            (!current.expiresAt || Date.parse(seedRecord.expiresAt) > Date.parse(current.expiresAt))) {
+            current.expiresAt = seedRecord.expiresAt;
+            changed = true;
+          }
+        }
+      }
+    } catch (error) {
+      console.log("Bundled data.json state merge skipped:", error.message);
+    }
+  }
+
   if (!Array.isArray(savedData.kickDropIgnoredRewards)) {
     savedData.kickDropIgnoredRewards = [];
     changed = true;

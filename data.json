@@ -222,15 +222,15 @@
       "title": "Humble 15th Anniversary - Survival of the Fittest",
       "url": "https://www.humblebundle.com/games/survival-fittest",
       "firstSeenAt": "2026-11-17T14:50:24.401Z",
-      "lastSeenAt": "2026-11-17T14:50:24.401Z",
-      "expiresAt": "2026-12-08T05:00:00.000Z"
+      "lastSeenAt": "2026-12-08T23:14:53.206Z",
+      "expiresAt": "2026-12-15T05:00:00.000Z"
     },
     {
       "title": "Better With Friends: Co-Op Buddy Packs",
       "url": "https://www.humblebundle.com/games/better-with-friends-co-op-buddy-packs",
       "firstSeenAt": "2026-11-18T20:20:42.752Z",
-      "lastSeenAt": "2026-11-18T20:20:42.752Z",
-      "expiresAt": "2026-12-10T05:00:00.000Z"
+      "lastSeenAt": "2026-12-08T23:14:53.207Z",
+      "expiresAt": "2026-12-17T05:00:00.000Z"
     },
     {
       "title": "Holiday Encore 2026: Arc System Works: Evo Collection",
@@ -257,8 +257,8 @@
       "title": "Deck the Halls with Deckbuilders",
       "url": "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders",
       "firstSeenAt": "2026-11-30T13:34:40.721Z",
-      "lastSeenAt": "2026-11-30T13:34:40.721Z",
-      "expiresAt": "2026-12-12T05:00:00.000Z"
+      "lastSeenAt": "2026-12-08T23:14:53.207Z",
+      "expiresAt": "2026-12-19T05:00:00.000Z"
     },
     {
       "title": "Covert Operations: Stealth Bundle",
@@ -465,7 +465,16 @@
     "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0:global-badge:global-be7d62469bb39278bf0a:global-be7d62469bb39278bf0a",
     "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0:global-badge:global-30aaf2f7c72a0481daec:global-30aaf2f7c72a0481daec",
     "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0:global-badge:global-976559407180f309160f:global-976559407180f309160f",
-    "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0:global-badge:global-bb1d33b919112811bf32:global-bb1d33b919112811bf32"
+    "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0:global-badge:global-bb1d33b919112811bf32:global-bb1d33b919112811bf32",
+    "6486fb39-c89d-48bb-9523-61b45b0edc8a:global-badge:global-e6e6a5f15c93a3621251:global-e6e6a5f15c93a3621251",
+    "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-0e3715f48a2c55a6b918:global-0e3715f48a2c55a6b918",
+    "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-804152216532c7587657:global-804152216532c7587657",
+    "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-ec933daa6203ad868365:global-ec933daa6203ad868365",
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-9fec82f2ae8e9134c2fb:global-9fec82f2ae8e9134c2fb",
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-4088a7dd7d9582213d03:global-4088a7dd7d9582213d03",
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-9a7672a576bba0c1557b:global-9a7672a576bba0c1557b",
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-68f58c4fb7e8c73c9c50:global-68f58c4fb7e8c73c9c50",
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-863bf2764a28094ff248:global-863bf2764a28094ff248"
   ],
   "twitchDropImportedRewards": [
     {
@@ -2996,6 +3005,593 @@
       ],
       "previewMessageIds": [],
       "messageFormatVersion": 9
+    },
+    "6486fb39-c89d-48bb-9523-61b45b0edc8a:global-badge:global-e6e6a5f15c93a3621251:global-e6e6a5f15c93a3621251": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-01-01T06:00:00.000Z",
+      "reward": {
+        "key": "6486fb39-c89d-48bb-9523-61b45b0edc8a:global-badge:global-e6e6a5f15c93a3621251:global-e6e6a5f15c93a3621251",
+        "type": "BADGE",
+        "name": "Piplup",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/6e915083-f23b-4cd3-ab99-516e47b7229a/3",
+        "minutes": 20,
+        "subs": 0,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": null,
+        "evolutionInfo": null,
+        "pokemonInfo": null,
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "6486fb39-c89d-48bb-9523-61b45b0edc8a",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-01-01T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=6486fb39-c89d-48bb-9523-61b45b0edc8a",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659178622550150",
+      "messageIds": [
+        "1580659178622550150"
+      ],
+      "messageFormatVersion": 9
+    },
+    "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-0e3715f48a2c55a6b918:global-0e3715f48a2c55a6b918": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-01-31T06:00:00.000Z",
+      "reward": {
+        "key": "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-0e3715f48a2c55a6b918:global-0e3715f48a2c55a6b918",
+        "type": "BADGE",
+        "name": "Munchlax",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/4163706b-00b8-44ac-8421-e398a5f66f2a/3",
+        "minutes": 20,
+        "subs": 1,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": null,
+        "evolutionInfo": null,
+        "pokemonInfo": {
+          "paidBase": true,
+          "pool": [
+            "Psyduck",
+            "Slowpoke",
+            "Munchlax"
+          ],
+          "ball": "Poké Ball",
+          "maxRewards": 3,
+          "watchMinutes": 20,
+          "watchDays": 3
+        },
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "5d5b49b2-0522-4e40-910a-787248c32b5d",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-01-31T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=5d5b49b2-0522-4e40-910a-787248c32b5d",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659185748676840",
+      "messageIds": [
+        "1580659185748676840"
+      ],
+      "messageFormatVersion": 9
+    },
+    "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-804152216532c7587657:global-804152216532c7587657": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-01-31T06:00:00.000Z",
+      "reward": {
+        "key": "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-804152216532c7587657:global-804152216532c7587657",
+        "type": "BADGE",
+        "name": "Psyduck",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/062343f5-b042-4347-b4e0-c488050eeecd/3",
+        "minutes": 20,
+        "subs": 1,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": null,
+        "evolutionInfo": null,
+        "pokemonInfo": {
+          "paidBase": true,
+          "pool": [
+            "Psyduck",
+            "Slowpoke",
+            "Munchlax"
+          ],
+          "ball": "Poké Ball",
+          "maxRewards": 3,
+          "watchMinutes": 20,
+          "watchDays": 3
+        },
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "5d5b49b2-0522-4e40-910a-787248c32b5d",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-01-31T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=5d5b49b2-0522-4e40-910a-787248c32b5d",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659191499194591",
+      "messageIds": [
+        "1580659191499194591"
+      ],
+      "messageFormatVersion": 9
+    },
+    "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-ec933daa6203ad868365:global-ec933daa6203ad868365": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-01-31T06:00:00.000Z",
+      "reward": {
+        "key": "5d5b49b2-0522-4e40-910a-787248c32b5d:global-badge:global-ec933daa6203ad868365:global-ec933daa6203ad868365",
+        "type": "BADGE",
+        "name": "Slowpoke",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/5290dd39-b20b-466f-8bbf-3c5bf5f9e362/3",
+        "minutes": 20,
+        "subs": 1,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": null,
+        "evolutionInfo": null,
+        "pokemonInfo": {
+          "paidBase": true,
+          "pool": [
+            "Psyduck",
+            "Slowpoke",
+            "Munchlax"
+          ],
+          "ball": "Poké Ball",
+          "maxRewards": 3,
+          "watchMinutes": 20,
+          "watchDays": 3
+        },
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "5d5b49b2-0522-4e40-910a-787248c32b5d",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-01-31T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=5d5b49b2-0522-4e40-910a-787248c32b5d",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659195684978701",
+      "messageIds": [
+        "1580659195684978701"
+      ],
+      "messageFormatVersion": 9
+    },
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-9fec82f2ae8e9134c2fb:global-9fec82f2ae8e9134c2fb": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-03-02T06:00:00.000Z",
+      "reward": {
+        "key": "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-9fec82f2ae8e9134c2fb:global-9fec82f2ae8e9134c2fb",
+        "type": "BADGE",
+        "name": "Prinplup",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/0624b98c-a99c-41fa-8335-0d91e73ad104/3",
+        "minutes": 20,
+        "subs": 0,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": "Piplup",
+        "evolutionInfo": {
+          "parent": "Piplup",
+          "rootBadge": "Piplup",
+          "basePaid": false,
+          "basePool": [
+            "Bulbasaur",
+            "Squirtle",
+            "Charmander"
+          ],
+          "baseBall": "Great Ball",
+          "baseEndAt": "2027-01-01T06:00:00.000Z",
+          "baseEnded": false,
+          "claimUntil": null,
+          "progressRequired": false,
+          "categories": [
+            "Pokémon FireRed/LeafGreen",
+            "Pokémon Pokopia",
+            "Pokémon UNITE",
+            "Pokémon Champions",
+            "Pokémon GO",
+            "Pokémon Legends: Z-A",
+            "Pokémon Scarlet/Violet",
+            "Pokémon Trading Card Game Pocket",
+            "Pokémon Trading Card Game",
+            "Pokémon Trading Card Game Live",
+            "Just Chatting",
+            "DJs",
+            "Art",
+            "Special Events",
+            "Sports",
+            "Music",
+            "Talk Shows & Podcasts",
+            "Animals, Aquariums, and Zoos",
+            "Co-working & Studying",
+            "Makers & Crafting"
+          ],
+          "generic": false
+        },
+        "pokemonInfo": null,
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-03-02T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659201443635281",
+      "messageIds": [
+        "1580659201443635281"
+      ],
+      "messageFormatVersion": 9
+    },
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-4088a7dd7d9582213d03:global-4088a7dd7d9582213d03": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-03-02T06:00:00.000Z",
+      "reward": {
+        "key": "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-4088a7dd7d9582213d03:global-4088a7dd7d9582213d03",
+        "type": "BADGE",
+        "name": "Empoleon",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/fd111d6c-715a-4b52-8d83-28a438a7d3d1/3",
+        "minutes": 20,
+        "subs": 0,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": "Prinplup",
+        "evolutionInfo": {
+          "parent": "Prinplup",
+          "rootBadge": "Piplup",
+          "basePaid": false,
+          "basePool": [
+            "Bulbasaur",
+            "Squirtle",
+            "Charmander"
+          ],
+          "baseBall": "Great Ball",
+          "baseEndAt": "2027-01-01T06:00:00.000Z",
+          "baseEnded": false,
+          "claimUntil": null,
+          "progressRequired": false,
+          "categories": [
+            "Pokémon FireRed/LeafGreen",
+            "Pokémon Pokopia",
+            "Pokémon UNITE",
+            "Pokémon Champions",
+            "Pokémon GO",
+            "Pokémon Legends: Z-A",
+            "Pokémon Scarlet/Violet",
+            "Pokémon Trading Card Game Pocket",
+            "Pokémon Trading Card Game",
+            "Pokémon Trading Card Game Live",
+            "Just Chatting",
+            "DJs",
+            "Art",
+            "Special Events",
+            "Sports",
+            "Music",
+            "Talk Shows & Podcasts",
+            "Animals, Aquariums, and Zoos",
+            "Co-working & Studying",
+            "Makers & Crafting"
+          ],
+          "generic": false
+        },
+        "pokemonInfo": null,
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-03-02T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659208498581575",
+      "messageIds": [
+        "1580659208498581575"
+      ],
+      "messageFormatVersion": 9
+    },
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-9a7672a576bba0c1557b:global-9a7672a576bba0c1557b": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-03-02T06:00:00.000Z",
+      "reward": {
+        "key": "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-9a7672a576bba0c1557b:global-9a7672a576bba0c1557b",
+        "type": "BADGE",
+        "name": "Golduck",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/31e58b42-5431-4244-bc64-a0b0669576d3/3",
+        "minutes": 20,
+        "subs": 0,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": "Psyduck",
+        "evolutionInfo": {
+          "parent": "Psyduck",
+          "rootBadge": "Psyduck",
+          "basePaid": true,
+          "basePool": [
+            "Psyduck",
+            "Slowpoke",
+            "Munchlax"
+          ],
+          "baseBall": "Poké Ball",
+          "baseEndAt": "2027-01-31T06:00:00.000Z",
+          "baseEnded": false,
+          "claimUntil": null,
+          "progressRequired": false,
+          "categories": [
+            "Pokémon FireRed/LeafGreen",
+            "Pokémon Pokopia",
+            "Pokémon UNITE",
+            "Pokémon Champions",
+            "Pokémon GO",
+            "Pokémon Legends: Z-A",
+            "Pokémon Scarlet/Violet",
+            "Pokémon Trading Card Game Pocket",
+            "Pokémon Trading Card Game",
+            "Pokémon Trading Card Game Live",
+            "Just Chatting",
+            "DJs",
+            "Art",
+            "Special Events",
+            "Sports",
+            "Music",
+            "Talk Shows & Podcasts",
+            "Animals, Aquariums, and Zoos",
+            "Co-working & Studying",
+            "Makers & Crafting"
+          ],
+          "generic": false
+        },
+        "pokemonInfo": null,
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-03-02T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659212785160413",
+      "messageIds": [
+        "1580659212785160413"
+      ],
+      "messageFormatVersion": 9
+    },
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-68f58c4fb7e8c73c9c50:global-68f58c4fb7e8c73c9c50": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-03-02T06:00:00.000Z",
+      "reward": {
+        "key": "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-68f58c4fb7e8c73c9c50:global-68f58c4fb7e8c73c9c50",
+        "type": "BADGE",
+        "name": "Slowbro",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/8fbead8b-3535-47b3-a938-8e49eb738a12/3",
+        "minutes": 20,
+        "subs": 0,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": "Slowpoke",
+        "evolutionInfo": {
+          "parent": "Slowpoke",
+          "rootBadge": "Slowpoke",
+          "basePaid": true,
+          "basePool": [
+            "Psyduck",
+            "Slowpoke",
+            "Munchlax"
+          ],
+          "baseBall": "Poké Ball",
+          "baseEndAt": "2027-01-31T06:00:00.000Z",
+          "baseEnded": false,
+          "claimUntil": null,
+          "progressRequired": false,
+          "categories": [
+            "Pokémon FireRed/LeafGreen",
+            "Pokémon Pokopia",
+            "Pokémon UNITE",
+            "Pokémon Champions",
+            "Pokémon GO",
+            "Pokémon Legends: Z-A",
+            "Pokémon Scarlet/Violet",
+            "Pokémon Trading Card Game Pocket",
+            "Pokémon Trading Card Game",
+            "Pokémon Trading Card Game Live",
+            "Just Chatting",
+            "DJs",
+            "Art",
+            "Special Events",
+            "Sports",
+            "Music",
+            "Talk Shows & Podcasts",
+            "Animals, Aquariums, and Zoos",
+            "Co-working & Studying",
+            "Makers & Crafting"
+          ],
+          "generic": false
+        },
+        "pokemonInfo": null,
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-03-02T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659217994617035",
+      "messageIds": [
+        "1580659217994617035"
+      ],
+      "messageFormatVersion": 9
+    },
+    "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-863bf2764a28094ff248:global-863bf2764a28094ff248": {
+      "status": "started",
+      "startAt": "2026-12-10T18:00:00.000Z",
+      "endAt": "2027-03-02T06:00:00.000Z",
+      "reward": {
+        "key": "668eb1c7-2ad8-4727-83c7-31103733ed55:global-badge:global-863bf2764a28094ff248:global-863bf2764a28094ff248",
+        "type": "BADGE",
+        "name": "Snorlax",
+        "imageUrl": "https://static-cdn.jtvnw.net/badges/v1/482e3561-7121-4392-be67-c49d496ae670/3",
+        "minutes": 20,
+        "subs": 0,
+        "specificDay": null,
+        "randomSubCollectionSize": null,
+        "randomPoolInfo": null,
+        "evolutionFrom": "Munchlax",
+        "evolutionInfo": {
+          "parent": "Munchlax",
+          "rootBadge": "Munchlax",
+          "basePaid": true,
+          "basePool": [
+            "Psyduck",
+            "Slowpoke",
+            "Munchlax"
+          ],
+          "baseBall": "Poké Ball",
+          "baseEndAt": "2027-01-31T06:00:00.000Z",
+          "baseEnded": false,
+          "claimUntil": null,
+          "progressRequired": false,
+          "categories": [
+            "Pokémon FireRed/LeafGreen",
+            "Pokémon Pokopia",
+            "Pokémon UNITE",
+            "Pokémon Champions",
+            "Pokémon GO",
+            "Pokémon Legends: Z-A",
+            "Pokémon Scarlet/Violet",
+            "Pokémon Trading Card Game Pocket",
+            "Pokémon Trading Card Game",
+            "Pokémon Trading Card Game Live",
+            "Just Chatting",
+            "DJs",
+            "Art",
+            "Special Events",
+            "Sports",
+            "Music",
+            "Talk Shows & Podcasts",
+            "Animals, Aquariums, and Zoos",
+            "Co-working & Studying",
+            "Makers & Crafting"
+          ],
+          "generic": false
+        },
+        "pokemonInfo": null,
+        "noRolePing": true,
+        "collectionInfo": null,
+        "dropName": "Pokémon Holiday Collection",
+        "campaignName": "Pokémon Holiday Collection",
+        "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "campaignStart": "2026-12-10T18:00:00.000Z",
+        "campaignEnd": "2027-03-02T06:00:00.000Z",
+        "campaignUrl": "https://dashboard.twitch.tv/viewer-rewards/drops?id=668eb1c7-2ad8-4727-83c7-31103733ed55",
+        "gameName": "Pokémon FireRed/LeafGreen",
+        "gameSlug": "pokemon-firered-leafgreen",
+        "channels": [],
+        "isGlobalTwitchEmote": false,
+        "repeat": {
+          "everyHours": 24,
+          "times": 3
+        },
+        "description": ""
+      },
+      "messageId": "1580659223384170569",
+      "messageIds": [
+        "1580659223384170569"
+      ],
+      "messageFormatVersion": 9
     }
   },
   "twitchDropCampaignVersions": {
@@ -4367,6 +4963,9 @@
     },
     "https://www.digiphile.co/collections/orcatober-aquatic-horrors": {
       "endAt": "2026-10-30T15:00:00.000Z"
+    },
+    "https://www.digiphile.co/thankmas": {
+      "endAt": "2026-12-12T07:00:00.000Z"
     }
   },
   "digiphileRenewalCursor": 0,

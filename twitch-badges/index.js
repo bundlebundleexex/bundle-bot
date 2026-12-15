@@ -11,7 +11,8 @@ const REWARD_SOURCE_CACHE_MS = 5 * 60 * 1000 + 15 * 1000;
 const CHANNEL_ID = "1545521319284838602";
 const FREE_ROLE_ID = process.env.TWITCH_BADGE_FREE_ROLE_ID?.trim() || "1545400230504046602";
 const PAID_ROLE_ID = process.env.TWITCH_BADGE_PAID_ROLE_ID?.trim() || "1545511812148236378";
-const REWARD_MESSAGE_FORMAT_VERSION = 9;
+const REWARD_MESSAGE_FORMAT_VERSION = 10;
+const RENEWAL_MIN_EXTENSION_MS = 20 * 60 * 60 * 1000;
 const PAGE_SIZE = 500;
 const DETAIL_CONCURRENCY = 10;
 const GAME_ITEM_TYPES = new Set(["DIRECT_ENTITLEMENT", "IN_GAME_ITEM", "GAME_ITEM", "SKIN", "LOOT"]);
@@ -27,21 +28,32 @@ const POKEMON_EVOLUTION_PARENTS = new Map([
   ["ivysaur", "Bulbasaur"], ["venusaur", "Ivysaur"],
   ["wartortle", "Squirtle"], ["blastoise", "Wartortle"],
   ["charmeleon", "Charmander"], ["charizard", "Charmeleon"],
-  ["haunter", "Gastly"], ["gengar", "Haunter"]
+  ["haunter", "Gastly"], ["gengar", "Haunter"],
+  ["prinplup", "Piplup"], ["empoleon", "Prinplup"],
+  ["golduck", "Psyduck"], ["slowbro", "Slowpoke"], ["snorlax", "Munchlax"]
 ]);
 const POKEMON_EVOLUTION_ROOTS = new Map([
   ["pikachu", "Pichu"],
   ["ivysaur", "Bulbasaur"], ["venusaur", "Bulbasaur"],
   ["wartortle", "Squirtle"], ["blastoise", "Squirtle"],
   ["charmeleon", "Charmander"], ["charizard", "Charmander"],
-  ["haunter", "Gastly"], ["gengar", "Gastly"]
+  ["haunter", "Gastly"], ["gengar", "Gastly"],
+  ["prinplup", "Piplup"], ["empoleon", "Piplup"],
+  ["golduck", "Psyduck"], ["slowbro", "Slowpoke"], ["snorlax", "Munchlax"]
 ]);
 const POKEMON_BASE_FALLBACKS = new Map([
   ["pichu", { paid: false, endAt: "2026-11-02T08:59:59+01:00" }],
+  ["piplup", { paid: false, endAt: "2027-01-01T07:59:59+01:00" }],
   ["bulbasaur", { paid: true, endAt: "2026-10-02T08:59:59+02:00" }],
   ["charmander", { paid: true, endAt: "2026-10-02T08:59:59+02:00" }],
   ["squirtle", { paid: true, endAt: "2026-10-02T08:59:59+02:00" }],
-  ["gastly", { paid: true, endAt: "2026-10-25T08:59:59+02:00", claimUntil: "23 lis 2026", progressRequired: true }]
+  ["gastly", { paid: true, endAt: "2026-10-25T08:59:59+02:00", claimUntil: "23 lis 2026", progressRequired: true }],
+  ["psyduck", { paid: true }], ["slowpoke", { paid: true }], ["munchlax", { paid: true }]
+]);
+const POKEMON_PAID_STARTER_BADGES = ["Bulbasaur", "Squirtle", "Charmander"];
+const POKEMON_WINTER_PAID_BADGES = ["Psyduck", "Slowpoke", "Munchlax"];
+const POKEMON_WINTER_BADGE_TITLES = new Set([
+  "piplup", "prinplup", "empoleon", "psyduck", "golduck", "slowpoke", "slowbro", "munchlax", "snorlax"
 ]);
 const POKEMON_EVOLUTION_CATEGORIES = [
   "Pokémon FireRed/LeafGreen", "Pokémon Pokopia", "Pokémon UNITE", "Pokémon Champions",
@@ -59,6 +71,25 @@ function slugifyGameCategory(value) {
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+}
+
+function normalizePokemonBadgeTitle(value) {
+  return String(value || "").trim().toLowerCase()
+    .replace(/^pokémon\s+/i, "")
+    .replace(/\s+(?:(?:chat\s+)?badge)$/i, "");
+}
+
+function extractEvolutionParent(description) {
+  const text = String(description || "");
+  const patterns = [
+    /evolv\w*\s+(?:the\s+|your\s+)?([\p{L}\p{N}][\p{L}\p{N} .'’_-]{0,55}?)\s+(?:chat\s+)?badge\b/iu,
+    /(?:evolves?\s+from|evolved\s+from)\s+(?:the\s+)?([\p{L}\p{N}][\p{L}\p{N} .'’_-]{0,55}?)(?:\s+badge)?(?:[.,;]|$)/iu
+  ];
+  for (const pattern of patterns) {
+    const match = text.match(pattern);
+    if (match?.[1]) return match[1].trim().replace(/[.'’_-]+$/, "");
+  }
+  return null;
 }
 
 function formatDate(value) {
@@ -169,8 +200,11 @@ function flattenCampaignBenefits(campaign) {
         subs,
         specificDay: benefit.specific_day || drop.specificDay || null,
         randomSubCollectionSize: benefit.random_sub_collection_size || drop.randomSubCollectionSize || null,
+        randomPoolInfo: benefit.random_pool_info || null,
         evolutionFrom: benefit.evolution_from || null,
         evolutionInfo: benefit.evolution_info || null,
+        pokemonInfo: benefit.pokemon_info || null,
+        noRolePing: Boolean(benefit.no_role_ping),
         collectionInfo: benefit.collection_info || drop.collectionInfo || null,
         dropName: drop.name,
         campaignName: campaign.name,
@@ -301,7 +335,7 @@ function normalizeRewardCampaign(campaign) {
 function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
   const groups = new Map();
   const badgeByTitle = new Map((badges || []).map(badge => [
-    String(badge?.title || badge?.name || "").trim().toLowerCase(), badge
+    normalizePokemonBadgeTitle(badge?.title || badge?.name), badge
   ]).filter(([title]) => title));
   for (const badge of badges || []) {
     const requirement = badge?.requirement;
@@ -348,29 +382,91 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
       ["gold chain", 4], ["diamond chain", 5], ["miami chain", 6]
     ]).get(title.toLowerCase());
     const dayNumber = dayMatch ? Number(dayMatch[1]) : dayByName || null;
-    const isEvolution = /evolv(?:e|ed|ing)/i.test(badgeDescription);
-    const evolutionFrom = isEvolution ? POKEMON_EVOLUTION_PARENTS.get(title.toLowerCase()) || null : null;
-    const evolutionRoot = isEvolution ? POKEMON_EVOLUTION_ROOTS.get(title.toLowerCase()) || null : null;
-    const rootBadge = evolutionRoot ? badgeByTitle.get(evolutionRoot.toLowerCase()) : null;
+    const pokemonTitle = normalizePokemonBadgeTitle(title);
+    const knownPokemonEvolution = POKEMON_EVOLUTION_PARENTS.has(pokemonTitle);
+    const linkedEvolution = badge.evolvesFrom || badge.evolves_from || requirement.evolvesFrom || requirement.evolves_from;
+    const linkedParent = typeof linkedEvolution === "string"
+      ? linkedEvolution
+      : linkedEvolution?.setId
+        ? badgeByTitle.get(normalizePokemonBadgeTitle(linkedEvolution.setId))?.title || linkedEvolution.setId
+        : null;
+    const extractedEvolutionParent =
+      badge.evolutionFrom || badge.evolution_from || requirement.evolutionFrom || requirement.evolution_from || linkedParent ||
+      extractEvolutionParent(badgeDescription);
+    const isEvolution = knownPokemonEvolution || Boolean(extractedEvolutionParent);
+    const evolutionFrom = isEvolution
+      ? POKEMON_EVOLUTION_PARENTS.get(pokemonTitle) || extractedEvolutionParent || null
+      : null;
+    const evolutionRoot = isEvolution ? POKEMON_EVOLUTION_ROOTS.get(pokemonTitle) || null : null;
+    const rootBadge = evolutionRoot ? badgeByTitle.get(normalizePokemonBadgeTitle(evolutionRoot)) : null;
     const rootRequirement = rootBadge?.requirement || {};
     const fallbackRoot = evolutionRoot ? POKEMON_BASE_FALLBACKS.get(evolutionRoot.toLowerCase()) : null;
     const rootEndAt = rootRequirement.endAt || rootRequirement.end_at || fallbackRoot?.endAt || null;
     const rootSubs = Number(rootRequirement.requiredSubs ?? rootRequirement.required_subs ?? (fallbackRoot?.paid ? 1 : 0));
+    const genericParentBadge = evolutionFrom
+      ? badgeByTitle.get(normalizePokemonBadgeTitle(evolutionFrom))
+      : null;
+    const genericParentRequirement = genericParentBadge?.requirement || {};
+    const genericParentEndAt = genericParentRequirement.endAt || genericParentRequirement.end_at || null;
+    const genericParentSubs = Number(genericParentRequirement.requiredSubs ?? genericParentRequirement.required_subs ?? 0);
     const evolutionInfo = isEvolution ? {
       parent: evolutionFrom,
       rootBadge: evolutionRoot,
-      basePaid: rootSubs > 0 || Boolean(fallbackRoot?.paid),
-      baseEndAt: rootEndAt,
-      baseEnded: rootEndAt ? Date.parse(rootEndAt) <= now : null,
+      basePaid: rootSubs > 0 || Boolean(fallbackRoot?.paid) || genericParentSubs > 0,
+      basePool: evolutionRoot?.toLowerCase() === "gastly"
+        ? ["Gastly"]
+        : POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === evolutionRoot?.toLowerCase())
+          ? POKEMON_WINTER_PAID_BADGES
+          : POKEMON_PAID_STARTER_BADGES,
+      baseBall: evolutionRoot?.toLowerCase() === "gastly"
+        ? "Pokémon Night Out Themed Poké Ball"
+        : POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === evolutionRoot?.toLowerCase())
+          ? "Poké Ball"
+          : "Great Ball",
+      baseEndAt: rootEndAt || genericParentEndAt,
+      baseEnded: (rootEndAt || genericParentEndAt) ? Date.parse(rootEndAt || genericParentEndAt) <= now : null,
       claimUntil: fallbackRoot?.claimUntil || null,
       progressRequired: Boolean(fallbackRoot?.progressRequired),
-      categories: POKEMON_EVOLUTION_CATEGORIES
+      categories: knownPokemonEvolution ? POKEMON_EVOLUTION_CATEGORIES : [],
+      generic: !knownPokemonEvolution
+    } : null;
+    // Twitch's campaign feed has occasionally exposed the paid Pokémon base
+    // rewards with zero subscription requirements. The official campaign
+    // mechanics are one free watch-earned base badge (Pichu), paid base
+    // Poké Balls for the other starter lines and Gastly, then free evolutions.
+    const pokemonBaseFallback = POKEMON_BASE_FALLBACKS.get(pokemonTitle);
+    if (pokemonBaseFallback) subs = pokemonBaseFallback.paid ? Math.max(subs, 1) : 0;
+    if (knownPokemonEvolution) subs = 0;
+    const pokemonInfo = pokemonBaseFallback?.paid ? {
+      paidBase: true,
+      pool: pokemonTitle === "gastly" ? ["Gastly"] :
+        POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === pokemonTitle)
+          ? POKEMON_WINTER_PAID_BADGES
+          : POKEMON_PAID_STARTER_BADGES,
+      ball: pokemonTitle === "gastly" ? "Pokémon Night Out Themed Poké Ball" :
+        POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === pokemonTitle)
+          ? "Poké Ball"
+          : "Great Ball",
+      maxRewards: pokemonTitle === "gastly" ? 1 : 3,
+      watchMinutes: requiredMinutes || 20,
+      watchDays: Number(requirement.repeat?.times) || 3
     } : null;
     const collectionSize = Number(requirement.collection?.chestSize || 0);
     const isGtaSixSubCollection = !isCollectionCompletion && gameName.toLowerCase() === "grand theft auto vi" && subs === 3;
     const isRandomSubCollection = (subs > 1 && collectionSize === subs && collectionSize > 1) ||
       isGtaSixSubCollection;
     const randomSubCount = isGtaSixSubCollection ? 3 : collectionSize;
+    const collection = requirement.collection || {};
+    const poolMembers = [collection.members, collection.rewards, collection.badges, collection.items]
+      .find(Array.isArray) || [];
+    const randomPoolNames = poolMembers
+      .map(member => typeof member === "string" ? member : member?.name || member?.title)
+      .filter(Boolean);
+    const randomPoolInfo = isRandomSubCollection ? {
+      size: randomSubCount,
+      names: randomPoolNames,
+      subscriptionCount: randomSubCount
+    } : null;
     const key = campaignId;
     if (!groups.has(key)) {
       groups.set(key, {
@@ -421,8 +517,11 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
         description: badgeDescription,
         specific_day: dayNumber,
         random_sub_collection_size: isRandomSubCollection ? randomSubCount : null,
+        random_pool_info: randomPoolInfo,
         evolution_from: evolutionFrom,
         evolution_info: evolutionInfo,
+        pokemon_info: pokemonInfo,
+        no_role_ping: POKEMON_WINTER_BADGE_TITLES.has(pokemonTitle),
         collection_info: collectionInfo,
         image_url: badge.imageUrl4x || badge.imageUrl2x || badge.imageUrl1x || null
       }],
@@ -519,6 +618,12 @@ function getRewardTypeLabel(type) {
 
 function getAccessDescription(reward) {
   const location = getWhereToWatch(reward);
+  if (reward.pokemonInfo?.paidBase) {
+    const info = reward.pokemonInfo;
+    const pool = info.pool.join(", ");
+    const maximum = info.maxRewards > 1 ? `Do ${info.maxRewards} giftów/subskrypcji pozwala zdobyć cały zestaw bez duplikatów.` : "To jedyny badge z tej kuli.";
+    return `**Dostęp:** Płatny: nowa subskrypcja lub gift daje ${info.ball} z losowym badge’em: ${pool}. Oglądaj ${info.watchMinutes} min dziennie przez ${info.watchDays} dni, aby go odblokować. ${maximum} Suby Prime i odnowienia się nie liczą. ${location}`;
+  }
   if (reward.evolutionFrom && reward.subs === 0) {
     return getPokemonEvolutionAccess(reward);
   }
@@ -578,7 +683,6 @@ function getAllowedChannelNames(reward) {
 function getPokemonEvolutionAccess(reward) {
   const info = reward.evolutionInfo || {};
   const rootName = info.rootBadge || reward.evolutionFrom;
-  const baseKind = info.basePaid ? "Płatny" : "Darmowy";
   let baseStatus = "";
   if (info.baseEnded && info.progressRequired && info.claimUntil) {
     baseStatus = ` Kampania subskrypcyjna zakończona; nagrodę można jeszcze odblokować do ${info.claimUntil}, jeśli rozpoczęto wymagany postęp w czasie kampanii.`;
@@ -587,14 +691,16 @@ function getPokemonEvolutionAccess(reward) {
   } else if (info.baseEndAt) {
     baseStatus = ` Dostępny do ${formatDate(info.baseEndAt)}.`;
   }
-  const base = `**Badge bazowy:** ${baseKind}: ${rootName}${info.basePaid ? " (wymagał nowej subskrypcji; Prime się nie liczy)." : "."}${baseStatus}`;
+  const base = info.basePaid
+    ? `**Badge bazowy:** Płatny: nowa subskrypcja lub gift dawały ${info.baseBall || "specjalną Poké Ball"} z losowym badge’em: ${(info.basePool || [rootName]).join(", ")}. Prime i odnowienia się nie liczą.${baseStatus}`
+    : `**Badge bazowy:** Darmowy: ${rootName} można było zdobyć za oglądanie.${baseStatus}`;
   const repeat = reward.repeat;
   const days = Number(repeat?.times) > 1 ? ` dziennie przez ${repeat.times} dni` : "";
-  const evolution = `**Ewolucja:** Darmowa: załóż badge ${reward.evolutionFrom} i oglądaj przez ${reward.minutes} min${days} w kwalifikującej się kategorii poniżej.`;
+  const evolution = `**Ewolucja:** Darmowa: załóż badge ${reward.evolutionFrom} i oglądaj przez ${reward.minutes} min${days}${info.categories?.length ? " w kwalifikującej się kategorii poniżej." : ` w kategorii ${reward.gameName}.`}`;
   const categories = (info.categories || POKEMON_EVOLUTION_CATEGORIES).map(name =>
     `[${name}](https://www.twitch.tv/directory/category/${encodeURIComponent(slugifyGameCategory(name))}?filter=drops)`
   );
-  return [base, evolution, `**Kategorie do ewolucji:** ${categories.join(", ")}`].join("\n");
+  return [base, evolution, categories.length ? `**Kategorie do ewolucji:** ${categories.join(", ")}` : null].filter(Boolean).join("\n");
 }
 
 function getAccessLine(reward) {
@@ -614,12 +720,26 @@ function getAccessLine(reward) {
       "**Golden Iguana:** odblokuje się po zdobyciu wszystkich badge’y i emotek z kolekcji GTAVI Launch Celebration."
     ].join("\n");
   }
+  if (reward.pokemonInfo?.paidBase) {
+    const info = reward.pokemonInfo;
+    const pool = info.pool.join(", ");
+    const maximum = info.maxRewards > 1 ? `Do ${info.maxRewards} giftów/subskrypcji pozwala zdobyć cały zestaw bez duplikatów.` : "To jedyny badge z tej kuli.";
+    return `**Dostęp:** Płatny: nowa subskrypcja lub gift daje ${info.ball} z losowym badge’em: ${pool}. Oglądaj ${info.watchMinutes} min dziennie przez ${info.watchDays} dni, aby go odblokować. ${maximum}`;
+  }
   if (reward.subs > 0) {
     if (reward.randomSubCollectionSize > 1) {
-      const wholeCollection = reward.randomSubCollectionSize === 3
+      const count = reward.randomSubCollectionSize;
+      const wholeCollection = count === 3
         ? "3 nowe subskrypcje odblokowują cały komplet"
-        : `${reward.randomSubCollectionSize} nowych subskrypcji odblokowuje cały komplet`;
-      return `**Dostęp:** Płatny: 1 nowa subskrypcja ${location} daje losową parę badge + emotka; ${wholeCollection}.`;
+        : `${count} nowych subskrypcji odblokowuje cały komplet`;
+      const rewardDescription = reward.randomSubCollectionSize === 3 && reward.gameName.toLowerCase() === "grand theft auto vi"
+        ? "losową parę badge + emotka"
+        : "losową nagrodę z puli";
+      const poolNames = reward.randomPoolInfo?.names || [];
+      const poolDescription = poolNames.length
+        ? ` Pula obejmuje: ${poolNames.join(", ")}.`
+        : "";
+      return `**Dostęp:** Płatny: 1 nowa subskrypcja ${location} daje ${rewardDescription}; ${wholeCollection}.${poolDescription} Suby Prime i odnowienia się nie liczą.`;
     }
     const subs = reward.subs === 1 ? "zakup subskrypcji" : `zakup ${reward.subs} subskrypcji`;
     const extraWatch = reward.minutes > 0 ? ` oraz oglądanie przez ${reward.minutes} min` : "";
@@ -684,7 +804,9 @@ function makeRewardEmbed(reward) {
     getAccessLine(reward),
     `**Start:** ${formatDate(reward.campaignStart)}`,
     `**Koniec:** ${formatDate(reward.campaignEnd)}`,
-    reward.subs > 0 && !reward.collectionInfo ? "**Sub z Prime się nie liczy.**" : null
+    (reward.subs > 0 || reward.evolutionInfo?.basePaid) && !reward.collectionInfo
+      ? "**Sub z Prime się nie liczy.**"
+      : null
   ].filter(Boolean);
 
   const extraDrops = (reward.relatedDrops || [])
@@ -749,9 +871,10 @@ function makeRewardContent(reward, phase) {
   const liveHeadline = reward.type === "EMOTE"
     ? "EMOTKA TWITCH DOSTĘPNA DO ZDOBYCIA!"
     : "BADGE TWITCH DOSTĘPNY DO ZDOBYCIA!";
+  const mentions = reward.noRolePing ? "" : ` ${roleIds.map(id => `<@&${id}>`).join(" ")}`;
   const headline = isScheduled
     ? `🕒 **${scheduledHeadline}**`
-    : `${reward.type === "EMOTE" ? "😀" : "🎖️"} **${liveHeadline}** ${roleIds.map(id => `<@&${id}>`).join(" ")}`;
+    : `${reward.type === "EMOTE" ? "😀" : "🎖️"} **${liveHeadline}**${mentions}`;
   const content = headline;
 
   const embed = makeRewardEmbed(reward);
@@ -789,8 +912,23 @@ async function sendReward(channel, reward, phase) {
     enforceNonce: true,
     allowedMentions: {
       parse: [],
-      roles: !isScheduled ? roleIds : []
+      roles: !isScheduled && !reward.noRolePing ? roleIds : []
     }
+  });
+}
+
+async function sendTwitchRenewalNotice(channel, reward) {
+  const isEmote = reward.type === "EMOTE";
+  const kind = isEmote ? "EMOTKA" : "BADGE";
+  const nonce = crypto.createHash("sha256")
+    .update(`twitch-renewal:${reward.key}:${reward.campaignEnd}`)
+    .digest("hex")
+    .slice(0, 25);
+  return channel.send({
+    content: `🔁 **${kind} TWITCH PRZEDŁUŻON${isEmote ? "A" : "Y"}**\n[${isEmote ? "😀" : "🎖️"} ${reward.name}](${reward.campaignUrl})`,
+    nonce,
+    enforceNonce: true,
+    allowedMentions: { parse: [] }
   });
 }
 
@@ -1106,10 +1244,20 @@ module.exports.check = async (client, savedData, saveData) => {
       }
     };
 
+    // Load peer campaigns needed for the optional "other rewards" section in
+    // one concurrent pass. Fetching them while processing each campaign made
+    // the scan pause unevenly between announcements.
+    const changedGameIds = new Set(changed.map(item => item.game?.twitch_id).filter(Boolean));
+    const peerPrefetch = summaries.filter(item =>
+      !detailsById.has(item.twitch_id) && changedGameIds.has(item.game?.twitch_id)
+    );
+    await mapWithConcurrency(peerPrefetch, DETAIL_CONCURRENCY, getDetails);
+
     const channel = await client.channels.fetch(CHANNEL_ID);
     let sentCount = 0;
     let rewardCount = 0;
     let alreadyAnnouncedCount = 0;
+    let recentMessages = null;
 
     for (let index = 0; index < changed.length; index++) {
       let campaign = details[index] || changed[index]._campaignDetails;
@@ -1133,7 +1281,7 @@ module.exports.check = async (client, savedData, saveData) => {
       const peerSummaries = gameId
         ? summaries.filter(item => item.twitch_id !== campaign.twitch_id && item.game?.twitch_id === gameId)
         : [];
-      const peerDetails = await mapWithConcurrency(peerSummaries, DETAIL_CONCURRENCY, getDetails);
+      const peerDetails = peerSummaries.map(item => detailsById.get(item.twitch_id) || null);
       const relatedDrops = flattenCampaignBenefits(campaign);
       for (let peerIndex = 0; peerIndex < peerSummaries.length; peerIndex++) {
         const peer = peerDetails[peerIndex];
@@ -1206,7 +1354,61 @@ module.exports.check = async (client, savedData, saveData) => {
           continue;
         }
 
+        // Adopt existing bot posts if Railway's persisted state was replaced
+        // or a reward was published outside the normal scan.
+        if (!existing && !isExpired && reward.campaignUrl && channel.messages?.fetch) {
+          if (recentMessages === null) {
+            try {
+              recentMessages = await channel.messages.fetch({ limit: 100 });
+            } catch {
+              recentMessages = [];
+            }
+          }
+          const found = recentMessages.find(message =>
+            message.author?.id === client.user?.id &&
+            message.embeds?.some(embed =>
+              embed.url === reward.campaignUrl && embed.title?.endsWith(reward.name)
+            )
+          );
+          if (found) {
+            rewardStates[reward.key] = {
+              status: "started",
+              startAt: reward.campaignStart,
+              endAt: reward.campaignEnd,
+              reward,
+              messageId: found.id,
+              messageIds: [found.id],
+              messageFormatVersion: REWARD_MESSAGE_FORMAT_VERSION,
+              adoptedFromDiscord: true
+            };
+            if (!savedData.twitchDropRewardIds.includes(reward.key)) {
+              savedData.twitchDropRewardIds.push(reward.key);
+            }
+            saveData();
+            alreadyAnnouncedCount++;
+            continue;
+          }
+        }
+
         if (existing?.status === "started") {
+          const previousEndAt = Date.parse(existing.renewalBaselineEndAt || existing.reward?.campaignEnd || existing.endAt || "");
+          const nextEndAt = Date.parse(reward.campaignEnd || "");
+          if (!existing.renewalBaselineEndAt && Number.isFinite(previousEndAt)) {
+            existing.renewalBaselineEndAt = new Date(previousEndAt).toISOString();
+          }
+          const renewalBaseline = Date.parse(existing.renewalBaselineEndAt || "");
+          if (Number.isFinite(renewalBaseline) && Number.isFinite(nextEndAt) &&
+              nextEndAt - renewalBaseline >= RENEWAL_MIN_EXTENSION_MS &&
+              existing.lastRenewalNotifiedEndAt !== reward.campaignEnd) {
+            try {
+              await sendTwitchRenewalNotice(channel, reward);
+              existing.lastRenewalNotifiedEndAt = reward.campaignEnd;
+              existing.renewalBaselineEndAt = reward.campaignEnd;
+              saveData();
+            } catch (err) {
+              console.log(`Twitch Drops: nie udało się wysłać informacji o przedłużeniu ${reward.name}: ${err.message}`);
+            }
+          }
           if (existing.messageFormatVersion !== REWARD_MESSAGE_FORMAT_VERSION ||
               JSON.stringify(existing.reward || {}) !== JSON.stringify(reward)) {
             await refreshRewardMessage(channel, existing, reward);
@@ -1265,7 +1467,6 @@ module.exports.check = async (client, savedData, saveData) => {
       sentCount++;
     }
 
-    let recentMessages = null;
     for (const state of Object.values(rewardStates)) {
       if (!["started", "scheduled"].includes(state.status)) continue;
       const endAt = Date.parse(state.endAt || state.reward?.campaignEnd || "");
