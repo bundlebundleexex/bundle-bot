@@ -12,7 +12,8 @@
     "https://www.humblebundle.com/games/builders-blueprint-bundle",
     "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders",
     "https://www.humblebundle.com/games/covert-operations-stealth-bundle",
-    "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026"
+    "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026",
+    "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore"
   ],
   "humbleBundleHistory": [
     {
@@ -222,8 +223,8 @@
       "title": "Humble 15th Anniversary - Survival of the Fittest",
       "url": "https://www.humblebundle.com/games/survival-fittest",
       "firstSeenAt": "2026-11-17T14:50:24.401Z",
-      "lastSeenAt": "2026-12-08T23:14:53.206Z",
-      "expiresAt": "2026-12-15T05:00:00.000Z"
+      "lastSeenAt": "2026-12-15T07:00:00.000Z",
+      "expiresAt": "2026-12-22T05:00:00.000Z"
     },
     {
       "title": "Better With Friends: Co-Op Buddy Packs",
@@ -273,6 +274,13 @@
       "firstSeenAt": "2026-11-30T13:34:45.040Z",
       "lastSeenAt": "2026-11-30T13:34:45.040Z",
       "expiresAt": "2026-12-02T17:00:00.000Z"
+    },
+    {
+      "title": "Holiday Encore 2026: CRPG Pack: Isometric Immersion",
+      "url": "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore",
+      "firstSeenAt": "2026-12-08T17:00:00.000Z",
+      "lastSeenAt": "2026-12-15T07:00:00.000Z",
+      "expiresAt": "2026-12-15T17:00:00.000Z"
     }
   ],
   "humbleChoice": "november_2026_choice",
@@ -316,7 +324,13 @@
     "build-your-own-boomer-shooter-bundle:2026-11-26T14:00:00Z:2026-12-31T08:00:00Z",
     "build-your-own-casual-bundle:2026-11-24T14:00:00Z:2026-12-29T08:00:00Z",
     "frightfest-ripper-bundle:2026-10-29T14:00:00Z:3001-01-01T00:00:00Z",
-    "build-your-own-killer-bundle:2026-11-30T14:00:00Z:2027-01-09T08:00:00Z"
+    "build-your-own-killer-bundle:2026-11-30T14:00:00Z:2027-01-09T08:00:00Z",
+    "build-your-own-indie-legends-bundle:unknown-start:2027-01-18T08:00:00Z",
+    "prestige-collection-xl-edition-build-your-own-bundle-bundlefestive-2026:unknown-start:2027-01-08T08:00:00Z",
+    "platinum-collection-build-your-own-bundle:unknown-start:2027-01-07T08:00:00Z",
+    "build-your-own-mega-bento-bundle:unknown-start:2027-01-06T08:00:00Z",
+    "build-your-own-quest-and-conquer-bundle:unknown-start:2027-01-05T08:00:00Z",
+    "build-your-own-collect-and-organize-bundle:unknown-start:2027-01-11T08:00:00Z"
   ],
   "gmgBundles": [
     "https://www.greenmangamingbundles.com/bundles/mountains-of-mad-deals-bundle"
@@ -328,7 +342,9 @@
     "https://www.indiegala.com/bundle/hentai-balloons2",
     "https://www.indiegala.com/bundle/pixel-traditions5-bundle",
     "https://www.indiegala.com/bundle/lusty-lab-bundle",
-    "https://www.indiegala.com/bundle/cursed-gate-bundle"
+    "https://www.indiegala.com/bundle/cursed-gate-bundle",
+    "https://www.indiegala.com/bundle/massive-music5-bundle",
+    "https://www.indiegala.com/bundle/avenger-princess-bundle"
   ],
   "digiphileCollections": [
     "https://www.digiphile.co/collections/orcatober-aquatic-horrors",
@@ -376,7 +392,11 @@
     "epic:title:contractor the clean up part 2:2026-12-02T23:59:00.000Z",
     "epic:id:gamerpower-3852:2026-12-02T23:59:00.000Z",
     "gamerpower-3852_null_2026-12-02T23:59:00.000Z",
-    "epic:gamerpower:3852:2026-12-02T23:59:00.000Z"
+    "epic:gamerpower:3852:2026-12-02T23:59:00.000Z",
+    "epic:title:skull and bones deluxe edition:2026-12-17T16:00:00.000Z",
+    "epic:title:bunnyhop:2026-12-31T23:59:00.000Z",
+    "epic:title:pinlody midnight gold:2027-01-09T23:59:00.000Z",
+    "epic:title:wondering heart:2027-01-09T23:59:00.000Z"
   ],
   "epicDeals": [],
   "freeDeals": [
