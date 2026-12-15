@@ -854,12 +854,15 @@ function saveData() {
 
 const STORES = [
   {
-    name: "Humble",
-    modulePath: "./stores/humble"
+    // Run the official Epic promotions feed first. The Railway scan worker
+    // has a runtime watchdog, so time-sensitive giveaways must not sit behind
+    // slower bundle scrapers and risk being skipped on a long scan.
+    name: "Epic",
+    modulePath: "./stores/epic"
   },
   {
-    name: "Steam",
-    modulePath: "./stores/steam"
+    name: "Humble",
+    modulePath: "./stores/humble"
   },
   {
     name: "Fanatical",
@@ -878,10 +881,6 @@ const STORES = [
     modulePath: "./stores/deals0"
   },
   {
-    name: "Epic",
-    modulePath: "./stores/epic"
-  },
-  {
     name: "FreeDeals",
     modulePath: "./stores/freeDeals"
   },
@@ -893,6 +892,12 @@ const STORES = [
     name: "Amazon",
     modulePath: "./stores/amazon",
     minIntervalMs: AMAZON_INTERVAL_MS
+  },
+  {
+    // Steam is a slower HTML-based check; keep bundle and giveaway sources
+    // ahead of it so they are reached early in a bounded Railway scan.
+    name: "Steam",
+    modulePath: "./stores/steam"
   },
   {
     name: "Twitch Badges",
