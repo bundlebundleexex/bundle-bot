@@ -150,6 +150,23 @@ let lastStoreTimeoutAt = 0;
 
 const activeStoreTasks = new Set();
 
+const STORE_STATE_KEYS = {
+  Epic: ["epicGames"],
+  Humble: ["humbleBundles", "humbleBundleHistory"],
+  Steam: ["steamGames"],
+  Fanatical: ["fanaticalBundles"],
+  IndieGala: ["indiegalaBundles"],
+  Digiphile: ["digiphileCollections"],
+  Deals0: ["deals0"],
+  EpicDeals: ["epicDeals"],
+  FreeDeals: ["freeDeals"],
+  GOG: ["gogGames"],
+  Amazon: ["amazon"],
+  "Twitch Badges": ["twitchDropRewardStates"],
+  "Kick Badges": ["kickDropRewardStates"],
+  GMG: ["gmgBundles"]
+};
+
 // ==========================
 // HELPERS
 // ==========================
@@ -967,6 +984,61 @@ function markStoreRun(store) {
   saveData();
 }
 
+function getStoreScanOrder() {
+  const [priorityStore, ...remainingStores] = STORES;
+  if (!priorityStore || !remainingStores.length) return STORES;
+
+  const savedCursor = Number(savedData.runtime?.storeScanCursor || 0);
+  const cursor = Number.isInteger(savedCursor)
+    ? ((savedCursor % remainingStores.length) + remainingStores.length) % remainingStores.length
+    : 0;
+
+  return [
+    priorityStore,
+    ...remainingStores.slice(cursor),
+    ...remainingStores.slice(0, cursor)
+  ];
+}
+
+function getStoreStateCounts(storeName) {
+  const keys = STORE_STATE_KEYS[storeName] || [];
+  return Object.fromEntries(keys.map(key => {
+    const value = savedData[key];
+    const count = Array.isArray(value)
+      ? value.length
+      : value && typeof value === "object"
+        ? Object.keys(value).length
+        : Number.isFinite(Number(value))
+          ? Number(value)
+          : 0;
+    return [key, count];
+  }));
+}
+
+function recordStoreScan(store, startedAt, status) {
+  savedData.runtime ??= {};
+  const history = Array.isArray(savedData.runtime.storeScanHistory)
+    ? savedData.runtime.storeScanHistory
+    : [];
+  const stateCounts = getStoreStateCounts(store.name);
+  const previous = [...history].reverse().find(entry => entry.store === store.name);
+  const delta = Object.fromEntries(Object.entries(stateCounts).map(([key, count]) => [
+    key,
+    count - Number(previous?.stateCounts?.[key] || 0)
+  ]));
+  const entry = {
+    store: store.name,
+    startedAt: new Date(startedAt).toISOString(),
+    durationMs: Date.now() - startedAt,
+    status,
+    stateCounts
+  };
+  history.push(entry);
+  savedData.runtime.storeScanHistory = history.slice(-100);
+  console.log(`${store.name}: stateCounts=${JSON.stringify(stateCounts)} deltaSinceLastScan=${JSON.stringify(delta)}`);
+  saveData();
+}
+
 async function runStoreWithTimeout(store) {
   const controller =
     typeof AbortController !== "undefined" ? new AbortController() : null;
@@ -1073,7 +1145,20 @@ async function runChecks() {
     console.log(`\nSTART scan - ${getTime()}`);
     logMemory("start");
 
-    for (const store of STORES) {
+    const scanOrder = getStoreScanOrder();
+    console.log(`Store order: ${scanOrder.map(store => store.name).join(" → ")}`);
+
+    for (const store of scanOrder) {
+      const originalIndex = STORES.indexOf(store);
+      if (originalIndex > 0) {
+        // If Railway's six-minute worker watchdog stops this scan, resume
+        // after the last attempted source next cycle instead of repeatedly
+        // starting at the same slow source and starving everything after it.
+        savedData.runtime ??= {};
+        savedData.runtime.storeScanCursor = originalIndex % (STORES.length - 1);
+        saveData();
+      }
+
       const intervalLeft = getStoreIntervalLeft(store);
 
       if (intervalLeft > 0) {
@@ -1088,12 +1173,14 @@ async function runChecks() {
 
       const storeStart = Date.now();
       let storeTimedOut = false;
+      let storeStatus = "completed";
 
       try {
         await runStoreWithTimeout(store);
         markStoreRun(store);
       } catch (err) {
         storeTimedOut = err.message.startsWith("Store timeout");
+        storeStatus = storeTimedOut ? "timeout" : "error";
 
         console.log(`${store.name}: ${err.message}`);
       }
@@ -1101,6 +1188,7 @@ async function runChecks() {
       const duration = ((Date.now() - storeStart) / 1000).toFixed(1);
 
       console.log(`${store.name}: ${duration}s`);
+      recordStoreScan(store, storeStart, storeStatus);
 
       await runGcPasses(1);
       logMemory(store.name);

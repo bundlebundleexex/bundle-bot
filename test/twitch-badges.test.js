@@ -303,11 +303,18 @@ test("replaces old Twitch channel continuation posts with the single-message lay
   assert.equal(await refreshRewardMessage(channel, state, reward), true);
   assert.deepEqual(deleted, ["old-continuation"]);
   assert.deepEqual(state.messageIds, ["main"]);
-  assert.equal(state.messageFormatVersion, 5);
+  assert.equal(state.messageFormatVersion, 10);
 });
 
-test("sends each qualifying badge/emote as a separate message and deduplicates", async t => {
+test("sends each active qualifying badge/emote separately and deduplicates", async t => {
   const fixture = campaignFixture();
+  fixture.start_at = new Date(Date.now() - 60000).toISOString();
+  fixture.end_at = new Date(Date.now() + 3600000).toISOString();
+  fixture.status = "active";
+  for (const drop of fixture.drops) {
+    drop.start_at = fixture.start_at;
+    drop.end_at = fixture.end_at;
+  }
   const summary = {
     twitch_id: fixture.twitch_id,
     name: fixture.name,
@@ -347,10 +354,10 @@ test("sends each qualifying badge/emote as a separate message and deduplicates",
   await check(client, savedData, saveData);
   assert.equal(sent.length, 2);
   assert.ok(sent.every(payload => payload.embeds.length >= 1));
-  assert.match(sent[0].content, /NADCHODZĄCA EMOTKA TWITCH/);
-  assert.doesNotMatch(sent[0].content, /<@&/);
-  assert.match(sent[1].content, /NADCHODZĄCY BADGE TWITCH/);
-  assert.deepEqual(sent[0].allowedMentions.roles, []);
+  assert.match(sent[0].content, /EMOTKA TWITCH DOSTĘPNA DO ZDOBYCIA/);
+  assert.match(sent[0].content, /<@&1545400230504046602>/);
+  assert.match(sent[1].content, /BADGE TWITCH DOSTĘPNY DO ZDOBYCIA/);
+  assert.deepEqual(sent[0].allowedMentions.roles, ["1545400230504046602"]);
   assert.match(sent[1].embeds[0].data.description, /Sub z Prime się nie liczy/);
   assert.match(sent[1].embeds[0].data.description, /Płatny: za zakup subskrypcji na kanale biorącym udział/);
   const firstEmbed = sent[0].embeds[0].data;
@@ -359,24 +366,10 @@ test("sends each qualifying badge/emote as a separate message and deduplicates",
   assert.doesNotMatch(sent[1].content, /Organizator|źródło|badge’a\]\(/i);
   assert.equal(sent[1].embeds[0].data.footer.text, "Twitch Badge");
 
-  fixture.start_at = new Date(Date.now() - 60000).toISOString();
-  fixture.end_at = new Date(Date.now() + 3600000).toISOString();
-  fixture.status = "active";
-  summary.status = "active";
-  summary.start_at = fixture.start_at;
-  summary.end_at = fixture.end_at;
-  for (const drop of fixture.drops) {
-    drop.start_at = fixture.start_at;
-    drop.end_at = fixture.end_at;
-  }
-  summary.updated_at = "2030-01-02T00:00:00Z";
   await check(client, savedData, saveData);
-  assert.equal(sent.length, 4, "campaign start sends a second, separate alert for each reward");
-  assert.match(sent[2].content, /EMOTKA TWITCH DOSTĘPNA DO ZDOBYCIA/);
-  assert.match(sent[2].content, /<@&1545400230504046602>/);
-  assert.deepEqual(sent[2].allowedMentions.roles, ["1545400230504046602"]);
+  assert.equal(sent.length, 2, "active posts are not duplicated on the next scan");
 
   await check(client, savedData, saveData);
-  assert.equal(sent.length, 4, "start ping is sent only once");
-  assert.equal(detailFetches, 2, "unchanged campaigns are not downloaded again");
+  assert.equal(sent.length, 2, "active posts remain deduplicated on later scans");
+  assert.equal(detailFetches, 3, "campaign details are fetched once and source snapshots are cached");
 });

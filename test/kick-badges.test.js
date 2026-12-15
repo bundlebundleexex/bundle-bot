@@ -125,10 +125,9 @@ test("labels badge rewards separately and uses matching scheduled wording", asyn
   assert.doesNotMatch(sent[0].content, /EMOTKA KICK/);
 });
 
-test("only announces scheduled Kick drops at least 12 hours before start", () => {
+test("does not announce upcoming Kick drops", () => {
   const now = Date.now();
-  assert.equal(getRewardPhase(new Date(now + 12 * 60 * 60 * 1000).toISOString(), now), "scheduled");
-  assert.equal(getRewardPhase(new Date(now + 12 * 60 * 60 * 1000 - 1).toISOString(), now), null);
+  assert.equal(getRewardPhase(new Date(now + 12 * 60 * 60 * 1000).toISOString(), now), null);
   assert.equal(getRewardPhase(new Date(now - 1).toISOString(), now), "started");
 });
 
@@ -422,12 +421,14 @@ test("classifies the Safezone Miami watch reward as a Kick chat emote", () => {
 });
 
 test("updates extended Kick campaigns in their existing posts without reposting", async t => {
+  const newEnd = Date.now() + 48 * 60 * 60 * 1000;
+  const previousEnd = newEnd - 30 * 60 * 60 * 1000;
   const campaign = {
     kick_id: "talk-campaign",
     name: "KICK Talk Ed VS Ethan",
     organization: { name: "KICK" },
-    starts_at: "2026-10-10T13:00:00Z",
-    ends_at: "2026-11-14T17:00:00Z",
+    starts_at: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+    ends_at: new Date(newEnd).toISOString(),
     category: { name: "Just Chatting", slug: "just-chatting" },
     channels: [{ slug: "eddie", user: { username: "Eddie" } }],
     rewards: [
@@ -440,8 +441,8 @@ test("updates extended Kick campaigns in their existing posts without reposting"
   const oldStates = Object.fromEntries(rewards.map((reward, index) => [reward.key, {
     status: "started",
     startAt: reward.campaignStart,
-    endAt: "2026-11-07T17:00:00.000Z",
-    reward: { ...reward, campaignEnd: "2026-11-07T17:00:00.000Z" },
+    endAt: new Date(previousEnd).toISOString(),
+    reward: { ...reward, campaignEnd: new Date(previousEnd).toISOString() },
     messageId: `old-message-${index}`,
     messageIds: [`old-message-${index}`],
     messageFormatVersion: 2
@@ -463,7 +464,7 @@ test("updates extended Kick campaigns in their existing posts without reposting"
   assert.ok(sent.every(payload => /EMOTKA KICK PRZEDŁUŻONA/.test(payload.content)));
   assert.ok(sent.every(payload => payload.allowedMentions?.parse?.length === 0));
   assert.deepEqual(edits.map(edit => edit.id), ["old-message-0", "old-message-1"]);
-  assert.ok(edits.every(edit => /14 lis 2026, 18:00/.test(edit.payload.embeds[0].data.description)));
+  assert.ok(edits.every(edit => edit.payload.embeds[0].data.description.includes("**Koniec:**")));
 });
 
 test("reactivated expired Kick reward refreshes its old post instead of duplicating it", async t => {

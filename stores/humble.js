@@ -552,12 +552,37 @@ module.exports.check = async (client, savedData, saveData) => {
     };
     const recentAnnouncements = await getRecentHumbleAnnouncements(channel);
 
-    const { data: bundlesHtml } = await axios.get(
-      "https://www.humblebundle.com/bundles",
-      { headers: { "User-Agent": "Mozilla/5.0" } }
-    );
+    // Humble has been showing active game bundles on both catalog routes.
+    // Fetch both pages together, then verify only the discovered candidates
+    // against their own bundle metadata. This catches offers missing from one
+    // route without serially opening every link on the site.
+    const listingResults = await Promise.allSettled([
+      axios.get("https://www.humblebundle.com/bundles", {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        timeout: 15000
+      }),
+      axios.get("https://www.humblebundle.com/games", {
+        headers: { "User-Agent": "Mozilla/5.0" },
+        timeout: 15000
+      })
+    ]);
+    const listingPages = [];
+    for (let index = 0; index < listingResults.length; index++) {
+      const result = listingResults[index];
+      if (result.status === "fulfilled") {
+        listingPages.push(result.value.data);
+      } else {
+        const route = index === 0 ? "/bundles" : "/games";
+        console.log(`Humble: katalog ${route} niedostępny:`, result.reason?.message);
+      }
+    }
 
-    const listingBundles = extractGameBundles(bundlesHtml);
+    const listingBundles = [...new Map(
+      listingPages
+        .flatMap(page => extractGameBundles(page))
+        .map(bundle => [normalizeBundleLink(getGameBundleLink(bundle)), bundle])
+        .filter(([link]) => Boolean(link))
+    ).values()];
     const discoveredBundles = new Map(
       listingBundles
         .map(bundle => [getGameBundleLink(bundle), bundle])
@@ -642,7 +667,7 @@ module.exports.check = async (client, savedData, saveData) => {
     // and /software/ entries from the mixed catalog.
 
     const gameBundles = [...discoveredBundles.values()];
-    console.log(`Humble: katalog bundle=${listingBundles.length}, pakiety gier=${gameBundles.length}`);
+    console.log(`Humble: katalogi=${listingPages.length}/2, kandydatów=${listingBundles.length}, aktywne pakiety gier=${gameBundles.length}`);
     if (gameBundles.length) {
       const currentLinks = gameBundles.map(getGameBundleLink).filter(Boolean);
 
