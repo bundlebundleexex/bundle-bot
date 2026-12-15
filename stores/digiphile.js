@@ -245,6 +245,46 @@ function formatDate(value) {
   }).format(date);
 }
 
+function parsePolishDateTime(value) {
+  const match = String(value || "").match(/^(\d{1,2})\s+([a-ząćęłńóśźż]+)\s+(\d{4}),\s*(\d{1,2}):(\d{2})$/i);
+  if (!match) return null;
+  const months = { sty: 0, lut: 1, mar: 2, kwi: 3, maj: 4, cze: 5, lip: 6, sie: 7, wrz: 8, paź: 9, paz: 9, lis: 10, gru: 11 };
+  const [, dayText, monthText, yearText, hourText, minuteText] = match;
+  const month = months[monthText.toLowerCase()];
+  if (month === undefined) return null;
+  const day = Number(dayText), year = Number(yearText), hour = Number(hourText), minute = Number(minuteText);
+  const lastSunday = monthIndex => {
+    const lastDay = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+    return lastDay - new Date(Date.UTC(year, monthIndex, lastDay)).getUTCDay();
+  };
+  const localDay = Date.UTC(year, month, day);
+  const offsetHours = localDay >= Date.UTC(year, 2, lastSunday(2)) && localDay < Date.UTC(year, 9, lastSunday(9)) ? 2 : 1;
+  return new Date(Date.UTC(year, month, day, hour, minute) - offsetHours * 60 * 60 * 1000).toISOString();
+}
+
+async function findPreviousCollectionEndDate(channel, botUserId, collectionUrl) {
+  if (!channel?.messages?.fetch || !botUserId) return null;
+  let before;
+  for (let page = 0; page < 20; page++) {
+    const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) });
+    const messages = [...batch.values()];
+    for (const message of messages) {
+      if (message.author?.id !== botUserId) continue;
+      const embed = message.embeds?.find(item => normalizeUrl(item.url, true) === collectionUrl);
+      if (!embed) continue;
+      const fields = embed.fields || [];
+      const endField = fields.find(field => /Nowy termin/i.test(field.name)) ||
+        fields.find(field => /Dostępne do/i.test(field.name));
+      const parsed = parsePolishDateTime(endField?.value);
+      if (parsed) return parsed;
+    }
+    const oldest = messages[messages.length - 1];
+    if (!oldest?.id || messages.length < 100) break;
+    before = oldest.id;
+  }
+  return null;
+}
+
 function formatPrice(value) {
   if (!Number.isFinite(value)) {
     return null;
@@ -339,6 +379,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
       invalid: 0,
       failed: 0
     };
+    const historyMissingEndCache = new Map();
 
     for (const url of linksToCheck) {
       let pageHtml = "";
@@ -375,8 +416,8 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
         const endDate = getCollectionEndDate($, pageHtml);
         const wasAnnounced = isKnown(savedData, url);
-        const previousEndDate = savedData.digiphileCollectionExpiries[url]?.endAt || null;
-        const extension = isExtendedEndDate(previousEndDate, endDate);
+        let previousEndDate = savedData.digiphileCollectionExpiries[url]?.endAt || null;
+        let extension = isExtendedEndDate(previousEndDate, endDate);
 
         if (isEndedCollection($, pageHtml)) {
           console.log("⛔ Pominięta zakończona:", url);
@@ -390,9 +431,22 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         }
 
         if (wasAnnounced && !previousEndDate) {
-          if (endDate) savedData.digiphileCollectionExpiries[url] = { endAt: endDate };
-          saveData();
-          continue;
+          if (!historyMissingEndCache.has(url)) {
+            try {
+              historyMissingEndCache.set(url, await findPreviousCollectionEndDate(channel, client.user?.id, url));
+            } catch (error) {
+              historyMissingEndCache.set(url, null);
+              console.log(`⚠️ Digiphile: nie udało się odzyskać starego terminu z historii: ${error.message}`);
+            }
+          }
+          previousEndDate = historyMissingEndCache.get(url);
+          extension = isExtendedEndDate(previousEndDate, endDate);
+          if (!previousEndDate) {
+            if (endDate) savedData.digiphileCollectionExpiries[url] = { endAt: endDate };
+            saveData();
+            continue;
+          }
+          savedData.digiphileCollectionExpiries[url] = { endAt: previousEndDate };
         }
         if (previousEndDate && !extension) {
           if (!wasAnnounced) {
@@ -435,13 +489,28 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
           embed.setImage(image);
         }
 
-        await channel.send({
-          content: extension
-            ? "🔁 **KOLEKCJA PRZEDŁUŻONA - DIGIPHILE**"
-            : `🔥 **NOWA KOLEKCJA DIGIPHILE!** <@&${ROLE_ID}>`,
-          allowedMentions: extension ? { parse: [] } : { parse: [], roles: [ROLE_ID] },
-          embeds: [embed]
-        });
+        if (extension) {
+          const renewalEmbed = new EmbedBuilder()
+            .setTitle(`🎮 ${title}`)
+            .setURL(url)
+            .setColor(0x00A6A6)
+            .addFields(
+              { name: "Poprzednio do", value: formatDate(previousEndDate), inline: true },
+              { name: "Nowy termin", value: formatDate(endDate), inline: true }
+            );
+          if (image) renewalEmbed.setImage(image);
+          await channel.send({
+            content: "🔁 **KOLEKCJA PRZEDŁUŻONA - DIGIPHILE**",
+            embeds: [renewalEmbed],
+            allowedMentions: { parse: [] }
+          });
+        } else {
+          await channel.send({
+            content: `🔥 **NOWA KOLEKCJA DIGIPHILE!** <@&${ROLE_ID}>`,
+            allowedMentions: { parse: [], roles: [ROLE_ID] },
+            embeds: [embed]
+          });
+        }
 
         savedData.digiphileCollections.push(url);
         if (endDate) savedData.digiphileCollectionExpiries[url] = { endAt: endDate };
@@ -487,3 +556,5 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
 module.exports.getCollectionEndDate = getCollectionEndDate;
 module.exports.isExtendedEndDate = isExtendedEndDate;
+module.exports.parsePolishDateTime = parsePolishDateTime;
+module.exports.findPreviousCollectionEndDate = findPreviousCollectionEndDate;

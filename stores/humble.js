@@ -709,17 +709,19 @@ module.exports.check = async (client, savedData, saveData) => {
           const embed = new EmbedBuilder()
             .setTitle(`🔥 ${title}`)
             .setURL(link)
-            .setColor(extension ? 0x2ecc71 : 0xE67E22)
-            .setDescription(
-              `────────────────\n${trim(description)}${similarBundle ? `\n\nPodobny bundle był już wcześniej: **${similarBundle.title}** (${formatDate(similarBundle.firstSeenAt)}).` : ""}\n────────────────`
-            )
-            .addFields({
-              name: "💰 Cena minimalna",
-              value: price,
-              inline: false
-            })
+            .setColor(0xC62828)
             .setFooter({ text: "Humble Game Bundle 🎮" })
             .setTimestamp();
+
+          // Keep the full discovery copy out of renewal notices. Renewals only
+          // carry the title, old/new end dates, and artwork.
+          if (!extension) {
+            embed
+              .setDescription(
+                `────────────────\n${trim(description)}${similarBundle ? `\n\nPodobny bundle był już wcześniej: **${similarBundle.title}** (${formatDate(similarBundle.firstSeenAt)}).` : ""}\n────────────────`
+              )
+              .addFields({ name: "💰 Cena minimalna", value: price, inline: false });
+          }
 
           if (extension) {
             embed.addFields(
@@ -736,13 +738,28 @@ module.exports.check = async (client, savedData, saveData) => {
 
           if (image) embed.setImage(normalizeHumbleImage(image));
 
-          await channel.send({
-            content: extension
-              ? "🔁 **HUMBLE GAME BUNDLE PRZEDŁUŻONY**"
-              : `🔥 **NOWY HUMBLE GAME BUNDLE!** <@&${ROLE_ID}>`,
-            allowedMentions: extension ? { parse: [] } : { parse: [], roles: [ROLE_ID] },
-            embeds: [embed]
-          });
+          if (extension) {
+            const renewalEmbed = new EmbedBuilder()
+              .setTitle(`🎮 ${title}`)
+              .setURL(link)
+              .setColor(0xC62828)
+              .addFields(
+                { name: "Poprzednio do", value: formatDate(renewalRecord.expiresAt), inline: true },
+                { name: "Nowy termin", value: formatDate(endDate), inline: true }
+              );
+            if (image) renewalEmbed.setImage(normalizeHumbleImage(image));
+            await channel.send({
+              content: "🔁 **PAKIET PRZEDŁUŻONY - HUMBLE BUNDLE**",
+              embeds: [renewalEmbed],
+              allowedMentions: { parse: [] }
+            });
+          } else {
+            await channel.send({
+              content: `🔥 **NOWY HUMBLE GAME BUNDLE!** <@&${ROLE_ID}>`,
+              allowedMentions: { parse: [], roles: [ROLE_ID] },
+              embeds: [embed]
+            });
+          }
 
           if (!wasActive && !recentAnnouncements.has(normalizedLink)) savedData.humbleBundles.push(link);
           savedData.humbleBundles =

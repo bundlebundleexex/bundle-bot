@@ -1241,13 +1241,28 @@ module.exports.check =
             );
           }
 
-          await channel.send({
-            content: extension
-              ? "🔁 **PAKIET PRZEDŁUŻONY - GREEN MAN GAMING**"
-              : `🟢 **NOWY GREEN MAN GAMING BUNDLE!** <@&${ROLE_ID}>`,
-            allowedMentions: extension ? { parse: [] } : { parse: [], roles: [ROLE_ID] },
-            embeds: [embed]
-          });
+          if (extension) {
+            const renewalEmbed = new EmbedBuilder()
+              .setTitle(`🎮 ${title}`)
+              .setURL(url)
+              .setColor(0x75B900)
+              .addFields(
+                { name: "Poprzednio do", value: formatGMGDate(previousEndAt), inline: true },
+                { name: "Nowy termin", value: formatGMGDate(observedEndAt), inline: true }
+              );
+            if (image) renewalEmbed.setImage(image);
+            await channel.send({
+              content: "🔁 **PAKIET PRZEDŁUŻONY - GREEN MAN GAMING**",
+              embeds: [renewalEmbed],
+              allowedMentions: { parse: [] }
+            });
+          } else {
+            await channel.send({
+              content: `🟢 **NOWY GREEN MAN GAMING BUNDLE!** <@&${ROLE_ID}>`,
+              allowedMentions: { parse: [], roles: [ROLE_ID] },
+              embeds: [embed]
+            });
+          }
 
           if (!wasAnnounced) savedData.gmgBundles.push(url);
           savedData.gmgBundles = [...new Set(savedData.gmgBundles.map(normalizeBundleUrl).filter(Boolean))].slice(-500);

@@ -83,6 +83,7 @@ const DEFAULT_HUMBLE_BUNDLE_URLS = [
   "https://www.humblebundle.com/games/builders-blueprint-bundle",
   "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders",
   "https://www.humblebundle.com/games/covert-operations-stealth-bundle",
+  "https://www.humblebundle.com/games/blades-kingdom-bundle",
   "https://www.humblebundle.com/games/arc-system-works-evo-collection-holiday-encore",
   "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026-holiday-encore"
 ];
@@ -91,7 +92,8 @@ const DEFAULT_HUMBLE_BUNDLE_HISTORY = [
   { title: "Holiday Encore 2026: Yuri in Luck: Waifus for Laifus", url: "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026", firstSeenAt: "2026-11-30T13:34:45.040Z", lastSeenAt: "2026-11-30T13:34:45.040Z", expiresAt: "2026-12-02T17:00:00.000Z" },
   { title: "Builders Blueprint Bundle", url: "https://www.humblebundle.com/games/builders-blueprint-bundle", firstSeenAt: "2026-11-25T19:06:13.183Z", lastSeenAt: "2026-11-25T19:06:13.183Z", expiresAt: "2026-12-17T05:00:00.000Z" },
   { title: "Deck the Halls with Deckbuilders", url: "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders", firstSeenAt: "2026-11-30T13:34:40.721Z", lastSeenAt: "2026-11-30T13:34:40.721Z", expiresAt: "2026-12-12T05:00:00.000Z" },
-  { title: "Covert Operations: Stealth Bundle", url: "https://www.humblebundle.com/games/covert-operations-stealth-bundle", firstSeenAt: "2026-11-18T22:10:37.526Z", lastSeenAt: "2026-11-18T22:10:37.526Z", expiresAt: "2026-12-10T05:00:00.000Z" },
+  { title: "Covert Operations: Stealth Bundle", url: "https://www.humblebundle.com/games/covert-operations-stealth-bundle", firstSeenAt: "2026-11-18T22:10:37.526Z", lastSeenAt: "2026-11-18T22:10:37.526Z", expiresAt: "2026-12-18T05:00:00.000Z" },
+  { title: "Blades & Kingdoms Bundle", url: "https://www.humblebundle.com/games/blades-kingdom-bundle", firstSeenAt: "2026-12-03T19:09:46.388Z", lastSeenAt: "2026-12-15T00:16:44.687Z", expiresAt: "2027-01-02T05:00:00.000Z" },
   { title: "Holiday Encore 2026: Arc System Works: Evo Collection", url: "https://www.humblebundle.com/games/arc-system-works-evo-collection-holiday-encore", firstSeenAt: "2026-11-27T19:06:01.849Z", lastSeenAt: "2026-11-27T19:06:01.849Z", expiresAt: "2026-11-30T17:00:00.000Z" },
   { title: "Holiday Encore 2026: Destiny 2: Expansions Bundle 2026", url: "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026-holiday-encore", firstSeenAt: "2026-11-28T17:14:25.549Z", lastSeenAt: "2026-11-28T17:14:25.549Z", expiresAt: "2026-12-01T17:00:00.000Z" }
 ];
@@ -607,7 +609,10 @@ function ensureDataShape() {
     if (!existing) {
       savedData.humbleBundleHistory.push({ ...record });
       changed = true;
-    } else if (!existing.expiresAt && record.expiresAt) {
+    } else if (
+      record.expiresAt &&
+      (!existing.expiresAt || Date.parse(record.expiresAt) > Date.parse(existing.expiresAt))
+    ) {
       existing.expiresAt = record.expiresAt;
       changed = true;
     }

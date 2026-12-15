@@ -429,13 +429,28 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
           embed.setImage(image);
         }
 
-        await channel.send({
-          content: isRenewal
-            ? "🔁 **PAKIET PRZEDŁUŻONY - FANATICAL**"
-            : `🔥 **NOWY FANATICAL BUNDLE!** <@&${ROLE_ID}>`,
-          allowedMentions: isRenewal ? { parse: [] } : { parse: [], roles: [ROLE_ID] },
-          embeds: [embed]
-        });
+        if (isRenewal) {
+          const renewalEmbed = new EmbedBuilder()
+            .setTitle(`🔥 ${bundle.name}`)
+            .setURL(url)
+            .setColor(0xF39C12)
+            .addFields(
+              { name: "Poprzednio do", value: formatFanaticalDate(previousEndDate), inline: true },
+              { name: "Nowy termin", value: formatFanaticalDate(endDate), inline: true }
+            );
+          if (image) renewalEmbed.setImage(image);
+          await channel.send({
+            content: "🔁 **PAKIET PRZEDŁUŻONY - FANATICAL**",
+            embeds: [renewalEmbed],
+            allowedMentions: { parse: [] }
+          });
+        } else {
+          await channel.send({
+            content: `🔥 **NOWY FANATICAL BUNDLE!** <@&${ROLE_ID}>`,
+            allowedMentions: { parse: [], roles: [ROLE_ID] },
+            embeds: [embed]
+          });
+        }
 
         known.add(bundleKey);
         if (item.repairAnnouncement) {
