@@ -13,7 +13,8 @@
     "https://www.humblebundle.com/games/deck-the-halls-with-deckbuilders",
     "https://www.humblebundle.com/games/covert-operations-stealth-bundle",
     "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026",
-    "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore"
+    "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore",
+    "https://www.humblebundle.com/games/astragon-cyber-monday-simfest"
   ],
   "humbleBundleHistory": [
     {
@@ -281,6 +282,13 @@
       "firstSeenAt": "2026-12-08T17:00:00.000Z",
       "lastSeenAt": "2026-12-15T07:00:00.000Z",
       "expiresAt": "2026-12-15T17:00:00.000Z"
+    },
+    {
+      "title": "Astragon: Cyber Monday SimFest",
+      "url": "https://www.humblebundle.com/games/astragon-cyber-monday-simfest",
+      "firstSeenAt": "2026-12-15T10:12:00.000Z",
+      "lastSeenAt": "2026-12-15T10:12:00.000Z",
+      "expiresAt": "2026-12-22T05:00:00.000Z"
     }
   ],
   "humbleChoice": "november_2026_choice",
@@ -326,7 +334,7 @@
     "frightfest-ripper-bundle:2026-10-29T14:00:00Z:3001-01-01T00:00:00Z",
     "build-your-own-killer-bundle:2026-11-30T14:00:00Z:2027-01-09T08:00:00Z",
     "build-your-own-indie-legends-bundle:unknown-start:2027-01-18T08:00:00Z",
-    "prestige-collection-xl-edition-build-your-own-bundle-bundlefestive-2026:unknown-start:2027-01-08T08:00:00Z",
+    "prestige-collection-build-your-own-bundle:unknown-start:2027-01-08T08:00:00Z",
     "platinum-collection-build-your-own-bundle:unknown-start:2027-01-07T08:00:00Z",
     "build-your-own-mega-bento-bundle:unknown-start:2027-01-06T08:00:00Z",
     "build-your-own-quest-and-conquer-bundle:unknown-start:2027-01-05T08:00:00Z",

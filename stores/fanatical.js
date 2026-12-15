@@ -1,4 +1,5 @@
 const axios = require("axios");
+const crypto = require("crypto");
 const { EmbedBuilder } = require("discord.js");
 const { isSignificantExtension } = require("./renewal");
 
@@ -172,6 +173,17 @@ function getBundleKey(bundle) {
   return `${bundle.slug}:${getDateKey(bundle)}:${getEndDateKey(bundle)}`;
 }
 
+function getQueueIdentity(bundle) {
+  return `${bundle.slug}:${getEndDateKey(bundle)}`;
+}
+
+function getAnnouncementNonce(bundleKey, phase) {
+  return crypto.createHash("sha256")
+    .update(`fanatical:${bundleKey}:${phase}`)
+    .digest("hex")
+    .slice(0, 25);
+}
+
 function getEndDateKey(bundle) {
   const value = bundle.available_valid_to || bundle.available_valid_until || bundle.valid_to ||
     bundle.valid_until || bundle.end_date || bundle.available_end_date || bundle.ends_at ||
@@ -301,6 +313,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
       }
 
       const bundleKey = getBundleKey(bundle);
+      const queueIdentity = getQueueIdentity(bundle);
 
       if (isRecurringPickMix(bundle)) {
         recurring++;
@@ -321,7 +334,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
         ONE_TIME_ANNOUNCEMENT_REPAIRS.has(bundle.slug) &&
         !savedData.fanaticalAnnouncementRepairSlugs.includes(bundle.slug);
 
-      if ((!repairAnnouncement && known.has(bundleKey)) || queuedKeys.has(bundleKey)) {
+      if ((!repairAnnouncement && known.has(bundleKey)) || queuedKeys.has(queueIdentity)) {
         duplicates++;
         continue;
       }
@@ -358,11 +371,12 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
       fresh.push({
         ...item,
+        queueIdentity,
         isRenewal: repairAnnouncement || reissued ? false : hasSeenBundle(known, bundle.slug),
         reissued,
         repairAnnouncement
       });
-      queuedKeys.add(bundleKey);
+      queuedKeys.add(queueIdentity);
     }
 
     if (!fresh.length) {
@@ -442,13 +456,17 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
           await channel.send({
             content: "🔁 **PAKIET PRZEDŁUŻONY - FANATICAL**",
             embeds: [renewalEmbed],
-            allowedMentions: { parse: [] }
+            allowedMentions: { parse: [] },
+            nonce: getAnnouncementNonce(item.queueIdentity, "renewal"),
+            enforceNonce: true
           });
         } else {
           await channel.send({
             content: `🔥 **NOWY FANATICAL BUNDLE!** <@&${ROLE_ID}>`,
             allowedMentions: { parse: [], roles: [ROLE_ID] },
-            embeds: [embed]
+            embeds: [embed],
+            nonce: getAnnouncementNonce(item.queueIdentity, "new"),
+            enforceNonce: true
           });
         }
 
@@ -481,6 +499,8 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 };
 
 module.exports.getBundleKey = getBundleKey;
+module.exports.getQueueIdentity = getQueueIdentity;
+module.exports.getAnnouncementNonce = getAnnouncementNonce;
 module.exports.isPermanentlyBlocked = isPermanentlyBlocked;
 module.exports.isGameBundle = isGameBundle;
 module.exports.hasSeenBundle = hasSeenBundle;

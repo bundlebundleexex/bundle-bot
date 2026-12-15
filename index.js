@@ -87,7 +87,8 @@ const DEFAULT_HUMBLE_BUNDLE_URLS = [
   "https://www.humblebundle.com/games/arc-system-works-evo-collection-holiday-encore",
   "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026-holiday-encore",
   "https://www.humblebundle.com/games/survival-fittest",
-  "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore"
+  "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore",
+  "https://www.humblebundle.com/games/astragon-cyber-monday-simfest"
 ];
 
 const DEFAULT_HUMBLE_BUNDLE_HISTORY = [
@@ -99,7 +100,8 @@ const DEFAULT_HUMBLE_BUNDLE_HISTORY = [
   { title: "Holiday Encore 2026: Arc System Works: Evo Collection", url: "https://www.humblebundle.com/games/arc-system-works-evo-collection-holiday-encore", firstSeenAt: "2026-11-27T19:06:01.849Z", lastSeenAt: "2026-11-27T19:06:01.849Z", expiresAt: "2026-11-30T17:00:00.000Z" },
   { title: "Holiday Encore 2026: Destiny 2: Expansions Bundle 2026", url: "https://www.humblebundle.com/games/destiny-2-expansions-bundle-2026-holiday-encore", firstSeenAt: "2026-11-28T17:14:25.549Z", lastSeenAt: "2026-11-28T17:14:25.549Z", expiresAt: "2026-12-01T17:00:00.000Z" },
   { title: "Humble 15th Anniversary - Survival of the Fittest", url: "https://www.humblebundle.com/games/survival-fittest", firstSeenAt: "2026-11-17T14:50:24.401Z", lastSeenAt: "2026-12-15T07:00:00.000Z", expiresAt: "2026-12-22T05:00:00.000Z" },
-  { title: "Holiday Encore 2026: CRPG Pack: Isometric Immersion", url: "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore", firstSeenAt: "2026-12-08T17:00:00.000Z", lastSeenAt: "2026-12-15T07:00:00.000Z", expiresAt: "2026-12-15T17:00:00.000Z" }
+  { title: "Holiday Encore 2026: CRPG Pack: Isometric Immersion", url: "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore", firstSeenAt: "2026-12-08T17:00:00.000Z", lastSeenAt: "2026-12-15T07:00:00.000Z", expiresAt: "2026-12-15T17:00:00.000Z" },
+  { title: "Astragon: Cyber Monday SimFest", url: "https://www.humblebundle.com/games/astragon-cyber-monday-simfest", firstSeenAt: "2026-12-15T10:12:00.000Z", lastSeenAt: "2026-12-15T10:12:00.000Z", expiresAt: "2026-12-22T05:00:00.000Z" }
 ];
 
 const DEFAULT_FANATICAL_BUNDLE_KEYS = [
@@ -109,7 +111,7 @@ const DEFAULT_FANATICAL_BUNDLE_KEYS = [
   "build-your-own-killer-bundle:2026-11-30T14:00:00Z:2027-01-09T08:00:00Z",
   "frightfest-ripper-bundle:2026-10-29T14:00:00Z:3001-01-01T00:00:00Z",
   "build-your-own-indie-legends-bundle:unknown-start:2027-01-18T08:00:00Z",
-  "prestige-collection-xl-edition-build-your-own-bundle-bundlefestive-2026:unknown-start:2027-01-08T08:00:00Z",
+  "prestige-collection-build-your-own-bundle:unknown-start:2027-01-08T08:00:00Z",
   "platinum-collection-build-your-own-bundle:unknown-start:2027-01-07T08:00:00Z",
   "build-your-own-mega-bento-bundle:unknown-start:2027-01-06T08:00:00Z",
   "build-your-own-quest-and-conquer-bundle:unknown-start:2027-01-05T08:00:00Z",
