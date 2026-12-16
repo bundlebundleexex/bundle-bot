@@ -29,6 +29,7 @@ const USE_SCAN_WORKER =
   process.env.USE_SCAN_WORKER !== "0" && !SCAN_WORKER_MODE;
 
 const CHECK_INTERVAL = Number(process.env.CHECK_INTERVAL_MS || 15 * 60 * 1000);
+const ONE_TIME_SCAN_AT = Date.parse(process.env.ONE_TIME_SCAN_AT || "");
 const STORE_DELAY = Number(process.env.STORE_DELAY_MS || 1500);
 const CLEANUP_INTERVAL = Number(process.env.CLEANUP_INTERVAL_MS || 70 * 60 * 1000);
 const STORE_TIMEOUT = Number(process.env.STORE_TIMEOUT_MS || 90 * 1000);
@@ -168,6 +169,8 @@ let parentScanTimer = null;
 let scanWorkerProcess = null;
 let parentSchedulerStarted = false;
 let lastStoreTimeoutAt = 0;
+let oneTimeScanTriggered = false;
+let oneTimeScanPending = false;
 
 const activeStoreTasks = new Set();
 
@@ -193,6 +196,19 @@ const STORE_STATE_KEYS = {
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+function getOneTimeScanDelayMs() {
+  if (!Number.isFinite(ONE_TIME_SCAN_AT) || oneTimeScanTriggered) return Infinity;
+  return Math.max(ONE_TIME_SCAN_AT - Date.now(), 0);
+}
+
+function markOneTimeScanTriggered() {
+  if (!Number.isFinite(ONE_TIME_SCAN_AT) || oneTimeScanTriggered) return false;
+  if (Date.now() < ONE_TIME_SCAN_AT) return false;
+  oneTimeScanTriggered = true;
+  console.log(`One-time scan started - ${getTime()}`);
+  return true;
 }
 
 function getWarsawTimeParts() {
@@ -471,13 +487,18 @@ function scheduleNextRun(delayMs) {
 
   clearCheckTimer();
 
-  const safeDelay = Math.max(delayMs, 1000);
+  const normalDelay = Math.max(delayMs, 1000);
+  const oneTimeDelay = getOneTimeScanDelayMs();
+  const safeDelay = Math.max(Math.min(normalDelay, oneTimeDelay), 0);
+  const oneTimeTrigger = oneTimeDelay <= normalDelay;
   const minutes = Math.ceil(safeDelay / 1000 / 60);
 
   console.log(`Next scan in ${minutes} min`);
 
   checkTimer = setTimeout(async () => {
     checkTimer = null;
+
+    if (oneTimeTrigger) markOneTimeScanTriggered();
 
     if (isSleepMode()) {
       scheduleNextRun(msUntilWakeModeEnds());
@@ -1319,13 +1340,17 @@ function scheduleNextParentScan(delayMs) {
 
   clearParentScanTimer();
 
-  const safeDelay = Math.max(delayMs, 1000);
+  const normalDelay = Math.max(delayMs, 1000);
+  const oneTimeDelay = getOneTimeScanDelayMs();
+  const safeDelay = Math.max(Math.min(normalDelay, oneTimeDelay), 0);
+  const oneTimeTrigger = oneTimeDelay <= normalDelay;
   const minutes = Math.ceil(safeDelay / 1000 / 60);
 
   console.log(`Parent: next worker scan in ${minutes} min`);
 
   parentScanTimer = setTimeout(() => {
     parentScanTimer = null;
+    if (oneTimeTrigger && markOneTimeScanTriggered()) oneTimeScanPending = true;
     runParentScanCycle();
   }, safeDelay);
 }
@@ -1347,11 +1372,12 @@ function runParentScanCycle() {
 
   if (scanWorkerProcess) {
     console.log("Parent: previous scan worker is still running");
-    scheduleNextParentScan(Math.min(CHECK_INTERVAL, 5 * 60 * 1000));
+    scheduleNextParentScan(oneTimeScanPending ? 1000 : Math.min(CHECK_INTERVAL, 5 * 60 * 1000));
     return;
   }
 
   console.log(`\nParent: starting scan worker - ${getTime()}`);
+  oneTimeScanPending = false;
   logMemory("parent before worker");
 
   const child = fork(__filename, [], {
