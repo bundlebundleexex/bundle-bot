@@ -1499,16 +1499,21 @@ module.exports.check = async (client, savedData, saveData) => {
         );
         if (!existing && published) {
           const messageIds = [...new Set([...(published.messageIds || []), published.messageId].filter(Boolean))];
-          rewardStates[reward.key] = {
+          const recoveredState = {
             status: "started",
             startAt: reward.campaignStart,
             endAt: reward.campaignEnd,
             reward,
             messageId: published.messageId || messageIds.at(-1) || null,
             messageIds,
-            messageFormatVersion: REWARD_MESSAGE_FORMAT_VERSION,
+            // Rebuild an existing post in place after restoring state from
+            // Discord history. This repairs old category/channel details
+            // without sending a duplicate or pinging roles again.
+            messageFormatVersion: 0,
             adoptedFromDiscordHistory: true
           };
+          await refreshRewardMessage(channel, recoveredState, reward);
+          rewardStates[reward.key] = recoveredState;
           if (!savedData.twitchDropRewardIds.includes(reward.key)) {
             savedData.twitchDropRewardIds.push(reward.key);
           }
