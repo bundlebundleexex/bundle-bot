@@ -196,10 +196,9 @@ function validateCampaignSnapshot(summary, campaign, now = Date.now()) {
 function collectCampaignChannels(...sources) {
   const channels = [];
   const seen = new Set();
-  const add = (value, { liveOnly = false } = {}) => {
+  const add = value => {
     if (!value) return;
     for (const row of Array.isArray(value) ? value : [value]) {
-      if (liveOnly && row && typeof row === "object" && row.dropsEnabled === false) continue;
       const channel = typeof row === "string" ? { name: row, display_name: row } : row;
       const name = String(channel?.name || channel?.login || channel?.username || channel?.channelLogin || "").trim();
       if (!name || seen.has(name.toLowerCase())) continue;
@@ -210,8 +209,6 @@ function collectCampaignChannels(...sources) {
   for (const source of sources) {
     if (!source || typeof source !== "object") continue;
     for (const key of ["allowed_channels", "allowedChannels", "channels", "participating_channels", "participatingChannels", "eligible_channels", "eligibleChannels", "streamers"]) add(source[key]);
-    add(source.liveChannels, { liveOnly: true });
-    add(source.live_channels, { liveOnly: true });
     add(source.channel);
   }
   return channels;
@@ -577,11 +574,15 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
     campaign.end_at = new Date(Math.max(Date.parse(campaign.end_at), endMs)).toISOString();
     // Keep partial participant lists rather than throwing them away when a
     // source's total count is larger than the names it returned.
-    const channels = collectCampaignChannels(badge, requirement);
+    let channels = collectCampaignChannels(badge, requirement);
     const channelCountValue = requirement.channelCount ?? requirement.channel_count;
     const channelCount = channelCountValue == null
       ? channels.length
       : Math.max(0, Number(channelCountValue) || 0);
+    // Twitch uses channelCount=0 for an open campaign: any channel in the
+    // eligible category qualifies. Do not list current live streams as if
+    // they were campaign-specific participants.
+    if (channelCount === 0) channels = [];
     const rewardId = `global-${crypto.createHash("sha256").update(`${setId}:${versionId}`).digest("hex").slice(0, 20)}`;
     campaign.drops.push({
       twitch_id: `global-badge:${rewardId}`,
@@ -981,14 +982,6 @@ function makeRewardEmbed(reward) {
     details.push(`${header}${visibleLinks.join(", ")}`);
     if (remaining > 0) details.push(`… i jeszcze ${remaining} kanałów.`);
     if (directoryLink) details.push(directoryLink);
-  } else if (categoryUrl) {
-    // Twitch does not expose a complete public allowlist for every campaign.
-    // Link to live streams in the category with Drops enabled instead.
-    if (categoryLinks.length > 1) {
-      details.push(`**Kanały nadające z aktywnymi dropami:** ${categoryLinks.join(" · ")}`);
-    } else {
-      details.push(`**Kanały nadające z aktywnymi dropami:** [Zobacz transmisje w tej kategorii](${categoryUrl})`);
-    }
   }
   embed.setDescription(details.join("\n"));
   return embed;
