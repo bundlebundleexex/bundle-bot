@@ -38,8 +38,7 @@ const KNOWN_CAMPAIGN_CATEGORIES = new Map([
     "Mega Man Star Force: Legacy Collection",
     "Monster Hunter Wilds",
     "Monster Hunter Stories 3: Twisted Reflection",
-    "Dragon's Dogma II",
-    "Dragon's Dogma: Dark Arisen",
+    "Dragon's Dogma 2: Dark Arisen",
     "Mega Man 11"
   ]]
 ]);
@@ -103,6 +102,7 @@ function slugifyGameCategory(value) {
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/&/g, "and")
+    .replace(/[’']/g, "")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
