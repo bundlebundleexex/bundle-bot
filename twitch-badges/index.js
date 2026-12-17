@@ -44,7 +44,7 @@ const KNOWN_CAMPAIGN_CATEGORIES = new Map([
 ]);
 const FREE_ROLE_ID = process.env.TWITCH_BADGE_FREE_ROLE_ID?.trim() || "1545400230504046602";
 const PAID_ROLE_ID = process.env.TWITCH_BADGE_PAID_ROLE_ID?.trim() || "1545511812148236378";
-const REWARD_MESSAGE_FORMAT_VERSION = 11;
+const REWARD_MESSAGE_FORMAT_VERSION = 12;
 const RENEWAL_MIN_EXTENSION_MS = 20 * 60 * 60 * 1000;
 const PAGE_SIZE = 500;
 const DETAIL_CONCURRENCY = 10;
@@ -433,8 +433,17 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
     const setId = String(badge.setId || badge.set_id || "");
     const versionId = String(badge.versionId || badge.version_id || badge.twitch_id || "");
     if (!title || !setId || !versionId) continue;
+    const campaignName = requirement.campaignName || requirement.campaign_name || "Twitch Drops";
+    const pokemonTitle = normalizePokemonBadgeTitle(title);
+    const knownPokemonEvolution = POKEMON_EVOLUTION_PARENTS.has(pokemonTitle);
+    const isPokemonCampaign = /pok[eé]mon/i.test(campaignName) ||
+      knownPokemonEvolution || POKEMON_WINTER_BADGE_TITLES.has(pokemonTitle) ||
+      POKEMON_BASE_FALLBACKS.has(pokemonTitle);
     const sourceCategories = Array.isArray(requirement.categories) ? requirement.categories : [];
-    const fallbackCategoryNames = KNOWN_CAMPAIGN_CATEGORIES.get(campaignId) || [];
+    const fallbackCategoryNames = [
+      ...(KNOWN_CAMPAIGN_CATEGORIES.get(campaignId) || []),
+      ...(isPokemonCampaign ? POKEMON_EVOLUTION_CATEGORIES : [])
+    ];
     const categoryRows = [...sourceCategories];
     const seenCategoryNames = new Set(sourceCategories
       .map(category => String(category?.name || category?.displayName || category?.display_name || "").toLowerCase())
@@ -456,15 +465,12 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
     const category = categories[0] || null;
     const gameName = category?.name || category?.displayName || requirement.gameName || "Twitch";
     const game = category || (gameName !== "Twitch" ? { name: gameName } : null);
-    const campaignName = requirement.campaignName || requirement.campaign_name || "Twitch Drops";
     const dayMatch = badgeDescription.match(/watching\s+(\d+)\s+day\b/i);
     const dayByName = new Map([
       ["purple chain", 1], ["bronze chain", 2], ["silver chain", 3],
       ["gold chain", 4], ["diamond chain", 5], ["miami chain", 6]
     ]).get(title.toLowerCase());
     const dayNumber = dayMatch ? Number(dayMatch[1]) : dayByName || null;
-    const pokemonTitle = normalizePokemonBadgeTitle(title);
-    const knownPokemonEvolution = POKEMON_EVOLUTION_PARENTS.has(pokemonTitle);
     const linkedEvolution = badge.evolvesFrom || badge.evolves_from || requirement.evolvesFrom || requirement.evolves_from;
     const linkedParent = typeof linkedEvolution === "string"
       ? linkedEvolution
