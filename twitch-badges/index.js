@@ -14,7 +14,34 @@ const CHANNEL_ID = "1545521319284838602";
 // on Twitch.tv/CapcomUSA. Keep this narrowly scoped fallback so future scans
 // can still render the real participant instead of an empty channel section.
 const KNOWN_CAMPAIGN_CHANNELS = new Map([
-  ["c90d291b-9da5-41fe-8d34-d847089a580c", [{ name: "capcomusa", display_name: "Capcom USA" }]]
+  ["c90d291b-9da5-41fe-8d34-d847089a580c", [
+    { name: "capcom_es", display_name: "Capcom_Es" },
+    { name: "capcom_germany", display_name: "Capcom_Germany" },
+    { name: "capcomusa", display_name: "CapcomUSA" },
+    { name: "dechartgames", display_name: "DechartGames" },
+    { name: "jessecox", display_name: "JesseCox" },
+    { name: "karimcheese", display_name: "KarimCheese" },
+    { name: "mcd00dle", display_name: "mcd00dle" },
+    { name: "scott_falco", display_name: "Scott_Falco" },
+    { name: "whoischelsea", display_name: "whoischelsea" }
+  ]]
+]);
+// Mega Man: Dual Override runs across several Capcom Twitch categories.
+// The badge source has sometimes exposed only its first category and omitted
+// its channel list, so keep the verified campaign scope as a fallback.
+const KNOWN_CAMPAIGN_CATEGORIES = new Map([
+  ["4bec7bbe-d891-4fc2-b1e2-eb37ccb92e9a", [
+    "Street Fighter 6",
+    "Resident Evil: Requiem",
+    "Onimusha: Way of the Sword",
+    "PRAGMATA",
+    "Mega Man Star Force: Legacy Collection",
+    "Monster Hunter Wilds",
+    "Monster Hunter Stories 3: Twisted Reflection",
+    "Dragon's Dogma II",
+    "Dragon's Dogma: Dark Arisen",
+    "Mega Man 11"
+  ]]
 ]);
 const FREE_ROLE_ID = process.env.TWITCH_BADGE_FREE_ROLE_ID?.trim() || "1545400230504046602";
 const PAID_ROLE_ID = process.env.TWITCH_BADGE_PAID_ROLE_ID?.trim() || "1545511812148236378";
@@ -169,9 +196,10 @@ function validateCampaignSnapshot(summary, campaign, now = Date.now()) {
 function collectCampaignChannels(...sources) {
   const channels = [];
   const seen = new Set();
-  const add = value => {
+  const add = (value, { liveOnly = false } = {}) => {
     if (!value) return;
     for (const row of Array.isArray(value) ? value : [value]) {
+      if (liveOnly && row && typeof row === "object" && row.dropsEnabled === false) continue;
       const channel = typeof row === "string" ? { name: row, display_name: row } : row;
       const name = String(channel?.name || channel?.login || channel?.username || channel?.channelLogin || "").trim();
       if (!name || seen.has(name.toLowerCase())) continue;
@@ -182,6 +210,8 @@ function collectCampaignChannels(...sources) {
   for (const source of sources) {
     if (!source || typeof source !== "object") continue;
     for (const key of ["allowed_channels", "allowedChannels", "channels", "participating_channels", "participatingChannels", "eligible_channels", "eligibleChannels", "streamers"]) add(source[key]);
+    add(source.liveChannels, { liveOnly: true });
+    add(source.live_channels, { liveOnly: true });
     add(source.channel);
   }
   return channels;
@@ -214,6 +244,11 @@ function flattenCampaignBenefits(campaign) {
       if (!benefit?.twitch_id || !benefit?.name) continue;
       const knownChannels = KNOWN_CAMPAIGN_CHANNELS.get(String(campaign.twitch_id)) || [];
       const allowedChannels = collectCampaignChannels(benefit, drop, campaign, { channels: knownChannels });
+      const eligibleCategories = Array.isArray(drop.eligible_categories) && drop.eligible_categories.length
+        ? drop.eligible_categories
+        : Array.isArray(drop.categories) && drop.categories.length
+          ? drop.categories
+          : [];
       rewards.push({
         key: `${campaign.twitch_id}:${drop.twitch_id}:${benefit.twitch_id}`,
         type,
@@ -243,6 +278,10 @@ function flattenCampaignBenefits(campaign) {
           campaign.game?.name || campaign.game?.display_name
         ),
         channels: allowedChannels,
+        channelCount: drop.channel_count == null
+          ? allowedChannels.length
+          : Math.max(Number(drop.channel_count) || 0, allowedChannels.length),
+        eligibleCategories,
         isGlobalTwitchEmote: type === "EMOTE" && benefit.is_global_twitch_emote !== false &&
           !benefit.channel_id && !benefit.channelId && !benefit.channel,
         repeat: drop.repeat || benefit.repeat || null,
@@ -397,7 +436,26 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
     const setId = String(badge.setId || badge.set_id || "");
     const versionId = String(badge.versionId || badge.version_id || badge.twitch_id || "");
     if (!title || !setId || !versionId) continue;
-    const categories = Array.isArray(requirement.categories) ? requirement.categories : [];
+    const sourceCategories = Array.isArray(requirement.categories) ? requirement.categories : [];
+    const fallbackCategoryNames = KNOWN_CAMPAIGN_CATEGORIES.get(campaignId) || [];
+    const categoryRows = [...sourceCategories];
+    const seenCategoryNames = new Set(sourceCategories
+      .map(category => String(category?.name || category?.displayName || category?.display_name || "").toLowerCase())
+      .filter(Boolean));
+    for (const name of fallbackCategoryNames) {
+      if (seenCategoryNames.has(name.toLowerCase())) continue;
+      categoryRows.push({ name });
+      seenCategoryNames.add(name.toLowerCase());
+    }
+    const categories = categoryRows.map(category => {
+      const name = category?.name || category?.displayName || category?.display_name || "";
+      if (!name) return null;
+      return {
+        id: String(category.id || category.twitch_id || ""),
+        name,
+        slug: category.slug || category.category_slug || slugifyGameCategory(name)
+      };
+    }).filter(Boolean);
     const category = categories[0] || null;
     const gameName = category?.name || category?.displayName || requirement.gameName || "Twitch";
     const game = category || (gameName !== "Twitch" ? { name: gameName } : null);
@@ -519,7 +577,11 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
     campaign.end_at = new Date(Math.max(Date.parse(campaign.end_at), endMs)).toISOString();
     // Keep partial participant lists rather than throwing them away when a
     // source's total count is larger than the names it returned.
-    const channels = collectCampaignChannels(requirement);
+    const channels = collectCampaignChannels(badge, requirement);
+    const channelCountValue = requirement.channelCount ?? requirement.channel_count;
+    const channelCount = channelCountValue == null
+      ? channels.length
+      : Math.max(0, Number(channelCountValue) || 0);
     const rewardId = `global-${crypto.createHash("sha256").update(`${setId}:${versionId}`).digest("hex").slice(0, 20)}`;
     campaign.drops.push({
       twitch_id: `global-badge:${rewardId}`,
@@ -548,6 +610,8 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
         image_url: badge.imageUrl4x || badge.imageUrl2x || badge.imageUrl1x || null
       }],
       allowed_channels: channels,
+      channel_count: channelCount,
+      eligible_categories: categories,
       game: game ? {
         twitch_id: String(game.id || game.twitch_id || ""),
         display_name: game.displayName || game.display_name || game.name || gameName,
@@ -664,17 +728,23 @@ function getAccessDescription(reward) {
 
 function getWhereToWatch(reward) {
   const categoryUrl = getTwitchCategoryDropsUrl(reward);
+  const categoryLinks = getEligibleCategoryLinks(reward);
   const channels = (Array.isArray(reward.channels) ? reward.channels : [])
     .filter(channel => channel?.name);
   if (channels.length) {
     const links = getAllowedChannelLinks(reward);
     const label = channels.length === 1 ? "na kanale:" : "na kanałach:";
-    const categoryFilter = categoryUrl
-      ? ` · [kanały z włączonymi dropami](${categoryUrl})`
+    const categoryFilter = categoryLinks.length
+      ? ` · dropy w kategoriach: ${categoryLinks.join(", ")}`
+      : categoryUrl
+        ? ` · [kanały z włączonymi dropami](${categoryUrl})`
       : "";
     return `${label} ${links.join(", ")}${categoryFilter}`;
   }
 
+  if (categoryLinks.length > 1) {
+    return `w jednej z kategorii: ${categoryLinks.join(", ")}`;
+  }
   if (categoryUrl) {
     return `w kategorii: [${reward.gameName}](${categoryUrl})`;
   }
@@ -687,6 +757,26 @@ function getTwitchCategoryDropsUrl(reward) {
   return slug
     ? `https://www.twitch.tv/directory/category/${encodeURIComponent(slug)}?filter=drops`
     : null;
+}
+
+function getEligibleCategoryLinks(reward) {
+  const categories = Array.isArray(reward.eligibleCategories) ? reward.eligibleCategories : [];
+  const rows = categories.length
+    ? categories
+    : reward.gameName && reward.gameName !== "Twitch"
+      ? [{ name: reward.gameName, slug: reward.gameSlug }]
+      : [];
+  const seen = new Set();
+  return rows.filter(category => category?.name).filter(category => {
+    const key = String(category.slug || slugifyGameCategory(category.name)).toLowerCase();
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map(category => {
+    const label = String(category.name).replace(/[\[\]]/g, "");
+    const slug = category.slug || slugifyGameCategory(category.name);
+    return `[${label}](https://www.twitch.tv/directory/category/${encodeURIComponent(slug)}?filter=drops)`;
+  });
 }
 
 function getAllowedChannelNames(reward) {
@@ -727,9 +817,12 @@ function getPokemonEvolutionAccess(reward) {
 
 function getAccessLine(reward) {
   const categoryUrl = getTwitchCategoryDropsUrl(reward);
+  const categoryLinks = getEligibleCategoryLinks(reward);
   const channelCount = getAllowedChannelNames(reward).length;
   const location = channelCount
     ? `${channelCount === 1 ? "na kanale biorącym udział" : "na kanałach biorących udział"} (lista poniżej)`
+    : categoryLinks.length > 1
+      ? `w jednej z kategorii: ${categoryLinks.join(", ")}`
     : categoryUrl
       ? `w kategorii: [${reward.gameName}](${categoryUrl})`
       : `w kategorii: ${reward.gameName}`;
@@ -816,11 +909,10 @@ function makeRewardEmbed(reward) {
   if (reward.imageUrl) embed.setThumbnail(reward.imageUrl);
   const channelLinks = getAllowedChannelLinks(reward);
   const categoryUrl = getTwitchCategoryDropsUrl(reward);
-  const categoryLabel = channelLinks.length
-    ? reward.gameName
-    : categoryUrl
-      ? `[${reward.gameName}](${categoryUrl})`
-      : reward.gameName;
+  const categoryLinks = getEligibleCategoryLinks(reward);
+  const categoryLabel = categoryLinks.length
+    ? categoryLinks.join(", ")
+    : reward.gameName;
   const details = [
     `**Kategoria:** ${categoryLabel}`,
     getAccessLine(reward),
@@ -850,17 +942,26 @@ function makeRewardEmbed(reward) {
     // A short campaign-specific allowlist is more useful than a generic
     // category directory and avoids implying that unrelated drops qualify.
     details.push(`**Kanały biorące udział:** ${channelLinks.join(", ")}`);
+    if (Number(reward.channelCount) > channelLinks.length) {
+      const directories = categoryLinks.length
+        ? categoryLinks.join(" · ")
+        : categoryUrl ? `[Zobacz transmisje z aktywnymi dropami](${categoryUrl})` : "";
+      details.push(`Lista z API obejmuje ${channelLinks.length} z ${reward.channelCount} kanałów.${directories ? ` Pozostałe: ${directories}` : ""}`);
+    }
   } else if (channelLinks.length > 9) {
     const header = "**Kanały biorące udział:** ";
-    const directoryLink = categoryUrl
-      ? `[Zobacz transmisje z aktywnymi dropami w tej kategorii](${categoryUrl})`
-      : null;
+    const directoryLink = categoryLinks.length
+      ? `Transmisje z aktywnymi dropami: ${categoryLinks.join(" · ")}`
+      : categoryUrl
+        ? `[Zobacz transmisje z aktywnymi dropami w tej kategorii](${categoryUrl})`
+        : null;
     const baseDescription = details.join("\n");
     const visibleLinks = [];
 
     for (const link of channelLinks) {
       const candidateLinks = [...visibleLinks, link];
-      const remaining = channelLinks.length - candidateLinks.length;
+      const totalKnown = Math.max(channelLinks.length, Number(reward.channelCount) || 0);
+      const remaining = Math.max(0, totalKnown - candidateLinks.length);
       const suffix = [
         remaining > 0 ? `… i jeszcze ${remaining} kanałów.` : null,
         directoryLink
@@ -875,14 +976,19 @@ function makeRewardEmbed(reward) {
       visibleLinks.push(link);
     }
 
-    const remaining = channelLinks.length - visibleLinks.length;
+    const totalKnown = Math.max(channelLinks.length, Number(reward.channelCount) || 0);
+    const remaining = Math.max(0, totalKnown - visibleLinks.length);
     details.push(`${header}${visibleLinks.join(", ")}`);
     if (remaining > 0) details.push(`… i jeszcze ${remaining} kanałów.`);
     if (directoryLink) details.push(directoryLink);
   } else if (categoryUrl) {
     // Twitch does not expose a complete public allowlist for every campaign.
     // Link to live streams in the category with Drops enabled instead.
-    details.push(`**Kanały nadające z aktywnymi dropami:** [Zobacz transmisje w tej kategorii](${categoryUrl})`);
+    if (categoryLinks.length > 1) {
+      details.push(`**Kanały nadające z aktywnymi dropami:** ${categoryLinks.join(" · ")}`);
+    } else {
+      details.push(`**Kanały nadające z aktywnymi dropami:** [Zobacz transmisje w tej kategorii](${categoryUrl})`);
+    }
   }
   embed.setDescription(details.join("\n"));
   return embed;
@@ -1377,6 +1483,37 @@ module.exports.check = async (client, savedData, saveData) => {
             existing.reward = reward;
             saveData();
           }
+          continue;
+        }
+
+        // The persisted scan state can be restored from Discord history even
+        // when Railway replaced its writable data volume. These records are
+        // seeded from messages already published by this bot.
+        const publishedSuppressions = Array.isArray(savedData.twitchPublishedRewardSuppressions)
+          ? savedData.twitchPublishedRewardSuppressions
+          : [];
+        const normalizedRewardName = String(reward.name || "").trim().toLowerCase();
+        const published = publishedSuppressions.find(item =>
+          String(item?.campaignId || "") === String(reward.campaignId || "") &&
+          String(item?.name || "").trim().toLowerCase() === normalizedRewardName
+        );
+        if (!existing && published) {
+          const messageIds = [...new Set([...(published.messageIds || []), published.messageId].filter(Boolean))];
+          rewardStates[reward.key] = {
+            status: "started",
+            startAt: reward.campaignStart,
+            endAt: reward.campaignEnd,
+            reward,
+            messageId: published.messageId || messageIds.at(-1) || null,
+            messageIds,
+            messageFormatVersion: REWARD_MESSAGE_FORMAT_VERSION,
+            adoptedFromDiscordHistory: true
+          };
+          if (!savedData.twitchDropRewardIds.includes(reward.key)) {
+            savedData.twitchDropRewardIds.push(reward.key);
+          }
+          saveData();
+          alreadyAnnouncedCount++;
           continue;
         }
 

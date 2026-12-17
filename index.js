@@ -629,6 +629,8 @@ function ensureDataShape() {
     kickDropRewardTypeOverrides: DEFAULT_KICK_DROP_REWARD_TYPE_OVERRIDES,
     kickDropRenewalBaselines: DEFAULT_KICK_DROP_RENEWAL_BASELINES,
     kickDropRewardStates: {},
+    kickPublishedRewardSuppressions: [],
+    twitchPublishedRewardSuppressions: [],
     runtime: {}
   };
 
@@ -652,6 +654,7 @@ function ensureDataShape() {
         "steamGames", "digiphileEndedCollections",
         "digiphileInvalidCollections", "twitchDropRewardIds", "twitchDropImportedRewards",
         "kickDropIgnoredRewards", "kickDropRewardTypeOverrides", "kickDropRenewalBaselines",
+        "kickPublishedRewardSuppressions", "twitchPublishedRewardSuppressions",
         "fanaticalAnnouncementRepairSlugs"
       ];
       const itemKey = item => {

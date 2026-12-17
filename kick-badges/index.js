@@ -545,6 +545,34 @@ module.exports.check = async (client, savedData, saveData) => {
           // only so the active post can be sent when the campaign starts.
           continue;
         }
+        const publishedSuppressions = Array.isArray(savedData.kickPublishedRewardSuppressions)
+          ? savedData.kickPublishedRewardSuppressions
+          : [];
+        const normalizedRewardName = String(reward.name || "").trim().toLowerCase();
+        const normalizedCampaignName = String(reward.campaignName || "").trim().toLowerCase();
+        const published = !existing && publishedSuppressions.find(item =>
+          String(item?.campaignName || "").trim().toLowerCase() === normalizedCampaignName &&
+          String(item?.name || "").trim().toLowerCase() === normalizedRewardName &&
+          (!item?.campaignStart || Date.parse(item.campaignStart) === start)
+        );
+        if (published) {
+          const messageIds = [...new Set([...(published.messageIds || []), published.messageId].filter(Boolean))];
+          states[reward.key] = {
+            status: phase,
+            startAt: reward.campaignStart,
+            endAt: reward.campaignEnd,
+            renewalBaselineEndAt: getRenewalBaseline(reward),
+            reward,
+            messageId: published.messageId || messageIds.at(-1) || null,
+            messageIds,
+            messagePhase: phase,
+            messageFormatVersion: 2,
+            adoptedFromDiscordHistory: true
+          };
+          saveData();
+          alreadyKnown++;
+          continue;
+        }
         if (existing?.status === phase) {
           alreadyKnown++;
           const previousEnd = existing.endAt || existing.reward?.campaignEnd;

@@ -408,7 +408,36 @@
     "epic:title:skull and bones deluxe edition:2026-12-17T16:00:00.000Z",
     "epic:title:bunnyhop:2026-12-31T23:59:00.000Z",
     "epic:title:pinlody midnight gold:2027-01-09T23:59:00.000Z",
-    "epic:title:wondering heart:2027-01-09T23:59:00.000Z"
+    "epic:title:wondering heart:2027-01-09T23:59:00.000Z",
+    "epic:title:courier of the dead:2027-01-03T23:59:00.000Z",
+    "epic:title:zi:2026-12-14T23:59:00.000Z",
+    "epic:title:julai:2026-12-14T23:59:00.000Z",
+    "epic:title:strange antiquities:2026-12-10T16:00:00.000Z",
+    "epic:title:mafia hotel:2026-12-07T23:59:00.000Z",
+    "epic:title:bread and fred:2026-12-03T16:00:00.000Z",
+    "epic:title:firestone idle clicker online rpg:2026-12-03T16:00:00.000Z",
+    "epic:title:mark of the deep:2026-11-26T16:00:00.000Z",
+    "epic:title:agent a a puzzle in disguise:2026-10-22T15:00:00.000Z",
+    "epic:title:bad cheese:2026-10-22T15:00:00.000Z",
+    "epic:title:terrascape:2026-10-15T15:00:00.000Z",
+    "epic:title:out of sight:2026-10-15T15:00:00.000Z",
+    "epic:title:buried stars:2026-10-08T15:00:00.000Z",
+    "epic:title:system shock 2 25th anniversary remaster:2026-10-08T15:00:00.000Z",
+    "epic:title:mechabellum:2026-10-01T15:00:00.000Z",
+    "epic:title:astrea six sided oracles:2026-10-01T15:00:00.000Z",
+    "epic:title:shogun showdown:2026-09-24T15:00:00.000Z",
+    "epic:title:mindcop:2026-09-24T15:00:00.000Z",
+    "epic:title:astral ascent:2026-09-17T15:00:00.000Z",
+    "epic:title:luftrausers:2026-09-17T15:00:00.000Z",
+    "epic:title:alone with you:2026-09-10T15:00:00.000Z",
+    "epic:title:rival stars horse racing desktop edition:2026-09-03T15:00:00.000Z",
+    "epic:title:breathedge:2026-09-03T15:00:00.000Z",
+    "epic:title:cardpocalypse standard edition:2026-08-27T15:00:00.000Z",
+    "epic:title:caravan sandwitch:2026-08-20T15:00:00.000Z",
+    "epic:title:we were here together:2026-08-13T15:00:00.000Z",
+    "epic:title:beacon pines:2026-08-13T15:00:00.000Z",
+    "epic:title:sol cesto:2026-08-06T15:00:00.000Z",
+    "epic:title:otxo:2026-08-06T15:00:00.000Z"
   ],
   "epicDeals": [],
   "freeDeals": [
@@ -6380,5 +6409,1041 @@
     "https://www.humblebundle.com/games/fall-into-fall-fundle": "2026-11-23T15:32:12.187Z",
     "https://www.humblebundle.com/games/crimes-and-curiosity-bundle-s2-games": "2026-11-27T16:02:39.646Z",
     "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026": "2026-11-29T03:15:24.884Z"
-  }
+  },
+  "twitchPublishedRewardSuppressions": [
+    {
+      "campaignId": "24a2d883-5460-4667-8c4a-f53642a47183",
+      "name": "Mega Man Stream",
+      "channelId": "1545521319284838602",
+      "messageId": "1582868075747999755",
+      "messageIds": [
+        "1582868075747999755"
+      ]
+    },
+    {
+      "campaignId": "c90d291b-9da5-41fe-8d34-d847089a580c",
+      "name": "Proto Man",
+      "channelId": "1545521319284838602",
+      "messageId": "1582868071121682638",
+      "messageIds": [
+        "1582868071121682638"
+      ]
+    },
+    {
+      "campaignId": "45dd0b06-363f-46f7-b799-9ec260aad689",
+      "name": "Support a Streamer 2027",
+      "channelId": "1545521319284838602",
+      "messageId": "1582065152482869319",
+      "messageIds": [
+        "1582065152482869319"
+      ]
+    },
+    {
+      "campaignId": "129c56c7-cda0-4b34-b5f7-a1757a767f78",
+      "name": "Merlies",
+      "channelId": "1545521319284838602",
+      "messageId": "1581928904396902461",
+      "messageIds": [
+        "1581928904396902461"
+      ]
+    },
+    {
+      "campaignId": "6bddcb7e-4366-40bd-9341-8ca0c6bb3e27",
+      "name": "Extraction_in",
+      "channelId": "1545521319284838602",
+      "messageId": "1580966114391761037",
+      "messageIds": [
+        "1580966114391761037"
+      ]
+    },
+    {
+      "campaignId": "28a6a2d6-9103-44d3-bf63-073249476755",
+      "name": "SoTSkull Emote",
+      "channelId": "1545521319284838602",
+      "messageId": "1580897821232603148",
+      "messageIds": [
+        "1580897821232603148"
+      ]
+    },
+    {
+      "campaignId": "3533ba33-8ffc-401e-9887-1189ee6ebbfe",
+      "name": "Festive Skull",
+      "channelId": "1545521319284838602",
+      "messageId": "1580889811143622687",
+      "messageIds": [
+        "1580889811143622687"
+      ]
+    },
+    {
+      "campaignId": "3533ba33-8ffc-401e-9887-1189ee6ebbfe",
+      "name": "Festive Gift",
+      "channelId": "1545521319284838602",
+      "messageId": "1580889809533149255",
+      "messageIds": [
+        "1580889809533149255"
+      ]
+    },
+    {
+      "campaignId": "4b99de73-2106-4508-bba6-7f846a274900",
+      "name": "The CUBE",
+      "channelId": "1545521319284838602",
+      "messageId": "1580748180084232223",
+      "messageIds": [
+        "1580748180084232223"
+      ]
+    },
+    {
+      "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+      "name": "Snorlax",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659223384170569",
+      "messageIds": [
+        "1580659223384170569"
+      ]
+    },
+    {
+      "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+      "name": "Slowbro",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659217994617035",
+      "messageIds": [
+        "1580659217994617035"
+      ]
+    },
+    {
+      "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+      "name": "Golduck",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659212785160413",
+      "messageIds": [
+        "1580659212785160413"
+      ]
+    },
+    {
+      "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+      "name": "Empoleon",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659208498581575",
+      "messageIds": [
+        "1580659208498581575"
+      ]
+    },
+    {
+      "campaignId": "668eb1c7-2ad8-4727-83c7-31103733ed55",
+      "name": "Prinplup",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659201443635281",
+      "messageIds": [
+        "1580659201443635281"
+      ]
+    },
+    {
+      "campaignId": "5d5b49b2-0522-4e40-910a-787248c32b5d",
+      "name": "Slowpoke",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659195684978701",
+      "messageIds": [
+        "1580659195684978701"
+      ]
+    },
+    {
+      "campaignId": "5d5b49b2-0522-4e40-910a-787248c32b5d",
+      "name": "Psyduck",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659191499194591",
+      "messageIds": [
+        "1580659191499194591"
+      ]
+    },
+    {
+      "campaignId": "5d5b49b2-0522-4e40-910a-787248c32b5d",
+      "name": "Munchlax",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659185748676840",
+      "messageIds": [
+        "1580659185748676840"
+      ]
+    },
+    {
+      "campaignId": "6486fb39-c89d-48bb-9523-61b45b0edc8a",
+      "name": "Piplup",
+      "channelId": "1545521319284838602",
+      "messageId": "1580659178622550150",
+      "messageIds": [
+        "1580659178622550150"
+      ]
+    },
+    {
+      "campaignId": "a24c3efc-1e4c-421a-9daa-f5ab97695e97",
+      "name": "TGA2026 Emote",
+      "channelId": "1545521319284838602",
+      "messageId": "1580479369002876931",
+      "messageIds": [
+        "1580479369002876931"
+      ]
+    },
+    {
+      "campaignId": "8b2b4162-b57c-4f53-a3d4-6797dc0a378a",
+      "name": "D&D Mimic",
+      "channelId": "1545521319284838602",
+      "messageId": "1580317364241567750",
+      "messageIds": [
+        "1580317364241567750"
+      ]
+    },
+    {
+      "campaignId": "1433590a-3ea2-480c-95ed-92e0e5ac6c96",
+      "name": "D&D Red Dragon",
+      "channelId": "1545521319284838602",
+      "messageId": "1580317362148741312",
+      "messageIds": [
+        "1580317362148741312"
+      ]
+    },
+    {
+      "campaignId": "bd41149a-6005-4aeb-9f25-2026234a0493",
+      "name": "Rustmas 2026",
+      "channelId": "1545521319284838602",
+      "messageId": "1580305266463867083",
+      "messageIds": [
+        "1580305266463867083"
+      ]
+    },
+    {
+      "campaignId": "aa0cdaaf-1d8e-485d-b29b-4b4d503adac3",
+      "name": "Xenoflora",
+      "channelId": "1545521319284838602",
+      "messageId": "1580273066519302175",
+      "messageIds": [
+        "1580273066519302175"
+      ]
+    },
+    {
+      "campaignId": "383f794d-67d0-4505-af70-374c6cd301f3",
+      "name": "Brysko",
+      "channelId": "1545521319284838602",
+      "messageId": "1580269055791861831",
+      "messageIds": [
+        "1580269055791861831"
+      ]
+    },
+    {
+      "campaignId": "bf3d4861-62ea-4ff7-a080-c2c493890819",
+      "name": "Predator Icon",
+      "channelId": "1545521319284838602",
+      "messageId": "1579927075106717727",
+      "messageIds": [
+        "1579927075106717727"
+      ]
+    },
+    {
+      "campaignId": "bf3d4861-62ea-4ff7-a080-c2c493890819",
+      "name": "Apex Sigil",
+      "channelId": "1545521319284838602",
+      "messageId": "1579927073299108032",
+      "messageIds": [
+        "1579927073299108032"
+      ]
+    },
+    {
+      "campaignId": "e9f8485f-0c90-4598-a225-321474f5852b",
+      "name": "Dragonwilds Prayer Icon",
+      "channelId": "1545521319284838602",
+      "messageId": "1579830715674140774",
+      "messageIds": [
+        "1579830715674140774"
+      ]
+    },
+    {
+      "campaignId": "691c0a1a-f2c5-4fe1-85a8-09ed60023a04",
+      "name": "ARC Logo",
+      "channelId": "1545521319284838602",
+      "messageId": "1579818648204484659",
+      "messageIds": [
+        "1579818648204484659"
+      ]
+    },
+    {
+      "campaignId": "691c0a1a-f2c5-4fe1-85a8-09ed60023a04",
+      "name": "ARC Duck",
+      "channelId": "1545521319284838602",
+      "messageId": "1579818645075525725",
+      "messageIds": [
+        "1579818645075525725"
+      ]
+    },
+    {
+      "campaignId": "13a969f7-79ee-449a-af24-d2ce90778eec",
+      "name": "2026 GTWS Finals - Skyline",
+      "channelId": "1545521319284838602",
+      "messageId": "1578683356302934149",
+      "messageIds": [
+        "1578683356302934149"
+      ]
+    },
+    {
+      "campaignId": "4bec7bbe-d891-4fc2-b1e2-eb37ccb92e9a",
+      "name": "Mega Man",
+      "channelId": "1545521319284838602",
+      "messageId": "1578569629859848357",
+      "messageIds": [
+        "1578569629859848357"
+      ]
+    },
+    {
+      "campaignId": "2ada2729-a6da-4413-b286-5184fcbe6992",
+      "name": "WoTSteve",
+      "channelId": "1545521319284838602",
+      "messageId": "1578461120505839789",
+      "messageIds": [
+        "1578461120505839789"
+      ]
+    },
+    {
+      "campaignId": "371b719b-9b5f-4ebc-aef0-fd7e813c0110",
+      "name": "St Trina",
+      "channelId": "1545521319284838602",
+      "messageId": "1578321048351412309",
+      "messageIds": [
+        "1578321048351412309"
+      ]
+    },
+    {
+      "campaignId": "691adb5d-30e9-4a7d-9698-db8dbc247a64",
+      "name": "Aion 2",
+      "channelId": "1545521319284838602",
+      "messageId": "1578321046057263145",
+      "messageIds": [
+        "1578321046057263145"
+      ]
+    },
+    {
+      "campaignId": "d11a2587-5c67-401e-b7d6-562e58b38f87",
+      "name": "Jeff-Pool",
+      "channelId": "1545521319284838602",
+      "messageId": "1578321044349915208",
+      "messageIds": [
+        "1578321044349915208"
+      ]
+    },
+    {
+      "campaignId": "9f52d581-7398-4b14-be3d-ed991983669a",
+      "name": "Fast53",
+      "channelId": "1545521319284838602",
+      "messageId": "1578321034380320799",
+      "messageIds": [
+        "1578321034380320799"
+      ]
+    },
+    {
+      "campaignId": "614327a0-43eb-4af0-ae41-4c28bdd9ab81",
+      "name": "ACE COMBAT 8 Tasha",
+      "channelId": "1545521319284838602",
+      "messageId": "1577958559017213953",
+      "messageIds": [
+        "1577958559017213953"
+      ]
+    },
+    {
+      "campaignId": "54817d71-d142-49be-84aa-05ddd2663577",
+      "name": "RuneScape Quest Icon",
+      "channelId": "1545521319284838602",
+      "messageId": "1577644092853198992",
+      "messageIds": [
+        "1577644092853198992"
+      ]
+    },
+    {
+      "campaignId": "0dabe2d0-0e5b-4767-b744-e189ac6c2e12",
+      "name": "RuneScape Quest Icon",
+      "channelId": "1545521319284838602",
+      "messageId": "1577644090051534942",
+      "messageIds": [
+        "1577644090051534942"
+      ]
+    },
+    {
+      "campaignId": "4b88be4d-4575-4010-9cc0-a9171d50d620",
+      "name": "Clixmas",
+      "channelId": "1545521319284838602",
+      "messageId": "1577596209969758330",
+      "messageIds": [
+        "1577596209969758330"
+      ]
+    },
+    {
+      "campaignId": "4b88be4d-4575-4010-9cc0-a9171d50d620",
+      "name": "Santa Clix",
+      "channelId": "1545521319284838602",
+      "messageId": "1577596202889908355",
+      "messageIds": [
+        "1577596202889908355"
+      ]
+    },
+    {
+      "campaignId": "ed9141d3-f019-4f1c-9264-20128a824aee",
+      "name": "Fallout 76: World Pets",
+      "channelId": "1545521319284838602",
+      "messageId": "1577371317848768553",
+      "messageIds": [
+        "1577371317848768553"
+      ]
+    },
+    {
+      "campaignId": "6f59c27d-9c95-42fc-822a-b922c57f451a",
+      "name": "Two Point Pet Rock",
+      "channelId": "1545521319284838602",
+      "messageId": "1577339466048081921",
+      "messageIds": [
+        "1577339466048081921"
+      ]
+    },
+    {
+      "campaignId": "6f59c27d-9c95-42fc-822a-b922c57f451a",
+      "name": "Two Point Dino",
+      "channelId": "1545521319284838602",
+      "messageId": "1577339464378748949",
+      "messageIds": [
+        "1577339464378748949"
+      ]
+    },
+    {
+      "campaignId": "c5eb8beb-0b9b-4f2f-8cff-1081902a9bb9",
+      "name": "Witcher Holidays Geralt",
+      "channelId": "1545521319284838602",
+      "messageId": "1577284870189744181",
+      "messageIds": [
+        "1577284870189744181"
+      ]
+    },
+    {
+      "campaignId": "c5eb8beb-0b9b-4f2f-8cff-1081902a9bb9",
+      "name": "Witcher Holidays Ciri",
+      "channelId": "1545521319284838602",
+      "messageId": "1577284867874365484",
+      "messageIds": [
+        "1577284867874365484"
+      ]
+    },
+    {
+      "campaignId": "2408bac4-b783-41b3-bf73-51667089e31b",
+      "name": "RuneScape Santa Hat",
+      "channelId": "1545521319284838602",
+      "messageId": "1577113914045505620",
+      "messageIds": [
+        "1577113914045505620"
+      ]
+    },
+    {
+      "campaignId": "f2c668e9-7d9c-46ca-9d30-2411679d26aa",
+      "name": "Jordan x Space Jam TCSD",
+      "channelId": "1545521319284838602",
+      "messageId": "1573231565264265276",
+      "messageIds": [
+        "1573231565264265276"
+      ]
+    },
+    {
+      "campaignId": "eca86515-695e-4986-b3f5-ac8216ae025b",
+      "name": "Jordan x Space Jam",
+      "channelId": "1545521319284838602",
+      "messageId": "1573063774867300444",
+      "messageIds": [
+        "1573063774867300444"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Golden Iguana",
+      "channelId": "1545521319284838602",
+      "messageId": "1572635376156278815",
+      "messageIds": [
+        "1572635376156278815"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Welcome 2 Miami",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634313122652271",
+      "messageIds": [
+        "1572634313122652271"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Scored Big",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634307825246312",
+      "messageIds": [
+        "1572634307825246312"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Bleed Miami",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634294608855114",
+      "messageIds": [
+        "1572634294608855114"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Miami Chain",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634285817602181",
+      "messageIds": [
+        "1572634285817602181"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Diamond Chain",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634280750874725",
+      "messageIds": [
+        "1572634280750874725"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Gold Chain",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634275688480930",
+      "messageIds": [
+        "1572634275688480930"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Silver Chain",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634269350764565",
+      "messageIds": [
+        "1572634269350764565"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Bronze Chain",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634263260631191",
+      "messageIds": [
+        "1572634263260631191"
+      ]
+    },
+    {
+      "campaignId": "b7669f9e-c69c-4a9b-a3b2-36266c1bdfc0",
+      "name": "Purple Chain",
+      "channelId": "1545521319284838602",
+      "messageId": "1572634258126803015",
+      "messageIds": [
+        "1572634258126803015"
+      ]
+    },
+    {
+      "campaignId": "1f04121b-9c6b-4ae8-bdd5-9833c96a64ae",
+      "name": "RuneScape GnomePlush",
+      "channelId": "1545521319284838602",
+      "messageId": "1572604774560436275",
+      "messageIds": [
+        "1572604774560436275"
+      ]
+    },
+    {
+      "campaignId": "a8ce1281-5c82-4fbe-9a18-3e7d02e1e7b6",
+      "name": "RuneScape Bones",
+      "channelId": "1545521319284838602",
+      "messageId": "1572604771267903642",
+      "messageIds": [
+        "1572604771267903642"
+      ]
+    },
+    {
+      "campaignId": "a1fbeb48-f98d-49d4-845c-9591328aae55",
+      "name": "Gallica Badge",
+      "channelId": "1545521319284838602",
+      "messageId": "1572264409076859044",
+      "messageIds": [
+        "1572264409076859044"
+      ]
+    },
+    {
+      "campaignId": "5acbe8a4-35f3-45c8-afaa-3f0483fd17bb",
+      "name": "DOOM: The Dark Ages Badge",
+      "channelId": "1545521319284838602",
+      "messageId": "1572264406799351829",
+      "messageIds": [
+        "1572264406799351829"
+      ]
+    },
+    {
+      "campaignId": "8eec7cdc-abb9-4fd0-8582-91d4e7c6a99a",
+      "name": "Jordan x Space Jam",
+      "channelId": "1545521319284838602",
+      "messageId": "1571231092151943290",
+      "messageIds": [
+        "1571231092151943290"
+      ]
+    },
+    {
+      "campaignId": "e2536322-2711-4d61-8bdc-400214ec79ca",
+      "name": "Jordan x Space Jam",
+      "channelId": "1545521319284838602",
+      "messageId": "1570899063623122995",
+      "messageIds": [
+        "1570899063623122995"
+      ]
+    },
+    {
+      "campaignId": "0abec32e-4bfc-46f8-b3ca-90703658639a",
+      "name": "K/DA Fan",
+      "channelId": "1545521319284838602",
+      "messageId": "1570831290645749832",
+      "messageIds": [
+        "1570831290645749832"
+      ]
+    },
+    {
+      "campaignId": "75c720c5-2d82-4163-b7c1-18537404585e",
+      "name": "Streamer Awards 2026 Vote",
+      "channelId": "1545521319284838602",
+      "messageId": "1570486021194252462",
+      "messageIds": [
+        "1570486021194252462"
+      ]
+    },
+    {
+      "campaignId": "556b21e6-9e53-471e-ad40-730910c6c6f5",
+      "name": "Pentakill Fan",
+      "channelId": "1545521319284838602",
+      "messageId": "1568659860424491029",
+      "messageIds": [
+        "1568659860424491029"
+      ]
+    },
+    {
+      "campaignId": "7fd0b5de-69c5-4f30-924e-59adaa29a362",
+      "name": "Joy",
+      "channelId": "1545521319284838602",
+      "messageId": "1568236636787974236",
+      "messageIds": [
+        "1568236636787974236"
+      ]
+    },
+    {
+      "campaignId": "7fd0b5de-69c5-4f30-924e-59adaa29a362",
+      "name": "Pearl",
+      "channelId": "1545521319284838602",
+      "messageId": "1568236635437408312",
+      "messageIds": [
+        "1568236635437408312"
+      ]
+    },
+    {
+      "campaignId": "7fd0b5de-69c5-4f30-924e-59adaa29a362",
+      "name": "Clover",
+      "channelId": "1545521319284838602",
+      "messageId": "1568236634011336795",
+      "messageIds": [
+        "1568236634011336795"
+      ]
+    },
+    {
+      "campaignId": "7fd0b5de-69c5-4f30-924e-59adaa29a362",
+      "name": "KawaiiDozer",
+      "channelId": "1545521319284838602",
+      "messageId": "1568236632123908217",
+      "messageIds": [
+        "1568236632123908217"
+      ]
+    },
+    {
+      "campaignId": "3e27da93-de21-4977-91db-e889991c7ff1",
+      "name": "Horde Badge",
+      "channelId": "1545521319284838602",
+      "messageId": "1567572762078486548",
+      "messageIds": [
+        "1567572762078486548"
+      ]
+    },
+    {
+      "campaignId": "3e27da93-de21-4977-91db-e889991c7ff1",
+      "name": "Alliance Badge",
+      "channelId": "1545521319284838602",
+      "messageId": "1567572757607358525",
+      "messageIds": [
+        "1567572757607358525"
+      ]
+    },
+    {
+      "campaignId": "f7f57488-112f-40c8-b63a-0f3cac98f2c6",
+      "name": "DbD Halloween 2026 Badge",
+      "channelId": "1545521319284838602",
+      "messageId": "1566900818274287768",
+      "messageIds": [
+        "1566900818274287768"
+      ]
+    },
+    {
+      "campaignId": "882ccb61-0d4c-4fe6-a5c5-3156e8a033ab",
+      "name": "Warrior Jar Alexander",
+      "channelId": "1545521319284838602",
+      "messageId": "1566900816928051241",
+      "messageIds": [
+        "1566900816928051241"
+      ]
+    },
+    {
+      "campaignId": "8e11caba-addf-42e3-8a10-4f137e9ad5e5",
+      "name": "Alpha Chat",
+      "channelId": "1545521319284838602",
+      "messageId": "1565745659850526793",
+      "messageIds": [
+        "1565745659850526793"
+      ]
+    },
+    {
+      "campaignId": "e0fc7be6-36ff-4f69-bfbc-41e2bda66ddd",
+      "name": "Quest Complete Chat",
+      "channelId": "1545521319284838602",
+      "messageId": "1565745657979867157",
+      "messageIds": [
+        "1565745657979867157"
+      ]
+    }
+  ],
+  "kickPublishedRewardSuppressions": [
+    {
+      "campaignName": "NaviGang",
+      "name": "NaviGang",
+      "campaignStart": "2026-12-08T03:02:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1579754604038590565",
+      "messageIds": [
+        "1579754604038590565"
+      ]
+    },
+    {
+      "campaignName": "NaviGang Chanty",
+      "name": "Que Riico",
+      "campaignStart": "2026-12-08T03:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1579754602654339113",
+      "messageIds": [
+        "1579754602654339113"
+      ]
+    },
+    {
+      "campaignName": "NaviGang Lasapaaaaa",
+      "name": "Sapa Rabia",
+      "campaignStart": "2026-12-08T03:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1579754601073217607",
+      "messageIds": [
+        "1579754601073217607"
+      ]
+    },
+    {
+      "campaignName": "NaviGang Samulx",
+      "name": "Sami Pillo",
+      "campaignStart": "2026-12-08T03:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1579754599743488081",
+      "messageIds": [
+        "1579754599743488081"
+      ]
+    },
+    {
+      "campaignName": "NaviGang Rey de la City",
+      "name": "Party Rey",
+      "campaignStart": "2026-12-08T03:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1579754598409838654",
+      "messageIds": [
+        "1579754598409838654"
+      ]
+    },
+    {
+      "campaignName": "NaviGang Westcol",
+      "name": "Navi Lambo",
+      "campaignStart": "2026-12-08T03:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1579754594345681008",
+      "messageIds": [
+        "1579754594345681008"
+      ]
+    },
+    {
+      "campaignName": "SQV Valorant 2026 Spain",
+      "name": "SQVRadiante",
+      "campaignStart": "2026-12-04T09:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1578337024593760287",
+      "messageIds": [
+        "1578337024593760287"
+      ]
+    },
+    {
+      "campaignName": "SQV Valorant 2026 Spain",
+      "name": "SQVDiamante",
+      "campaignStart": "2026-12-04T09:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1578337023230607451",
+      "messageIds": [
+        "1578337023230607451"
+      ]
+    },
+    {
+      "campaignName": "SQV Valorant 2026 Spain",
+      "name": "SQVPlatino",
+      "campaignStart": "2026-12-04T09:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1578337021691174995",
+      "messageIds": [
+        "1578337021691174995"
+      ]
+    },
+    {
+      "campaignName": "SQV Valorant 2026 Spain",
+      "name": "SQVHierro",
+      "campaignStart": "2026-12-04T09:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1578337020189610066",
+      "messageIds": [
+        "1578337020189610066"
+      ]
+    },
+    {
+      "campaignName": "SQV Valorant 2026 Spain",
+      "name": "Mixwtf",
+      "campaignStart": "2026-12-04T09:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1578337017920618658",
+      "messageIds": [
+        "1578337017920618658"
+      ]
+    },
+    {
+      "campaignName": "KICK Fortnite Tournament Drop",
+      "name": "Stare",
+      "campaignStart": "2026-11-30T04:45:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1576958293505736776",
+      "messageIds": [
+        "1576958293505736776"
+      ]
+    },
+    {
+      "campaignName": "KICK Fortnite Tournament Drop",
+      "name": "Boxed Up",
+      "campaignStart": "2026-11-30T04:45:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1576958288757530725",
+      "messageIds": [
+        "1576958288757530725"
+      ]
+    },
+    {
+      "campaignName": "KICK Fortnite Tournament Drop",
+      "name": "95-5",
+      "campaignStart": "2026-11-30T04:45:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1576958287306432563",
+      "messageIds": [
+        "1576958287306432563"
+      ]
+    },
+    {
+      "campaignName": "POWR CLASH",
+      "name": "PowrClash Emote",
+      "campaignStart": "2026-11-29T15:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1576615866047406244",
+      "messageIds": [
+        "1576615866047406244"
+      ]
+    },
+    {
+      "campaignName": "CS2 MAJOR 2026",
+      "name": "No Kit No Clue Emote",
+      "campaignStart": "2026-11-27T05:45:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1575768304226795531",
+      "messageIds": [
+        "1575768304226795531"
+      ]
+    },
+    {
+      "campaignName": "CS2 MAJOR 2026",
+      "name": "BIGT Emote",
+      "campaignStart": "2026-11-27T05:45:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1575768302804795508",
+      "messageIds": [
+        "1575768302804795508"
+      ]
+    },
+    {
+      "campaignName": "CS2 MAJOR 2026",
+      "name": "FLASHED Emote",
+      "campaignStart": "2026-11-27T05:45:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1575768301118820395",
+      "messageIds": [
+        "1575768301118820395"
+      ]
+    },
+    {
+      "campaignName": "Sunset Drop",
+      "name": "SunsetK",
+      "campaignStart": "2026-11-18T11:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1572568911256489985",
+      "messageIds": [
+        "1572568911256489985"
+      ]
+    },
+    {
+      "campaignName": "R10 Comeback",
+      "name": "R10 Shaka Emote",
+      "campaignStart": "2026-11-15T15:30:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1571551806964891831",
+      "messageIds": [
+        "1571551806964891831"
+      ]
+    },
+    {
+      "campaignName": "Stream Fighters 5",
+      "name": "SF5 Emote",
+      "campaignStart": "2026-11-14T21:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1571271909100748983",
+      "messageIds": [
+        "1571271909100748983"
+      ]
+    },
+    {
+      "campaignName": "Safezone Miami",
+      "name": "Safezone Greed Cx Emote",
+      "campaignStart": "2026-11-13T20:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1570898939144839269",
+      "messageIds": [
+        "1570898939144839269"
+      ]
+    },
+    {
+      "campaignName": "Chat Emote - K/DA",
+      "name": "Chat Emote - K/DA",
+      "campaignStart": "2026-11-13T08:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1570725080470659097",
+      "messageIds": [
+        "1570725080470659097"
+      ]
+    },
+    {
+      "campaignName": "KICK Talk Ed VS Ethan",
+      "name": "Eddie VS Ethan",
+      "campaignStart": "2026-10-10T13:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1570095986351542364",
+      "messageIds": [
+        "1570095986351542364"
+      ]
+    },
+    {
+      "campaignName": "KICK Talk Ed VS Ethan",
+      "name": "Eddie Emote",
+      "campaignStart": "2026-10-10T13:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1570094709257273365",
+      "messageIds": [
+        "1570094709257273365"
+      ]
+    },
+    {
+      "campaignName": "KICK Talk Ed VS Ethan",
+      "name": "Ethan Emote",
+      "campaignStart": "2026-10-10T13:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1570094707529351330",
+      "messageIds": [
+        "1570094707529351330"
+      ]
+    },
+    {
+      "campaignName": "Fat Camp 2",
+      "name": "NoNeckJay Wide Emote",
+      "campaignStart": "2026-11-10T23:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1570000297781100575",
+      "messageIds": [
+        "1570000297781100575"
+      ]
+    },
+    {
+      "campaignName": "Fat Camp 2",
+      "name": "Cuffem Wide Emote",
+      "campaignStart": "2026-11-10T23:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1570000295671496757",
+      "messageIds": [
+        "1570000295671496757"
+      ]
+    },
+    {
+      "campaignName": "Fat Camp 2",
+      "name": "Gorlock Wide Emote",
+      "campaignStart": "2026-11-10T23:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1570000291821133974",
+      "messageIds": [
+        "1570000291821133974"
+      ]
+    },
+    {
+      "campaignName": "Treasure Hunt",
+      "name": "Chest Golden K Emote",
+      "campaignStart": "2026-11-10T00:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1569717620465213543",
+      "messageIds": [
+        "1569717620465213543"
+      ]
+    },
+    {
+      "campaignName": "Treasure Hunt",
+      "name": "Chest Bomb Emote",
+      "campaignStart": "2026-11-10T00:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1569717618619850764",
+      "messageIds": [
+        "1569717618619850764"
+      ]
+    },
+    {
+      "campaignName": "Treasure Hunt",
+      "name": "Chest Potion Emote",
+      "campaignStart": "2026-11-10T00:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1569717615230849096",
+      "messageIds": [
+        "1569717615230849096"
+      ]
+    },
+    {
+      "campaignName": "Chat Emote - Pentakill",
+      "name": "Chat Emote - Pentakill",
+      "campaignStart": "2026-11-07T08:00:00.000Z",
+      "channelId": "1545521319284838602",
+      "messageId": "1568550736634187857",
+      "messageIds": [
+        "1568550736634187857"
+      ]
+    }
+  ]
 }
