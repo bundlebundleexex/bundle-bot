@@ -44,7 +44,7 @@ const KNOWN_CAMPAIGN_CATEGORIES = new Map([
 ]);
 const FREE_ROLE_ID = process.env.TWITCH_BADGE_FREE_ROLE_ID?.trim() || "1545400230504046602";
 const PAID_ROLE_ID = process.env.TWITCH_BADGE_PAID_ROLE_ID?.trim() || "1545511812148236378";
-const REWARD_MESSAGE_FORMAT_VERSION = 10;
+const REWARD_MESSAGE_FORMAT_VERSION = 11;
 const RENEWAL_MIN_EXTENSION_MS = 20 * 60 * 60 * 1000;
 const PAGE_SIZE = 500;
 const DETAIL_CONCURRENCY = 10;
@@ -728,26 +728,18 @@ function getAccessDescription(reward) {
 }
 
 function getWhereToWatch(reward) {
-  const categoryUrl = getTwitchCategoryDropsUrl(reward);
   const categoryLinks = getEligibleCategoryLinks(reward);
   const channels = (Array.isArray(reward.channels) ? reward.channels : [])
     .filter(channel => channel?.name);
   if (channels.length) {
-    const links = getAllowedChannelLinks(reward);
-    const label = channels.length === 1 ? "na kanale:" : "na kanałach:";
-    const categoryFilter = categoryLinks.length
-      ? ` · dropy w kategoriach: ${categoryLinks.join(", ")}`
-      : categoryUrl
-        ? ` · [kanały z włączonymi dropami](${categoryUrl})`
-      : "";
-    return `${label} ${links.join(", ")}${categoryFilter}`;
+    return channels.length === 1 ? "na kanale wskazanym poniżej" : "na kanałach wskazanych poniżej";
   }
 
   if (categoryLinks.length > 1) {
-    return `w jednej z kategorii: ${categoryLinks.join(", ")}`;
+    return "w jednej z kategorii podanych wyżej";
   }
-  if (categoryUrl) {
-    return `w kategorii: [${reward.gameName}](${categoryUrl})`;
+  if (categoryLinks.length === 1) {
+    return "w kategorii podanej wyżej";
   }
 
   return `w kategorii: ${reward.gameName}`;
@@ -817,15 +809,14 @@ function getPokemonEvolutionAccess(reward) {
 }
 
 function getAccessLine(reward) {
-  const categoryUrl = getTwitchCategoryDropsUrl(reward);
   const categoryLinks = getEligibleCategoryLinks(reward);
-  const channelCount = getAllowedChannelNames(reward).length;
+  const channelCount = Math.max(getAllowedChannelNames(reward).length, Number(reward.channelCount) || 0);
   const location = channelCount
     ? `${channelCount === 1 ? "na kanale biorącym udział" : "na kanałach biorących udział"} (lista poniżej)`
     : categoryLinks.length > 1
-      ? `w jednej z kategorii: ${categoryLinks.join(", ")}`
-    : categoryUrl
-      ? `w kategorii: [${reward.gameName}](${categoryUrl})`
+      ? "w jednej z kategorii podanych wyżej"
+    : categoryLinks.length === 1
+      ? "w kategorii podanej wyżej"
       : `w kategorii: ${reward.gameName}`;
   if (reward.collectionInfo) {
     const info = reward.collectionInfo;
@@ -909,13 +900,13 @@ function makeRewardEmbed(reward) {
 
   if (reward.imageUrl) embed.setThumbnail(reward.imageUrl);
   const channelLinks = getAllowedChannelLinks(reward);
-  const categoryUrl = getTwitchCategoryDropsUrl(reward);
   const categoryLinks = getEligibleCategoryLinks(reward);
-  const categoryLabel = categoryLinks.length
+  const specificChannelCampaign = channelLinks.length > 0 || Number(reward.channelCount) > 0;
+  const categoryLabel = categoryLinks.length > 1
     ? categoryLinks.join(", ")
-    : reward.gameName;
+    : categoryLinks[0] || reward.gameName;
   const details = [
-    `**Kategoria:** ${categoryLabel}`,
+    specificChannelCampaign ? null : `${categoryLinks.length > 1 ? "**Kategorie:**" : "**Kategoria:**"} ${categoryLabel}`,
     getAccessLine(reward),
     `**Start:** ${formatDate(reward.campaignStart)}`,
     `**Koniec:** ${formatDate(reward.campaignEnd)}`,
@@ -940,22 +931,12 @@ function makeRewardEmbed(reward) {
   }
 
   if (channelLinks.length > 0 && channelLinks.length <= 9) {
-    // A short campaign-specific allowlist is more useful than a generic
-    // category directory and avoids implying that unrelated drops qualify.
     details.push(`**Kanały biorące udział:** ${channelLinks.join(", ")}`);
     if (Number(reward.channelCount) > channelLinks.length) {
-      const directories = categoryLinks.length
-        ? categoryLinks.join(" · ")
-        : categoryUrl ? `[Zobacz transmisje z aktywnymi dropami](${categoryUrl})` : "";
-      details.push(`Lista z API obejmuje ${channelLinks.length} z ${reward.channelCount} kanałów.${directories ? ` Pozostałe: ${directories}` : ""}`);
+      details.push(`Lista z API obejmuje ${channelLinks.length} z ${reward.channelCount} kanałów.`);
     }
   } else if (channelLinks.length > 9) {
     const header = "**Kanały biorące udział:** ";
-    const directoryLink = categoryLinks.length
-      ? `Transmisje z aktywnymi dropami: ${categoryLinks.join(" · ")}`
-      : categoryUrl
-        ? `[Zobacz transmisje z aktywnymi dropami w tej kategorii](${categoryUrl})`
-        : null;
     const baseDescription = details.join("\n");
     const visibleLinks = [];
 
@@ -964,8 +945,7 @@ function makeRewardEmbed(reward) {
       const totalKnown = Math.max(channelLinks.length, Number(reward.channelCount) || 0);
       const remaining = Math.max(0, totalKnown - candidateLinks.length);
       const suffix = [
-        remaining > 0 ? `… i jeszcze ${remaining} kanałów.` : null,
-        directoryLink
+        remaining > 0 ? `… i jeszcze ${remaining} kanałów.` : null
       ].filter(Boolean).join("\n");
       const candidateDescription = [
         baseDescription,
@@ -981,7 +961,8 @@ function makeRewardEmbed(reward) {
     const remaining = Math.max(0, totalKnown - visibleLinks.length);
     details.push(`${header}${visibleLinks.join(", ")}`);
     if (remaining > 0) details.push(`… i jeszcze ${remaining} kanałów.`);
-    if (directoryLink) details.push(directoryLink);
+  } else if (specificChannelCampaign) {
+    details.push("**Kanały biorące udział:** Twitch nie udostępnił ich nazw.");
   }
   embed.setDescription(details.join("\n"));
   return embed;
