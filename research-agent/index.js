@@ -12,7 +12,7 @@ const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state")
 const STATE_PATH = path.join(STATE_DIR, "state.json");
 const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-dexerto-v5";
 const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
-const EDITORIAL_RECHECK_VERSION = "2026-12-18-rtings-demon-slayer-v4";
+const EDITORIAL_RECHECK_VERSION = "2026-12-18-mobile-games-business-only-v5";
 const EDITORIAL_RECHECK_START = new Date("2026-12-15T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
@@ -119,12 +119,16 @@ function isTechTestManipulation(text) {
     && /\b(manipulat\w*|improv\w*|boost\w*|adjust\w*|detect\w*|reference\w*|odnies\w*|popraw\w*|podejrz\w*|mechanis\w*|mechanizm\w*)\b/.test(normalized);
 }
 
-function isMajorMobileGameReturn(text) {
+function isMobileGameStory(text) {
   const normalized = String(text || "").toLocaleLowerCase("pl-PL");
-  return /\b(demon slayer|kimetsu no yaiba)\b/.test(normalized)
-    && /\b(mobile|mobiln\w*|smartphone|telefon\w*)\b/.test(normalized)
-    && /\b(launch\w*|release\w*|premier\w*|termin premiery|spring 2027|wiosn\w* 2027)\b/.test(normalized)
-    && /\b(after years|years of silence|po latach ciszy|po długiej ciszy|po latach przerwy|after a long silence)\b/.test(normalized);
+  return /\b(mobile game|mobile games|mobile gaming|mobile title|smartphone game|gra mobilna|gry mobilne|gra na telefon|gry na telefony|rynek gier mobilnych)\b/.test(normalized)
+    || /\bmobiln\w*\b/.test(normalized) && /\b(game|games|gaming|gra|gry|gier|graczy|gacha)\b/.test(normalized);
+}
+
+function isMobileGameBusinessNews(text) {
+  const normalized = String(text || "").toLocaleLowerCase("pl-PL");
+  return /\b(revenue|sales|profit\w*|earnings|market share|market size|mobile gaming market|acqui\w*|merger\w*|buys? (?:the |a |an )?(?:company|studio|publisher)|funding|investment|layoff\w*|laid off|studio closure|shuts? down (?:the )?studio|bankrupt\w*|regulat\w*|lawsuit|monetiz\w*|loot boxes|lootbox\w*|gacha revenue|przychod\w*|zysk\w*|rynek gier mobilnych|przeję\w*|fuzj\w*|finansowan\w*|inwestyc\w*|zwoln\w*|zamyka studio|zamknięcie studia|upadło|regulac\w*|pozew|monetyzac\w*|skrzynk\w*)\b/.test(normalized)
+    || /sprzedaż|udział w rynku/.test(normalized);
 }
 
 function isOffTopicFilmTv(text) {
@@ -400,19 +404,18 @@ Profil twórcy na podstawie jego przykładów:
 - Głośny spór, fala krytyki/oburzenia, bojkot, oskarżenie albo kontrowersyjna decyzja firmy dotycząca gier lub technologii kieruj co najmniej do-sprawdzenia, jeśli jest konkretny konflikt lub reakcje. Dotyczy to także wypowiedzi znanych szefów firm. Nie wystarczy samo użycie słowa „kontrowersja” bez realnej stawki.
 - Podejrzenie manipulowania testami niezależnego recenzenta sprzętu (np. kod LG dopasowujący telewizory do procedur RTINGS) kieruj do do-sprawdzenia jako sprawę konsumencką/technologiczną.
 - Filmowe i serialowe spory, obsady oraz komentarze krytyków bez bezpośredniego związku z grami odrzucaj jako poza profilem kanału.
-- Powrót dużej marki mobilnej po latach ciszy z konkretnym terminem premiery (np. Demon Slayer: Kimetsu no Yaiba) kieruj co najmniej do-sprawdzenia.
 - Sama data wydania gry na dodatkowej platformie, bez dużej nowości lub wyjątkowego wpływu, ma 0 potencjału (np. Aliens: Fireteam Elite 2 na Switch 2).
 - Wyjątek od filtra dem: jeśli twórcy usunęli demo z obawy przed klonowaniem gry przez AI, a pełna gra zaliczyła wyjątkowo dużą premierę (np. ponad 50 tys. jednoczesnych graczy), traktuj to jako ciekawy news o AI i sukcesie premiery, co najmniej do-sprawdzenia.
 - Duża, konkretna aktualizacja popularnej gry może być newsem: zapowiedź jednoczesnego otwarcia trzech rajdów w World of Warcraft: Forever kieruj co najmniej do-sprawdzenia. Nie sprowadzaj kilku dużych aktywności/obszarów w rozpoznawalnej grze do rutynowego patcha.
 - Nie traktuj „ciekawy-odrzucony” jako kosza na każdy słaby news. Do kompletnie-odrzucone kieruj: niszowe udogodnienia MMO (np. podróż między regionami FFXIV), lokalną rozbudowę aren esportowych bez wpływu na graczy (np. druga arena w São Paulo), miesięczne kalendarze premier/listy cozy games, niszowe cozy/pet-simy bez dużej marki, planszowe adaptacje gier, bardzo szczegółowe elementy chłodzenia CPU/undervoltingu bez mierzalnego wpływu na użytkownika oraz zwykłe rotacje/feature'y gier.
 - Duże decyzje o studiach i ich przyszłości są newsami, nie promocjami: raport o możliwym uratowaniu, sprzedaży lub zamknięciu znanego studia (np. Arkane) kieruj co najmniej do-sprawdzenia, opisując niepewność. Nie klasyfikuj słowa „deal” w znaczeniu umowy przejęcia/sprzedaży jako promocji sklepowej.
-- Fortnite: pomijaj zwykłe mapy/tryby i gry UGC tworzone w Fortnite; przepuszczaj istotne przecieki/plotki o dużych planach gry albo wyjątkowe wiadomości branżowe. Gry mobilne pozostają w zakresie, zwłaszcza duże marki jak Pokémon GO.
+- Fortnite: pomijaj zwykłe mapy/tryby i gry UGC tworzone w Fortnite; przepuszczaj istotne przecieki/plotki o dużych planach gry albo wyjątkowe wiadomości branżowe. Gry mobilne jako gry (premiery, daty, aktualizacje i zawartość) kieruj do kompletnie odrzuconych. Zostaw w zakresie istotne informacje biznesowe o rynku mobilnym: przychody/sprzedaż, przejęcia, zwolnienia, zamknięcia studiów, regulacje albo istotne modele monetyzacji.
 - Pojedyncze gry i kolekcje dodawane do katalogu Game Pass lub PS Plus, a także doniesienia/plotki o takich dodaniach, pomijaj jako 0-1. Sama dostępność starszej gry w abonamencie nie jest newsem dla tego kanału.
 - Oficjalna oferta odnowionych konsol przez Sony/Microsoft to temat sprzętowo-konsumencki, nie zwykła promocja. Kieruj przynajmniej do ciekawy-odrzucony; jeśli materiał podkreśla zaskakującą politykę producenta, cenę lub kontrowersje wokół odnowionego sprzętu, kieruj do do-sprawdzenia.
 - Sprzeczne, niepotwierdzone doniesienia o zeznaniach lub wypowiedziach szefów dużych firm technologicznych (np. NVIDIA) traktuj jako niejasne/przeciek i kieruj do leaks-i-plotki, jeśli jest w tym realny spór lub zarzut. Nie nazywaj materiału niewiarygodnym bez konkretnej podstawy.
 - Kobaltu i innych surowców/geopolityki nie oceniaj jako gamingowego newsa bez konkretnego, potwierdzonego wpływu na ceny lub dostępność konsol/PC. Niszowe gadżety (np. słuchawki do czytania ruchu ust) zwykle pomijaj.
 - Zwykłe spory patentowe i sądowe Apple dotyczące produktów niezwiązanych z grami pomijaj. Wyjątkiem są sprawy bezpośrednio dotyczące gier, App Store dla gier lub praw graczy.
-- Kalibracja na przykładach twórcy: artykuł o trojanie podszywającym się pod bank może dostać 2-4/10; termin PC Gaming Show: Most Wanted z zapowiedziami 2-4/10; przyszła duża aktualizacja Windows 11 2-4/10; badanie o monopolu Steam co najmniej 5/10; raport o możliwym uratowaniu/sprzedaży Arkane co najmniej 5/10. Profesor Layton 9, niszowe porty/kolekcje (Second Stone, Lufia, Gal Gun), fanowskie mody i małe DLC (Caves of Qud) zwykle 0-1/10. Kolejna playlista/tryb do CoD, sequel Payday w Fortnite i niszowe gadżety bez szerszej historii zwykle 0-1/10. Zwykła rotacja Pokémon GO nie musi być newsowa, ale istotne informacje o rynku mobilnym i wielkich markach pozostają w zakresie.
+- Kalibracja na przykładach twórcy: artykuł o trojanie podszywającym się pod bank może dostać 2-4/10; termin PC Gaming Show: Most Wanted z zapowiedziami 2-4/10; przyszła duża aktualizacja Windows 11 2-4/10; badanie o monopolu Steam co najmniej 5/10; raport o możliwym uratowaniu/sprzedaży Arkane co najmniej 5/10. Profesor Layton 9, niszowe porty/kolekcje (Second Stone, Lufia, Gal Gun), fanowskie mody i małe DLC (Caves of Qud) zwykle 0-1/10. Kolejna playlista/tryb do CoD, sequel Payday w Fortnite, gry mobilne jako gry i niszowe gadżety bez szerszej historii zwykle 0-1/10. Istotne informacje biznesowe o rynku mobilnym pozostają w zakresie.
 - Mniejsze, ale konkretne tematy mogą trafić do ciekawy-odrzucony: wyczekiwana gra osiąga status gold (np. Metro 2039), znana gra ujawnia nietypową funkcję, twórca mówi coś konkretnego zza kulis albo popularna marka ma ważne wydarzenie. Zwykły harmonogram eventu może trafić tylko do ciekawy-odrzucony, jeśli event ma rozpoznawalne zapowiedzi; artykuł „jak oglądać” nadal jest informacją o evencie, nie poradnikiem do gry.
 - Zwykle pomijaj rutynowe patche, drobne poprawki balansu, standardowe zwiastuny i małe aktualizacje oraz newsy o celebrytach bez bezpośredniego związku z grami.
 
@@ -545,7 +548,8 @@ function enforceRoute(item, group) {
     && /\b(epic|fortnite|gaming|games|gry|gier)\b/.test(supportingText);
   const gamingControversy = isGamingControversy(supportingText);
   const techTestManipulation = isTechTestManipulation(supportingText);
-  const majorMobileGameReturn = isMajorMobileGameReturn(supportingText);
+  const mobileGameStory = isMobileGameStory(supportingText);
+  const mobileGameBusinessNews = isMobileGameBusinessNews(supportingText);
   const offTopicFilmTv = isOffTopicFilmTv(supportingText);
   const routineAliensPlatformPort = /\baliens?\b/.test(storyText)
     && /\bfireteam elite 2\b/.test(storyText)
@@ -579,10 +583,10 @@ function enforceRoute(item, group) {
     item.reason = "Podejrzenie wpływania przez producenta sprzętu na wyniki niezależnych testów.";
     return item.route;
   }
-  if (majorMobileGameReturn) {
-    item.route = "do-sprawdzenia";
-    item.score = Math.max(5, Math.min(score, 7));
-    item.reason = "Duża marka mobilna wraca po latach ciszy z konkretnym terminem premiery.";
+  if (mobileGameStory && !mobileGameBusinessNews) {
+    item.route = "skip";
+    item.score = 0;
+    item.reason = "News o samej grze mobilnej; poza zakresem kanału. Informacje biznesowe o rynku mobilnym pozostają w zakresie.";
     return item.route;
   }
   if (routineAliensPlatformPort) {
@@ -994,7 +998,8 @@ async function main() {
   if (state.editorialRecheckVersion !== EDITORIAL_RECHECK_VERSION && !state.editorialRecheckSince) {
     state.editorialRecheckSince = EDITORIAL_RECHECK_START.toISOString();
     state.editorialRecheckStartedAt = new Date(now).toISOString();
-    log("Włączam jednorazowe ponowne sprawdzenie tematów z 15 grudnia: podejrzenia manipulowania testami i powrotu Demon Slayer Mobile.");
+    state.editorialRecheckIds = {};
+    log("Włączam jednorazowe ponowne sprawdzenie tematów mobilnych i podejrzenia manipulowania testami od 15 grudnia.");
   }
   const rescoreVersion = "empty-2026-12-02-1447z";
   if (state.emptyBatchRescoreVersion !== rescoreVersion) {
@@ -1061,7 +1066,7 @@ async function main() {
         && /\b(director|dyrektor|twórca|writer|writing|pisan\w*)\b/.test(text);
       const breakoutAiDemoStory = isExceptionalAiDemoLaunch(text);
       const rtingsStory = isTechTestManipulation(text);
-      const demonSlayerReturnStory = isMajorMobileGameReturn(text);
+      const mobileGameBackfillStory = isMobileGameStory(text) && !isMobileGameBusinessNews(text);
       const executiveAiStory = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(text)
         && /\b(tim sweeney|ceo|chief executive|founder|założyciel|prezes|szef|dyrektor generalny)\b/.test(text)
         && /\b(controvers\w*|kontrowers\w*|backlash|will (?:keep|continue|still) using|won't (?:stop|quit)|nie zamierza|będzie korzystać|deklaruje|statement|says?)\b/.test(text)
@@ -1069,7 +1074,7 @@ async function main() {
       const wowStory = /\b(world of warcraft|wow forever)\b/.test(text)
         && /\b(three|3|trzy)\b/.test(text)
         && /\b(raids?|rajdy|raid tier)\b/.test(text);
-      if ((!aiStory && !wowStory && !breakoutAiDemoStory && !executiveAiStory && !rtingsStory && !demonSlayerReturnStory) || state.editorialRecheckIds[item.id]) continue;
+      if ((!aiStory && !wowStory && !breakoutAiDemoStory && !executiveAiStory && !rtingsStory && !mobileGameBackfillStory) || state.editorialRecheckIds[item.id]) continue;
       if (state.seen[item.id]) {
         delete state.seen[item.id];
         reopened += 1;
