@@ -12,8 +12,8 @@ const STATE_DIR = process.env.RESEARCH_DATA_DIR || path.join(__dirname, "state")
 const STATE_PATH = path.join(STATE_DIR, "state.json");
 const BOOTSTRAP_LOOKBACK_VERSION = "2026-12-backfill-restart-editorial-dexerto-v5";
 const BOOTSTRAP_LOOKBACK_START = new Date("2026-12-01T00:00:00+01:00");
-const EDITORIAL_RECHECK_VERSION = "2026-12-09-epic-ai-statement-and-prior-misses-v3";
-const EDITORIAL_RECHECK_START = new Date("2026-12-05T00:00:00+01:00");
+const EDITORIAL_RECHECK_VERSION = "2026-12-18-rtings-demon-slayer-v4";
+const EDITORIAL_RECHECK_START = new Date("2026-12-15T00:00:00+01:00");
 const CHANNELS = {
   "must-have": process.env.DISCORD_CHANNEL_MUST_HAVE,
   "leaks-i-plotki": process.env.DISCORD_CHANNEL_LEAKS,
@@ -109,6 +109,29 @@ function isGamingControversy(text) {
   const controversySignal = /\b(controvers\w*|backlash|criticism|criticiz\w*|boycott\w*|outrage|uproar|scandal\w*|accus\w*|under fire|sparks debate|angry|furious|kontrowers\w*|oburzen\w*|krytyk\w*|bojkot\w*|skandal\w*|oskar\w*|burz\w*|wściek\w*|fala krytyki|spór)\b/.test(normalized);
   const gamingOrTechContext = /\b(game|gaming|games|gamer|player|console|playstation|xbox|nintendo|steam|valve|epic|fortnite|studio|publisher|developer|gpu|nvidia|amd|intel|sony|microsoft|ea|ubisoft|rockstar|blizzard|activision|gamers|gry|gier|graczy|gracz|konsol|grach|wydawc\w*|stud\w*|twórc\w*|deweloper\w*|sprzęt|procesor|karta graficzna|ai|sztuczn\w*)\b/.test(normalized);
   return controversySignal && gamingOrTechContext;
+}
+
+function isTechTestManipulation(text) {
+  const normalized = String(text || "").toLocaleLowerCase("pl-PL");
+  return /\brtings\b/.test(normalized)
+    && /\b(lg|television|televisions|tv|telewizor\w*)\b/.test(normalized)
+    && /\b(code|coded|software|firmware|test\w*|benchmark\w*|score\w*|rating\w*|pomiar\w*|procedur\w*|wynik\w*)\b/.test(normalized)
+    && /\b(manipulat\w*|improv\w*|boost\w*|adjust\w*|detect\w*|reference\w*|odnies\w*|popraw\w*|podejrz\w*|mechanis\w*|mechanizm\w*)\b/.test(normalized);
+}
+
+function isMajorMobileGameReturn(text) {
+  const normalized = String(text || "").toLocaleLowerCase("pl-PL");
+  return /\b(demon slayer|kimetsu no yaiba)\b/.test(normalized)
+    && /\b(mobile|mobiln\w*|smartphone|telefon\w*)\b/.test(normalized)
+    && /\b(launch\w*|release\w*|premier\w*|termin premiery|spring 2027|wiosn\w* 2027)\b/.test(normalized)
+    && /\b(after years|years of silence|po latach ciszy|po długiej ciszy|po latach przerwy|after a long silence)\b/.test(normalized);
+}
+
+function isOffTopicFilmTv(text) {
+  const normalized = String(text || "").toLocaleLowerCase("pl-PL");
+  const filmTv = /\b(film\w*|movie\w*|cinema|marvel|tv series|television|serial\w*|kino|obsad\w*|aktor\w*|recenzent\w*)\b/.test(normalized);
+  const directGameLink = /\b(video game|video games|gaming|gameplay|game developer|game studio|gaming industry|game adaptation|based on (?:a )?(?:video )?game|gra wideo|gry wideo|adaptacj\w* gry|na podstawie gry|twórc\w* gier|seria gier|playstation|xbox|nintendo|steam|valve|rockstar|fortnite|gta|wiedźmin|resident evil)\b/.test(normalized);
+  return filmTv && !directGameLink;
 }
 
 function itemImage(item) {
@@ -375,6 +398,10 @@ Profil twórcy na podstawie jego przykładów:
 - Kontrowersja o tym, że dyrektor lub twórca gry użył generatywnej AI do napisania treści/DLC, zwłaszcza gdy przyznał się do słabej jakości lub pominięcia kontroli jakości, to co najmniej do-sprawdzenia nawet przy mniej popularnej grze. Nie odrzucaj jej wyłącznie dlatego, że gra ma niszową markę.
 - Publiczna, kontrowersyjna wypowiedź szefa lub założyciela dużej firmy gamingowej o dalszym używaniu AI w grach (np. Tima Sweeneya o Epic/Fortnite) to temat co najmniej do-sprawdzenia, nawet jeśli tytuł wspomina Fortnite Infinite lub inną konkretną zawartość.
 - Głośny spór, fala krytyki/oburzenia, bojkot, oskarżenie albo kontrowersyjna decyzja firmy dotycząca gier lub technologii kieruj co najmniej do-sprawdzenia, jeśli jest konkretny konflikt lub reakcje. Dotyczy to także wypowiedzi znanych szefów firm. Nie wystarczy samo użycie słowa „kontrowersja” bez realnej stawki.
+- Podejrzenie manipulowania testami niezależnego recenzenta sprzętu (np. kod LG dopasowujący telewizory do procedur RTINGS) kieruj do do-sprawdzenia jako sprawę konsumencką/technologiczną.
+- Filmowe i serialowe spory, obsady oraz komentarze krytyków bez bezpośredniego związku z grami odrzucaj jako poza profilem kanału.
+- Powrót dużej marki mobilnej po latach ciszy z konkretnym terminem premiery (np. Demon Slayer: Kimetsu no Yaiba) kieruj co najmniej do-sprawdzenia.
+- Sama data wydania gry na dodatkowej platformie, bez dużej nowości lub wyjątkowego wpływu, ma 0 potencjału (np. Aliens: Fireteam Elite 2 na Switch 2).
 - Wyjątek od filtra dem: jeśli twórcy usunęli demo z obawy przed klonowaniem gry przez AI, a pełna gra zaliczyła wyjątkowo dużą premierę (np. ponad 50 tys. jednoczesnych graczy), traktuj to jako ciekawy news o AI i sukcesie premiery, co najmniej do-sprawdzenia.
 - Duża, konkretna aktualizacja popularnej gry może być newsem: zapowiedź jednoczesnego otwarcia trzech rajdów w World of Warcraft: Forever kieruj co najmniej do-sprawdzenia. Nie sprowadzaj kilku dużych aktywności/obszarów w rozpoznawalnej grze do rutynowego patcha.
 - Nie traktuj „ciekawy-odrzucony” jako kosza na każdy słaby news. Do kompletnie-odrzucone kieruj: niszowe udogodnienia MMO (np. podróż między regionami FFXIV), lokalną rozbudowę aren esportowych bez wpływu na graczy (np. druga arena w São Paulo), miesięczne kalendarze premier/listy cozy games, niszowe cozy/pet-simy bez dużej marki, planszowe adaptacje gier, bardzo szczegółowe elementy chłodzenia CPU/undervoltingu bez mierzalnego wpływu na użytkownika oraz zwykłe rotacje/feature'y gier.
@@ -506,7 +533,7 @@ function enforceRoute(item, group) {
   const routineRoadmap = /\b(roadmap|mapa drogowa|plan rozwoju|harmonogram aktualizacji)\b/.test(storyText);
   const routinePromotion = /\b(promocj|rabat|przecen|oferta dnia|discount|save \$|\$\d+ off|\d+% off|on sale|sale on|black friday|polecane? zestawy? komputerow(?:e|y)|zestawy? komputerow(?:e|y)? do \d|komputer(?:a|y)? do \d+\s*(?:zł|pln)|budget pc build|pc build under \d|monitor(?:y|ów)? (?:gamingowe?|do gier)|słuchawk(?:i|ów)|keyboard|gaming mouse|akcesori(?:um|a))\b/.test(storyText);
   const routineGameContent = /\b(demo|dema|wersj(?:a|ę) próbna|free trial|playable demo|playlist(?:a|ę|y)?|playlist update|rotating mode|nowy tryb|tryb pve|pve mode|fanowski mod|fan-made mod|mods? adds?)\b/.test(storyText);
-  const knownFranchise = /\b(gta|grand theft auto|the witcher|wiedźmin|cyberpunk|elden ring|call of duty|pokemon|pokémon|zelda|mario|rockstar|cd projekt|resident evil|final fantasy|fortnite|minecraft|assassin.?s creed|elder scrolls|fallout|halo|battlefield|hades|hollow knight|stardew valley|subnautica|palworld|silksong|disco elysium|undertale|cuphead|terraria|valheim|balatro|clair obscur)\b/.test(storyText);
+  const knownFranchise = /\b(gta|grand theft auto|the witcher|wiedźmin|cyberpunk|elden ring|call of duty|pokemon|pokémon|zelda|mario|rockstar|cd projekt|resident evil|final fantasy|fortnite|minecraft|assassin.?s creed|elder scrolls|fallout|halo|battlefield|hades|hollow knight|stardew valley|subnautica|palworld|silksong|disco elysium|undertale|cuphead|terraria|valheim|balatro|clair obscur|demon slayer|kimetsu no yaiba)\b/.test(storyText);
   const supportingText = [storyText, ...(group?.items || []).flatMap((source) => [source.feedSummary, source.articleText])]
     .filter(Boolean).join(" ").toLocaleLowerCase("pl-PL");
   const gameAiControversy = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(supportingText)
@@ -517,6 +544,12 @@ function enforceRoute(item, group) {
     && /\b(controvers\w*|kontrowers\w*|backlash|will (?:keep|continue|still) using|won't (?:stop|quit)|nie zamierza|będzie korzystać|deklaruje|statement|says?)\b/.test(supportingText)
     && /\b(epic|fortnite|gaming|games|gry|gier)\b/.test(supportingText);
   const gamingControversy = isGamingControversy(supportingText);
+  const techTestManipulation = isTechTestManipulation(supportingText);
+  const majorMobileGameReturn = isMajorMobileGameReturn(supportingText);
+  const offTopicFilmTv = isOffTopicFilmTv(supportingText);
+  const routineAliensPlatformPort = /\baliens?\b/.test(storyText)
+    && /\bfireteam elite 2\b/.test(storyText)
+    && /\b(switch 2|nintendo switch 2)\b/.test(storyText);
   const exceptionalAiDemoLaunch = isExceptionalAiDemoLaunch(supportingText);
   const lowProfileGame = /\b(colec(?:tion|cja)|kolekcj[ae]|adds? (?:ps5|xbox|switch)|trafi także na|wersje na ps5|dlc|expansion)\b/.test(storyText) && !knownFranchise && !gameAiControversy || /\b(professor layton|fate\/extra(?: record)?)\b/.test(storyText);
   const routineFortniteContent = /\bfortnite\b/.test(storyText) && status !== "przeciek" && route !== "leaks-i-plotki" && !executiveAiStatement && !gamingControversy;
@@ -533,6 +566,31 @@ function enforceRoute(item, group) {
     || /\b(box cooler|stock cooler|stock cpu cooler|heatpipes?|heat pipes?|rurki cieplne|undervolting.*(each|every|individual|każdego)|undervolt.*(chiplet|per-core)|per-core undervolt)\b/.test(storyText);
   const unrelatedAppleCase = /\bapple\b/.test(storyText) && /\b(patent|patentowy|sąd|court|lawsuit|spór)\b/.test(storyText) && !/\b(epic games|app store|video game|gaming|grach|gry|gracz|developerzy gier)\b/.test(storyText);
   const noGamingImpact = /\b(cobalt|kobalt|dr konga|democratic republic of the congo)\b/.test(storyText) && !/\b(console|konsol|gpu|graphics card|karta graficzna|ram|memory|pamięć|price|cena|shortage|brak dostępności)\b/.test(storyText);
+
+  if (offTopicFilmTv) {
+    item.route = "skip";
+    item.score = 0;
+    item.reason = "Film lub serial bez bezpośredniego związku z grami albo technologią twórcy.";
+    return item.route;
+  }
+  if (techTestManipulation) {
+    item.route = "do-sprawdzenia";
+    item.score = Math.max(5, Math.min(score, 7));
+    item.reason = "Podejrzenie wpływania przez producenta sprzętu na wyniki niezależnych testów.";
+    return item.route;
+  }
+  if (majorMobileGameReturn) {
+    item.route = "do-sprawdzenia";
+    item.score = Math.max(5, Math.min(score, 7));
+    item.reason = "Duża marka mobilna wraca po latach ciszy z konkretnym terminem premiery.";
+    return item.route;
+  }
+  if (routineAliensPlatformPort) {
+    item.route = "skip";
+    item.score = 0;
+    item.reason = "Sama data wydania gry na dodatkowej platformie, bez większej nowości dla widzów.";
+    return item.route;
+  }
 
   if (exceptionalAiDemoLaunch) {
     item.route = "do-sprawdzenia";
@@ -936,7 +994,7 @@ async function main() {
   if (state.editorialRecheckVersion !== EDITORIAL_RECHECK_VERSION && !state.editorialRecheckSince) {
     state.editorialRecheckSince = EDITORIAL_RECHECK_START.toISOString();
     state.editorialRecheckStartedAt = new Date(now).toISOString();
-    log("Włączam jednorazowe ponowne sprawdzenie dzisiejszych tematów AI i wcześniejszych pomyłek filtra.");
+    log("Włączam jednorazowe ponowne sprawdzenie tematów z 15 grudnia: podejrzenia manipulowania testami i powrotu Demon Slayer Mobile.");
   }
   const rescoreVersion = "empty-2026-12-02-1447z";
   if (state.emptyBatchRescoreVersion !== rescoreVersion) {
@@ -1002,6 +1060,8 @@ async function main() {
         && /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(text)
         && /\b(director|dyrektor|twórca|writer|writing|pisan\w*)\b/.test(text);
       const breakoutAiDemoStory = isExceptionalAiDemoLaunch(text);
+      const rtingsStory = isTechTestManipulation(text);
+      const demonSlayerReturnStory = isMajorMobileGameReturn(text);
       const executiveAiStory = /\b(ai|artificial intelligence|generative ai|sztuczn\w*)\b/.test(text)
         && /\b(tim sweeney|ceo|chief executive|founder|założyciel|prezes|szef|dyrektor generalny)\b/.test(text)
         && /\b(controvers\w*|kontrowers\w*|backlash|will (?:keep|continue|still) using|won't (?:stop|quit)|nie zamierza|będzie korzystać|deklaruje|statement|says?)\b/.test(text)
@@ -1009,7 +1069,7 @@ async function main() {
       const wowStory = /\b(world of warcraft|wow forever)\b/.test(text)
         && /\b(three|3|trzy)\b/.test(text)
         && /\b(raids?|rajdy|raid tier)\b/.test(text);
-      if ((!aiStory && !wowStory && !breakoutAiDemoStory && !executiveAiStory) || state.editorialRecheckIds[item.id]) continue;
+      if ((!aiStory && !wowStory && !breakoutAiDemoStory && !executiveAiStory && !rtingsStory && !demonSlayerReturnStory) || state.editorialRecheckIds[item.id]) continue;
       if (state.seen[item.id]) {
         delete state.seen[item.id];
         reopened += 1;
