@@ -45,19 +45,26 @@ client.on("interactionCreate", async interaction => {
     return;
   }
 
-  await interaction.deferReply({ ephemeral: true });
+  await interaction.deferUpdate();
   try {
-    const destination = await client.channels.fetch(RESEARCH_FORWARD_CHANNEL_ID);
-    if (!destination?.isTextBased() || typeof destination.send !== "function") {
-      throw new Error("Kanał docelowy nie jest dostępny dla bota.");
-    }
-
     const embeds = interaction.message.embeds.map(embed => embed.toJSON());
-    await destination.send({
+    const response = await fetch(`https://discord.com/api/v10/channels/${RESEARCH_FORWARD_CHANNEL_ID}/messages`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bot ${process.env.TOKEN}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
       ...(interaction.message.content ? { content: interaction.message.content } : {}),
       ...(embeds.length ? { embeds } : {}),
-      allowedMentions: { parse: [] }
+        allowed_mentions: { parse: [] }
+      }),
+      signal: AbortSignal.timeout(10000)
     });
+    if (!response.ok) {
+      const body = await response.text();
+      throw new Error(`Discord HTTP ${response.status}: ${body.slice(0, 300)}`);
+    }
 
     const components = interaction.message.components.map(row => ({
       type: 1,
@@ -66,11 +73,13 @@ client.on("interactionCreate", async interaction => {
         ...(button.customId === RESEARCH_FORWARD_BUTTON_ID ? { disabled: true } : {})
       }))
     }));
-    await interaction.message.edit({ components });
-    await interaction.editReply({ content: `Wysłano kopię na <#${RESEARCH_FORWARD_CHANNEL_ID}>.` });
+    interaction.message.edit({ components }).catch(error => {
+      console.error(`Research button: kopia wysłana, ale nie udało się wyłączyć strzałki: ${error.message}`);
+    });
+    await interaction.followUp({ content: `Wysłano kopię na <#${RESEARCH_FORWARD_CHANNEL_ID}>.`, ephemeral: true });
   } catch (error) {
     console.error(`Research button: nie udało się przekazać wiadomości: ${error.message}`);
-    await interaction.editReply({ content: `Nie udało się przekazać wpisu: ${error.message}` }).catch(() => {});
+    await interaction.followUp({ content: `Nie udało się przekazać wpisu: ${error.message}`, ephemeral: true }).catch(() => {});
   }
 });
 
