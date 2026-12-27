@@ -1,6 +1,6 @@
 require("dotenv").config();
 
-const { Client, GatewayIntentBits } = require("discord.js");
+const { Client, GatewayIntentBits, PermissionFlagsBits } = require("discord.js");
 const { execFileSync, fork } = require("child_process");
 
 const fs = require("fs");
@@ -16,6 +16,62 @@ const path = require("path");
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds]
+});
+
+const RESEARCH_FORWARD_CHANNEL_ID = "1577659900404957301";
+const RESEARCH_FORWARD_BUTTON_ID = "research:forward";
+const RESEARCH_DELETE_BUTTON_ID = "research:delete";
+
+client.on("interactionCreate", async interaction => {
+  if (!interaction.isButton()) return;
+  if (![RESEARCH_FORWARD_BUTTON_ID, RESEARCH_DELETE_BUTTON_ID].includes(interaction.customId)) return;
+
+  if (interaction.message.author.id !== client.user.id) {
+    await interaction.reply({ content: "Ten przycisk nie należy do wiadomości InfoBota.", ephemeral: true });
+    return;
+  }
+  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages)) {
+    await interaction.reply({ content: "Do użycia tych przycisków potrzebujesz uprawnienia Zarządzanie wiadomościami.", ephemeral: true });
+    return;
+  }
+
+  if (interaction.customId === RESEARCH_DELETE_BUTTON_ID) {
+    await interaction.deferUpdate();
+    try {
+      await interaction.message.delete();
+    } catch (error) {
+      console.error(`Research button: nie udało się usunąć wiadomości: ${error.message}`);
+    }
+    return;
+  }
+
+  await interaction.deferReply({ ephemeral: true });
+  try {
+    const destination = await client.channels.fetch(RESEARCH_FORWARD_CHANNEL_ID);
+    if (!destination?.isTextBased() || typeof destination.send !== "function") {
+      throw new Error("Kanał docelowy nie jest dostępny dla bota.");
+    }
+
+    const embeds = interaction.message.embeds.map(embed => embed.toJSON());
+    await destination.send({
+      ...(interaction.message.content ? { content: interaction.message.content } : {}),
+      ...(embeds.length ? { embeds } : {}),
+      allowedMentions: { parse: [] }
+    });
+
+    const components = interaction.message.components.map(row => ({
+      type: 1,
+      components: row.components.map(button => ({
+        ...button.toJSON(),
+        ...(button.customId === RESEARCH_FORWARD_BUTTON_ID ? { disabled: true } : {})
+      }))
+    }));
+    await interaction.message.edit({ components });
+    await interaction.editReply({ content: `Wysłano kopię na <#${RESEARCH_FORWARD_CHANNEL_ID}>.` });
+  } catch (error) {
+    console.error(`Research button: nie udało się przekazać wiadomości: ${error.message}`);
+    await interaction.editReply({ content: `Nie udało się przekazać wpisu: ${error.message}` }).catch(() => {});
+  }
 });
 
 // ==========================
