@@ -21,6 +21,13 @@ const CHANNELS = {
   "ciekawy-odrzucony": process.env.DISCORD_CHANNEL_BORDERLINE || "1577693018549391451",
   skip: process.env.DISCORD_CHANNEL_REJECTED || "1577710794840215633"
 };
+const RESEARCH_COMPONENTS = [{
+  type: 1,
+  components: [
+    { type: 2, style: 2, label: "➜", custom_id: "research:forward" },
+    { type: 2, style: 4, label: "X", custom_id: "research:delete" }
+  ]
+}];
 
 const CONFIG = {
   scanMinutes: boundedNumber("SCAN_LOOKBACK_MINUTES", 35, 15, 180),
@@ -842,12 +849,14 @@ async function sendToDiscord(channelId, item, group) {
   if (item.route === "ciekawy-odrzucony") {
     await postDiscordMessage(channelId, {
         embeds: [embed],
+        components: RESEARCH_COMPONENTS,
         allowed_mentions: { parse: [] }
     });
     return;
   }
   await postDiscordMessage(channelId, {
       embeds: [embed],
+      components: RESEARCH_COMPONENTS,
       allowed_mentions: { parse: [] }
   });
 }

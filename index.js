@@ -1,6 +1,6 @@
 require("dotenv").config();
 
-const { Client, GatewayIntentBits } = require("discord.js");
+const { Client, GatewayIntentBits, PermissionFlagsBits } = require("discord.js");
 const { execFileSync, fork } = require("child_process");
 
 const fs = require("fs");
@@ -562,6 +562,7 @@ function ensureDataShape() {
     epicGames: [],
     epicDeals: [],
     freeDeals: [],
+    fanaticalFreeGames: [],
     gogGames: [],
     steamGames: [],
     amazon: [],
