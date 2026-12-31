@@ -44,12 +44,12 @@ const KNOWN_CAMPAIGN_CATEGORIES = new Map([
 ]);
 const FREE_ROLE_ID = process.env.TWITCH_BADGE_FREE_ROLE_ID?.trim() || "1545400230504046602";
 const PAID_ROLE_ID = process.env.TWITCH_BADGE_PAID_ROLE_ID?.trim() || "1545511812148236378";
-const REWARD_MESSAGE_FORMAT_VERSION = 12;
+const REWARD_MESSAGE_FORMAT_VERSION = 13;
 const RENEWAL_MIN_EXTENSION_MS = 20 * 60 * 60 * 1000;
 const PAGE_SIZE = 500;
 const DETAIL_CONCURRENCY = 10;
 const GAME_ITEM_TYPES = new Set(["DIRECT_ENTITLEMENT", "IN_GAME_ITEM", "GAME_ITEM", "SKIN", "LOOT"]);
-const TWITCH_REWARD_SOURCE_CACHE_VERSION = 5;
+const TWITCH_REWARD_SOURCE_CACHE_VERSION = 6;
 const EXTRA_GAME_REWARD_TYPES = new Set([
   "SKIN",
   "IN_GAME_ITEM",
@@ -85,6 +85,10 @@ const POKEMON_BASE_FALLBACKS = new Map([
 ]);
 const POKEMON_PAID_STARTER_BADGES = ["Bulbasaur", "Squirtle", "Charmander"];
 const POKEMON_WINTER_PAID_BADGES = ["Psyduck", "Slowpoke", "Munchlax"];
+// Winter Drops Fest windows. The paid Poké Ball offer ends before the
+// already-earned balls expire, so both deadlines belong in the message.
+const POKEMON_WINTER_BALL_EARN_UNTIL = "2027-01-01T06:00:00.000Z";
+const POKEMON_WINTER_BALL_OPEN_UNTIL = "2027-01-31T06:00:00.000Z";
 const POKEMON_WINTER_BADGE_TITLES = new Set([
   "piplup", "prinplup", "empoleon", "psyduck", "golduck", "slowpoke", "slowbro", "munchlax", "snorlax"
 ]);
@@ -489,6 +493,13 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
     const rootRequirement = rootBadge?.requirement || {};
     const fallbackRoot = evolutionRoot ? POKEMON_BASE_FALLBACKS.get(evolutionRoot.toLowerCase()) : null;
     const rootEndAt = rootRequirement.endAt || rootRequirement.end_at || fallbackRoot?.endAt || null;
+    const rootCollection = rootRequirement.collection || {};
+    const rootEarnUntil = rootRequirement.earnableUntil || rootRequirement.earnable_until ||
+      rootRequirement.purchaseUntil || rootRequirement.purchase_until || rootCollection.earnableUntil ||
+      rootCollection.earnable_until || rootCollection.purchaseUntil || rootCollection.purchase_until || null;
+    const winterRootName = normalizePokemonBadgeTitle(evolutionRoot || "");
+    const hasWinterBaseWindow = POKEMON_WINTER_BADGE_TITLES.has(winterRootName) &&
+      POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === winterRootName) || winterRootName === "piplup";
     const rootSubs = Number(rootRequirement.requiredSubs ?? rootRequirement.required_subs ?? (fallbackRoot?.paid ? 1 : 0));
     const genericParentBadge = evolutionFrom
       ? badgeByTitle.get(normalizePokemonBadgeTitle(evolutionFrom))
@@ -507,14 +518,19 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
           : POKEMON_PAID_STARTER_BADGES,
       baseBall: evolutionRoot?.toLowerCase() === "gastly"
         ? "Pokémon Night Out Themed Poké Ball"
-        : POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === evolutionRoot?.toLowerCase())
+        : POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === evolutionRoot?.toLowerCase()) ||
+          evolutionRoot?.toLowerCase() === "piplup"
           ? "Poké Ball"
           : "Great Ball",
-      baseEndAt: rootEndAt || genericParentEndAt,
-      baseEnded: (rootEndAt || genericParentEndAt) ? Date.parse(rootEndAt || genericParentEndAt) <= now : null,
+      baseEndAt: rootEarnUntil || (hasWinterBaseWindow ? POKEMON_WINTER_BALL_EARN_UNTIL : rootEndAt || genericParentEndAt),
+      baseOpenUntil: rootRequirement.openUntil || rootRequirement.open_until || rootCollection.openUntil ||
+        rootCollection.open_until || (hasWinterBaseWindow ? POKEMON_WINTER_BALL_OPEN_UNTIL : null),
+      baseEnded: (rootEarnUntil || (hasWinterBaseWindow ? POKEMON_WINTER_BALL_EARN_UNTIL : rootEndAt || genericParentEndAt))
+        ? Date.parse(rootEarnUntil || (hasWinterBaseWindow ? POKEMON_WINTER_BALL_EARN_UNTIL : rootEndAt || genericParentEndAt)) <= now : null,
       claimUntil: fallbackRoot?.claimUntil || null,
       progressRequired: Boolean(fallbackRoot?.progressRequired),
       categories: knownPokemonEvolution ? POKEMON_EVOLUTION_CATEGORIES : [],
+      evolveUntil: endAt,
       generic: !knownPokemonEvolution
     } : null;
     // Twitch's campaign feed has occasionally exposed the paid Pokémon base
@@ -524,19 +540,30 @@ function normalizeGlobalBadgeCampaigns(badges, now = Date.now()) {
     const pokemonBaseFallback = POKEMON_BASE_FALLBACKS.get(pokemonTitle);
     if (pokemonBaseFallback) subs = pokemonBaseFallback.paid ? Math.max(subs, 1) : 0;
     if (knownPokemonEvolution) subs = 0;
-    const pokemonInfo = pokemonBaseFallback?.paid ? {
-      paidBase: true,
+    const isWinterBaseBadge = POKEMON_WINTER_BADGE_TITLES.has(pokemonTitle) &&
+      (POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === pokemonTitle) || pokemonTitle === "piplup");
+    const pokemonCollection = requirement.collection || {};
+    const pokemonEarnUntil = requirement.earnableUntil || requirement.earnable_until ||
+      requirement.purchaseUntil || requirement.purchase_until || pokemonCollection.earnableUntil ||
+      pokemonCollection.earnable_until || pokemonCollection.purchaseUntil || pokemonCollection.purchase_until || null;
+    const pokemonOpenUntil = requirement.openUntil || requirement.open_until ||
+      pokemonCollection.openUntil || pokemonCollection.open_until || pokemonCollection.claimUntil ||
+      pokemonCollection.claim_until || null;
+    const pokemonInfo = pokemonBaseFallback?.paid || isWinterBaseBadge ? {
+      paidBase: Boolean(pokemonBaseFallback?.paid),
       pool: pokemonTitle === "gastly" ? ["Gastly"] :
         POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === pokemonTitle)
           ? POKEMON_WINTER_PAID_BADGES
-          : POKEMON_PAID_STARTER_BADGES,
+          : pokemonTitle === "piplup" ? ["Piplup"] : POKEMON_PAID_STARTER_BADGES,
       ball: pokemonTitle === "gastly" ? "Pokémon Night Out Themed Poké Ball" :
-        POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === pokemonTitle)
+        POKEMON_WINTER_PAID_BADGES.some(name => name.toLowerCase() === pokemonTitle) || pokemonTitle === "piplup"
           ? "Poké Ball"
           : "Great Ball",
-      maxRewards: pokemonTitle === "gastly" ? 1 : 3,
+      maxRewards: pokemonTitle === "gastly" || pokemonTitle === "piplup" ? 1 : 3,
       watchMinutes: requiredMinutes || 20,
-      watchDays: Number(requirement.repeat?.times) || 3
+      watchDays: Number(requirement.repeat?.times) || 3,
+      earnUntil: pokemonEarnUntil || (isWinterBaseBadge ? POKEMON_WINTER_BALL_EARN_UNTIL : null),
+      openUntil: pokemonOpenUntil || (isWinterBaseBadge ? POKEMON_WINTER_BALL_OPEN_UNTIL : null)
     } : null;
     const collectionSize = Number(requirement.collection?.chestSize || 0);
     const isGtaSixSubCollection = !isCollectionCompletion && gameName.toLowerCase() === "grand theft auto vi" && subs === 3;
@@ -711,11 +738,19 @@ function getRewardTypeLabel(type) {
 
 function getAccessDescription(reward) {
   const location = getWhereToWatch(reward);
-  if (reward.pokemonInfo?.paidBase) {
+  if (reward.pokemonInfo) {
     const info = reward.pokemonInfo;
-    const pool = info.pool.join(", ");
-    const maximum = info.maxRewards > 1 ? `Do ${info.maxRewards} giftów/subskrypcji pozwala zdobyć cały zestaw bez duplikatów.` : "To jedyny badge z tej kuli.";
-    return `**Dostęp:** Płatny: nowa subskrypcja lub gift daje ${info.ball} z losowym badge’em: ${pool}. Oglądaj ${info.watchMinutes} min dziennie przez ${info.watchDays} dni, aby go odblokować. ${maximum} Suby Prime i odnowienia się nie liczą. ${location}`;
+    const dates = info.earnUntil && info.openUntil
+      ? ` Poké Balle można zdobywać do ${formatDate(info.earnUntil)}; zdobyte kule otworzyć do ${formatDate(info.openUntil)}.`
+      : "";
+    if (info.paidBase) {
+      const pool = info.pool.join(", ");
+      const maximum = info.maxRewards > 1
+        ? `Do ${info.maxRewards} giftów/subskrypcji pozwala zdobyć cały zestaw bez duplikatów.`
+        : "To jedyny badge z tej kuli.";
+      return `**Dostęp:** Płatny: nowa subskrypcja lub gift daje ${info.ball} z losowym badge’em: ${pool}. Oglądaj ${info.watchMinutes} min dziennie przez ${info.watchDays} dni, aby go odblokować. ${maximum}${dates} Suby Prime i odnowienia się nie liczą. ${location}`;
+    }
+    return `**Dostęp:** Darmowy: oglądaj ${info.watchMinutes} min dziennie przez ${info.watchDays} dni, aby zdobyć Poké Ball z badge’em ${reward.name}.${dates} ${location}`;
   }
   if (reward.evolutionFrom && reward.subs === 0) {
     return getPokemonEvolutionAccess(reward);
@@ -795,7 +830,9 @@ function getPokemonEvolutionAccess(reward) {
   const info = reward.evolutionInfo || {};
   const rootName = info.rootBadge || reward.evolutionFrom;
   let baseStatus = "";
-  if (info.baseEnded && info.progressRequired && info.claimUntil) {
+  if (info.baseEndAt && info.baseOpenUntil) {
+    baseStatus = ` Poké Ball można zdobyć do ${formatDate(info.baseEndAt)}; zdobyty Poké Ball otworzyć do ${formatDate(info.baseOpenUntil)}.`;
+  } else if (info.baseEnded && info.progressRequired && info.claimUntil) {
     baseStatus = ` Kampania subskrypcyjna zakończona; nagrodę można jeszcze odblokować do ${info.claimUntil}, jeśli rozpoczęto wymagany postęp w czasie kampanii.`;
   } else if (info.baseEnded && info.baseEndAt) {
     baseStatus = ` Kampania bazowego badge’a zakończona ${formatDate(info.baseEndAt)}; nowi odbiorcy nie mogą już rozpocząć zdobywania.`;
@@ -808,10 +845,8 @@ function getPokemonEvolutionAccess(reward) {
   const repeat = reward.repeat;
   const days = Number(repeat?.times) > 1 ? ` dziennie przez ${repeat.times} dni` : "";
   const evolution = `**Ewolucja:** Darmowa: załóż badge ${reward.evolutionFrom} i oglądaj przez ${reward.minutes} min${days}${info.categories?.length ? " w kwalifikującej się kategorii poniżej." : ` w kategorii ${reward.gameName}.`}`;
-  const categories = (info.categories || POKEMON_EVOLUTION_CATEGORIES).map(name =>
-    `[${name}](https://www.twitch.tv/directory/category/${encodeURIComponent(slugifyGameCategory(name))}?filter=drops)`
-  );
-  return [base, evolution, categories.length ? `**Kategorie do ewolucji:** ${categories.join(", ")}` : null].filter(Boolean).join("\n");
+  const evolveUntil = info.evolveUntil ? `**Ewolucję ukończ do:** ${formatDate(info.evolveUntil)}` : null;
+  return [base, evolution, evolveUntil].filter(Boolean).join("\n");
 }
 
 function getAccessLine(reward) {
@@ -833,11 +868,19 @@ function getAccessLine(reward) {
       "**Golden Iguana:** odblokuje się po zdobyciu wszystkich badge’y i emotek z kolekcji GTAVI Launch Celebration."
     ].join("\n");
   }
-  if (reward.pokemonInfo?.paidBase) {
+  if (reward.pokemonInfo) {
     const info = reward.pokemonInfo;
-    const pool = info.pool.join(", ");
-    const maximum = info.maxRewards > 1 ? `Do ${info.maxRewards} giftów/subskrypcji pozwala zdobyć cały zestaw bez duplikatów.` : "To jedyny badge z tej kuli.";
-    return `**Dostęp:** Płatny: nowa subskrypcja lub gift daje ${info.ball} z losowym badge’em: ${pool}. Oglądaj ${info.watchMinutes} min dziennie przez ${info.watchDays} dni, aby go odblokować. ${maximum}`;
+    const dates = info.earnUntil && info.openUntil
+      ? ` Poké Balle można zdobywać do ${formatDate(info.earnUntil)}; zdobyte kule otworzyć do ${formatDate(info.openUntil)}.`
+      : "";
+    if (info.paidBase) {
+      const pool = info.pool.join(", ");
+      const maximum = info.maxRewards > 1
+        ? `Do ${info.maxRewards} giftów/subskrypcji pozwala zdobyć cały zestaw bez duplikatów.`
+        : "To jedyny badge z tej kuli.";
+      return `**Dostęp:** Płatny: nowa subskrypcja lub gift daje ${info.ball} z losowym badge’em: ${pool}. Oglądaj ${info.watchMinutes} min dziennie przez ${info.watchDays} dni, aby go odblokować. ${maximum}${dates} Suby Prime i odnowienia się nie liczą.`;
+    }
+    return `**Dostęp:** Darmowy: oglądaj ${info.watchMinutes} min dziennie przez ${info.watchDays} dni, aby zdobyć Poké Ball z badge’em ${reward.name}.${dates}`;
   }
   if (reward.subs > 0) {
     if (reward.randomSubCollectionSize > 1) {
@@ -971,6 +1014,28 @@ function makeRewardEmbed(reward) {
     details.push("**Kanały biorące udział:** Twitch nie udostępnił ich nazw.");
   }
   embed.setDescription(details.join("\n"));
+  const evolutionCategories = reward.evolutionInfo?.categories || [];
+  if (evolutionCategories.length) {
+    const links = evolutionCategories.map(name =>
+      `[${name}](https://www.twitch.tv/directory/category/${encodeURIComponent(slugifyGameCategory(name))}?filter=drops)`
+    );
+    const fields = [];
+    let value = "";
+    for (const link of links) {
+      const next = value ? `${value}, ${link}` : link;
+      if (next.length > 1024 && value) {
+        fields.push(value);
+        value = link;
+      } else {
+        value = next;
+      }
+    }
+    if (value) fields.push(value);
+    embed.addFields(fields.map((fieldValue, index) => ({
+      name: index === 0 ? "Kategorie do ewolucji" : `Kategorie do ewolucji (${index + 1})`,
+      value: fieldValue
+    })));
+  }
   return embed;
 }
 
