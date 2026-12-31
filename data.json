@@ -14,7 +14,8 @@
     "https://www.humblebundle.com/games/covert-operations-stealth-bundle",
     "https://www.humblebundle.com/games/yuri-in-luck-waifus-for-laifus-holiday-encore-2026",
     "https://www.humblebundle.com/games/crpg-pack-isometric-immersion-holiday-encore",
-    "https://www.humblebundle.com/games/astragon-cyber-monday-simfest"
+    "https://www.humblebundle.com/games/astragon-cyber-monday-simfest",
+    "https://www.humblebundle.com/games/gold-star-loadout"
   ],
   "humbleBundleHistory": [
     {
@@ -289,6 +290,13 @@
       "firstSeenAt": "2026-12-15T10:12:00.000Z",
       "lastSeenAt": "2026-12-15T10:12:00.000Z",
       "expiresAt": "2026-12-22T05:00:00.000Z"
+    },
+    {
+      "title": "Gold Star Loadout",
+      "url": "https://www.humblebundle.com/games/gold-star-loadout",
+      "firstSeenAt": "2026-12-29T09:42:51.868Z",
+      "lastSeenAt": "2026-12-29T09:42:51.868Z",
+      "expiresAt": "2027-01-14T05:00:00.000Z"
     }
   ],
   "humbleChoice": "november_2026_choice",
@@ -437,7 +445,14 @@
     "epic:title:we were here together:2026-08-13T15:00:00.000Z",
     "epic:title:beacon pines:2026-08-13T15:00:00.000Z",
     "epic:title:sol cesto:2026-08-06T15:00:00.000Z",
-    "epic:title:otxo:2026-08-06T15:00:00.000Z"
+    "epic:title:otxo:2026-08-06T15:00:00.000Z",
+    "epic:title:another crab s treasure:2026-12-31T16:00:00.000Z",
+    "epic:title:payday 3:2027-01-07T16:00:00.000Z",
+    "epic:title:calico:2026-12-31T16:00:00.000Z",
+    "epic:title:calico mobile giveaway:2026-12-31T23:59:00.000Z",
+    "epic:id:gamerpower-3909:2026-12-31T23:59:00.000Z",
+    "gamerpower-3909_null_2026-12-31T23:59:00.000Z",
+    "epic:gamerpower:3909:2026-12-31T23:59:00.000Z"
   ],
   "epicDeals": [],
   "freeDeals": [
@@ -7445,5 +7460,13 @@
         "1568550736634187857"
       ]
     }
-  ]
+  ],
+  "epicMobileLinks": {
+    "calico": {
+      "android": "https://store.epicgames.com/p/calico-android-83faf9?lang=en-US",
+      "ios": "https://store.epicgames.com/p/calico-ios-868e00?lang=en-US",
+      "image": "https://www.gamerpower.com/offers/1b/6b2d4400c38b7.jpg",
+      "endDateUtc": "2026-12-31T16:00:00.000Z"
+    }
+  }
 }

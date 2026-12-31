@@ -11,6 +11,9 @@ const API_BASE =
   "https://store-site-backend-static.ak.epicgames.com/freeGamesPromotions";
 const GAMERPOWER_API =
   "https://www.gamerpower.com/api/giveaways?platform=epic-games-store&type=game";
+const MOBILE_API_BASE =
+  "https://egs-platform-service.store.epicgames.com/api/v2/public/discover/home";
+const MOBILE_PLATFORMS = ["android", "ios"];
 
 const API_REQUESTS = [
   { locale: "pl-PL", country: "PL", allowCountries: "PL" },
@@ -69,9 +72,22 @@ function parseUtcDate(value) {
 
 function cleanGiveawayTitle(title) {
   return String(title || "")
+    .replace(/\s*\(mobile\)\s*giveaway\s*$/i, "")
     .replace(/\s*\((?:epic games(?: store)?)\)\s*giveaways?\s*$/i, "")
     .replace(/\s+(?:epic games(?: store)?)\s+giveaways?\s*$/i, "")
     .trim();
+}
+
+function getMobileLinks(game, savedData) {
+  const titleKey = normalizeTitle(cleanGiveawayTitle(game?.title));
+  const configured = savedData?.epicMobileLinks?.[titleKey] || {};
+  const links = {
+    android: configured.android || game?.mobileLinks?.android || null,
+    ios: configured.ios || game?.mobileLinks?.ios || null,
+    image: configured.image || game?.mobileLinks?.image || null
+  };
+
+  return links.android || links.ios ? links : null;
 }
 
 function isEpicGameGiveaway(item, now) {
@@ -94,6 +110,107 @@ async function fetchGamerPowerGiveaways(signal) {
     throw new Error("GamerPower returned an unexpected response");
   }
   return response.data;
+}
+
+async function fetchEpicMobileCandidates(now, signal) {
+  const headers = {
+    Origin: "https://store.epicgames.com",
+    Referer: "https://store.epicgames.com/mobile"
+  };
+  const responses = await Promise.all(
+    MOBILE_PLATFORMS.map(async platform => {
+      const response = await axiosInstance.get(MOBILE_API_BASE, {
+        params: {
+          count: 10,
+          country: "PL",
+          locale: "en",
+          platform,
+          start: 0,
+          store: "EGS"
+        },
+        headers,
+        signal
+      });
+      return { platform, modules: response.data?.data || [] };
+    })
+  );
+
+  const byTitle = new Map();
+  for (const { platform, modules } of responses) {
+    const freeModule = modules.find(module =>
+      String(module?.title || "").trim().toLowerCase() === "free games"
+    );
+    for (const offer of freeModule?.offers || []) {
+      const game = offer?.content;
+      const claim = (game?.purchase || []).find(purchase =>
+        String(purchase?.purchaseType || "").toLowerCase() === "claim" &&
+        Number(purchase?.price?.decimalPrice) === 0 &&
+        purchase?.discount?.discountAmountDisplay === "-100%" &&
+        purchase?.discount?.discountEndDate
+      );
+      if (!game?.title || !claim) continue;
+
+      const startDate = claim.purchaseStateEffectiveDate;
+      const endDate = claim.discount.discountEndDate;
+      const start = startDate ? new Date(startDate) : null;
+      const end = new Date(endDate);
+      if (
+        !start || Number.isNaN(start.getTime()) || Number.isNaN(end.getTime()) ||
+        start > now || end <= now
+      ) continue;
+
+      const slug = cleanSlug(game.mapping?.slug);
+      if (!slug) continue;
+      const titleKey = normalizeTitle(game.title);
+      const storeUrl = `https://store.epicgames.com/pl/p/${slug}`;
+      const mobileLinks = { [platform]: storeUrl };
+      const image = game.media?.card16x9?.imageSrc || game.media?.appIcon?.imageSrc || null;
+      const found = byTitle.get(titleKey) || {
+        title: game.title,
+        endDate,
+        startDate,
+        links: {},
+        slugs: [],
+        ids: [],
+        image
+      };
+      found.links[platform] = storeUrl;
+      found.slugs.push(slug);
+      if (game.catalogItemId) found.ids.push(`${platform}:${game.catalogItemId}`);
+      if (Date.parse(endDate) < Date.parse(found.endDate)) found.endDate = endDate;
+      if (Date.parse(startDate) < Date.parse(found.startDate)) found.startDate = startDate;
+      found.image ||= image;
+      byTitle.set(titleKey, found);
+    }
+  }
+
+  return [...byTitle.values()]
+    .filter(offer => offer.links.android || offer.links.ios)
+    .map(offer => {
+      const game = {
+        id: `epic-mobile-${normalizeTitle(offer.title)}`,
+        title: offer.title,
+        productSlug: offer.slugs[0],
+        urlSlug: offer.slugs[0],
+        keyImages: offer.image ? [{ type: "OfferImageWide", url: offer.image }] : [],
+        mobile: true,
+        mobileLinks: offer.links
+      };
+      const activePromo = { startDate: offer.startDate, endDate: offer.endDate };
+      const aliases = [
+        ...getAliases(game, offer.slugs[0], activePromo),
+        ...offer.slugs.map(slug => `epic:slug:${slug}:${offer.endDate}`),
+        ...offer.ids.map(id => `epic:mobile:${id}:${offer.endDate}`)
+      ];
+      return {
+        game,
+        slug: offer.slugs[0],
+        aliases: [...new Set(aliases)],
+        activePromo,
+        source: "Epic Mobile",
+        mobile: true
+      };
+    });
 }
 
 async function resolveClaimUrl(item) {
@@ -404,9 +521,13 @@ function inspectGame(game, now) {
   return { skip: false, activePromo, title };
 }
 
-function makeGamerPowerCandidate(item, slug, claimUrl) {
-  const endDate = parseUtcDate(item.end_date).toISOString();
+function makeGamerPowerCandidate(item, slug, claimUrl, savedData) {
   const title = cleanGiveawayTitle(item.title);
+  const mobile = /android|ios|mobile/i.test(
+    `${item.platforms || ""} ${item.title || ""} ${item.description || ""}`
+  );
+  const mobileConfig = savedData?.epicMobileLinks?.[normalizeTitle(title)];
+  const endDate = mobileConfig?.endDateUtc || parseUtcDate(item.end_date).toISOString();
   const game = {
     id: `gamerpower-${item.id}`,
     title,
@@ -419,13 +540,14 @@ function makeGamerPowerCandidate(item, slug, claimUrl) {
     promotions: {},
     claimUrl,
     gamerPowerUrl: item.gamerpower_url,
-    description: item.description || ""
+    description: item.description || "",
+    mobile
   };
   const activePromo = { startDate: null, endDate };
   const aliases = getAliases(game, slug, activePromo);
   if (item.id) aliases.push(`epic:gamerpower:${item.id}:${endDate}`);
 
-  return { game, slug, aliases, activePromo, source: "GamerPower" };
+  return { game, slug, aliases, activePromo, source: "GamerPower", mobile };
 }
 
 async function fetchEpicElements(signal) {
@@ -504,6 +626,13 @@ function mergeCandidates(candidates) {
     }, null);
 
     selected.aliases = [...new Set(all.flatMap(item => item.aliases || []))];
+    selected.mobile = all.some(item => item.mobile || item.game.mobile);
+    if (selected.mobile) {
+      selected.game.mobileLinks = all.reduce(
+        (links, item) => ({ ...links, ...(item.game.mobileLinks || {}) }),
+        {}
+      );
+    }
     selected.slug ||= slug || matches.find(item => item.slug)?.slug || null;
     selected.game.keyImages = selected.game.keyImages?.length
       ? selected.game.keyImages
@@ -582,6 +711,22 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
       }
     }
 
+    let mobileFree = 0;
+    try {
+      const mobileCandidates = await fetchEpicMobileCandidates(now, options.signal);
+      mobileFree = mobileCandidates.length;
+      for (const candidate of mobileCandidates) {
+        if (isKnown(candidate.aliases, known)) {
+          stats.known++;
+          continue;
+        }
+        candidates.push(candidate);
+      }
+    } catch (err) {
+      if (err.name === "CanceledError" || err.code === "ERR_CANCELED") throw err;
+      console.log("Epic Mobile source failed:", err.response?.status || err.message);
+    }
+
     // Only query the supplemental source after the official Epic feed has
     // been fully scanned. Epic remains authoritative when a third party keeps
     // reporting a stale end date for an already announced offer.
@@ -613,7 +758,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
 
           const claimUrl = await resolveClaimUrl(item);
           const slug = getSlugFromUrl(claimUrl);
-          const candidate = makeGamerPowerCandidate(item, slug, claimUrl);
+          const candidate = makeGamerPowerCandidate(item, slug, claimUrl, savedData);
 
           // Epic's own promotion feed is authoritative for its dates. A second
           // source can report a later or stale end time for the same product;
@@ -645,7 +790,7 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
     const fresh = mergeCandidates(candidates);
 
     console.log(
-      `Epic: officialSources=${ok}/${API_REQUESTS.length} officialAll=${stats.all} officialFree=${stats.activeFree} GamerPower=${gamerPowerCount} known=${stats.known} new=${fresh.length} skipped=${stats.skipped}`
+      `Epic: officialSources=${ok}/${API_REQUESTS.length} officialAll=${stats.all} officialFree=${stats.activeFree} mobileFree=${mobileFree} GamerPower=${gamerPowerCount} known=${stats.known} new=${fresh.length} skipped=${stats.skipped}`
     );
 
     if (Object.keys(skipReasons).length) {
@@ -666,14 +811,27 @@ module.exports.check = async (client, savedData, saveData, options = {}) => {
     for (const item of fresh) {
       try {
         const { game, slug, aliases, activePromo } = item;
-        const image = getImage(game);
+        const mobileLinks = item.mobile
+          ? getMobileLinks(game, savedData) || game.mobileLinks
+          : null;
+        const image = getImage(game) || mobileLinks?.image;
+        const displayTitle = item.mobile ? `${game.title} Mobile` : game.title;
         const url = slug ? getStoreUrl(slug) : game.claimUrl || getStoreUrl(slug);
+        const description = mobileLinks
+          ? [
+              mobileLinks.android ? `Android: [${displayTitle}](${mobileLinks.android})` : null,
+              mobileLinks.ios ? `iOS: [${displayTitle}](${mobileLinks.ios})` : null,
+              formatPromoWindow(activePromo)
+            ].filter(Boolean).join("\n")
+          : item.mobile
+            ? `Mobile\n${formatPromoWindow(activePromo)}`
+            : `PC\n${formatPromoWindow(activePromo)}`;
         const embed = new EmbedBuilder()
-          .setTitle(game.title)
+          .setTitle(displayTitle)
           .setURL(url)
-          .setColor("#2f3136")
+          .setColor(0x5B2C83)
           .setFooter({ text: "Epic Games" })
-          .setDescription(`PC\n${formatPromoWindow(activePromo)}`)
+          .setDescription(description)
           .setTimestamp();
 
         if (image) embed.setImage(image);
@@ -716,3 +874,4 @@ module.exports.hasKnownOfficialTitle = hasKnownOfficialTitle;
 module.exports.mergeCandidates = mergeCandidates;
 module.exports.formatDate = formatDate;
 module.exports.formatPromoWindow = formatPromoWindow;
+module.exports.getMobileLinks = getMobileLinks;

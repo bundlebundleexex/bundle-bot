@@ -185,8 +185,24 @@ const DEFAULT_EPIC_KEYS = [
   "epic:title:skull and bones deluxe edition:2026-12-17T16:00:00.000Z",
   "epic:title:bunnyhop:2026-12-31T23:59:00.000Z",
   "epic:title:pinlody midnight gold:2027-01-09T23:59:00.000Z",
-  "epic:title:wondering heart:2027-01-09T23:59:00.000Z"
+  "epic:title:wondering heart:2027-01-09T23:59:00.000Z",
+  "epic:title:another crab s treasure:2026-12-31T16:00:00.000Z",
+  "epic:title:payday 3:2027-01-07T16:00:00.000Z",
+  "epic:title:calico:2026-12-31T16:00:00.000Z",
+  "epic:title:calico mobile giveaway:2026-12-31T23:59:00.000Z",
+  "epic:id:gamerpower-3909:2026-12-31T23:59:00.000Z",
+  "gamerpower-3909_null_2026-12-31T23:59:00.000Z",
+  "epic:gamerpower:3909:2026-12-31T23:59:00.000Z"
 ];
+
+const DEFAULT_EPIC_MOBILE_LINKS = {
+  calico: {
+    android: "https://store.epicgames.com/p/calico-android-83faf9?lang=en-US",
+    ios: "https://store.epicgames.com/p/calico-ios-868e00?lang=en-US",
+    image: "https://www.gamerpower.com/offers/1b/6b2d4400c38b7.jpg",
+    endDateUtc: "2026-12-31T16:00:00.000Z"
+  }
+};
 
 const DEFAULT_INDIEGALA_BUNDLE_URLS = [
   "https://www.indiegala.com/bundle/massive-music5-bundle",
@@ -686,6 +702,7 @@ function ensureDataShape() {
     indiegalaBundles: [],
     digiphileCollections: [],
     epicGames: [],
+    epicMobileLinks: {},
     epicDeals: [],
     freeDeals: [],
     gogGames: [],
@@ -854,6 +871,17 @@ function ensureDataShape() {
   for (const key of DEFAULT_EPIC_KEYS) {
     if (!savedData.epicGames.includes(key)) {
       savedData.epicGames.push(key);
+      changed = true;
+    }
+  }
+
+  if (!savedData.epicMobileLinks || typeof savedData.epicMobileLinks !== "object" || Array.isArray(savedData.epicMobileLinks)) {
+    savedData.epicMobileLinks = {};
+    changed = true;
+  }
+  for (const [key, links] of Object.entries(DEFAULT_EPIC_MOBILE_LINKS)) {
+    if (!savedData.epicMobileLinks[key]) {
+      savedData.epicMobileLinks[key] = { ...links };
       changed = true;
     }
   }

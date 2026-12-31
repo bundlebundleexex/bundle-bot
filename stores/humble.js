@@ -8,7 +8,11 @@ const ROLE_ID = "1371122206670852146";
 
 function trim(text, max = 220) {
   if (!text) return "Brak opisu.";
-  const clean = text.replace(/\s+/g, " ").trim();
+  const clean = String(text)
+    .replace(/\$?undefined\b/gi, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  if (!clean) return "Brak opisu.";
   return clean.length > max ? clean.substring(0, max) + "..." : clean;
 }
 
@@ -707,9 +711,13 @@ module.exports.check = async (client, savedData, saveData) => {
           const renewalRecord = previousRecord;
           let endDate = getBundleEndDate(product);
           let pageDetails = null;
-          if (!endDate) {
+          const listedPrice = extractLowestPrice(product);
+          const hasBrokenDisplayData = /\$?undefined\b/i.test(
+            `${product.headline || ""} ${product.short_marketing_blurb || ""} ${product.marketing_blurb || ""}`
+          );
+          if (!endDate || listedPrice === "Brak danych" || hasBrokenDisplayData) {
             pageDetails = await getBundleDetailsFromPage(link);
-            endDate = getBundleEndDate(pageDetails);
+            endDate ||= getBundleEndDate(pageDetails);
           }
           const extension = isBundleExtension(renewalRecord?.expiresAt, endDate);
           if ((wasActive || previousRecord) && !extension) {
